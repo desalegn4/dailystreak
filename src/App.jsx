@@ -8,6 +8,7 @@ import {
   Zap, Menu, X, Crown, Medal, FlameKindling, CalendarDays, ArrowUpRight, CircleUserRound,
 } from 'lucide-react'
 import { usePersistedState } from './hooks/usePersistedState'
+import { apiRequest } from './lib/api'
 import Dialog from './components/Dialog'
 import NotFound from './pages/NotFound'
 import {
@@ -83,7 +84,11 @@ export default function App() {
   const [achievements, setAchievements] = usePersistedState('dailystreak-achievements', initialAchievements)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = usePersistedState('dailystreak-following', ['@mayamakes', '@aminareads'])
-  const [signedIn, setSignedIn] = usePersistedState('dailystreak-signed-in', false)
+  const [signedIn, setSignedIn] = useState(false)
+  const [backendStatus, setBackendStatus] = useState('checking')
+  const [authError, setAuthError] = useState('')
+  const [authSubmitting, setAuthSubmitting] = useState(false)
+  const [formError, setFormError] = useState('')
   const [view, setView] = useState(() => window.location.pathname === '/' ? 'dashboard' : 'not-found')
   const [toast, setToast] = useState('')
   const [dialog, setDialog] = useState('')
@@ -105,26 +110,98 @@ export default function App() {
   const closeDialog = () => { setDialog(''); setProof(''); setProofImage('') }
   const todayKey = new Date().toISOString().slice(0, 10)
   const todayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase()
+  const refreshAccount = async () => {
+    const data = await apiRequest('/api/progress')
+    setProfile(data.profile)
+    setChallenges(data.challenges)
+    setProofNotes(data.challenges.filter((item) => item.proofNote).map((item) => ({
+      id: `${item.id}-${item.checkedInOn || 'previous'}`,
+      challengeId: item.id,
+      date: item.checkedInOn,
+      note: item.proofNote,
+    })))
+    setSignedIn(true)
+  }
+
   useEffect(() => {
+    let active = true
+    apiRequest('/api/health')
+      .then(() => apiRequest('/api/auth/me'))
+      .then(async ({ user }) => {
+        if (!active) return
+        setBackendStatus('ready')
+        if (user) await refreshAccount()
+      })
+      .catch(() => {
+        if (active) setBackendStatus('unavailable')
+      })
+      .finally(() => {
+        if (active) setBackendStatus((current) => current === 'checking' ? 'unavailable' : current)
+      })
     if (profile.checkedInOn && profile.checkedInOn !== todayKey) {
       setProfile((current) => ({ ...current, checkedInToday: false, checkedInOn: todayKey }))
     }
     if (challenges.some((item) => item.checkedInOn && item.checkedInOn !== todayKey)) {
       setChallenges((current) => current.map((item) => item.checkedInOn && item.checkedInOn !== todayKey ? { ...item, checkedInOn: undefined } : item))
     }
+    return () => { active = false }
   }, [])
   const openChallenge = (challenge) => { setActiveChallenge(challenge); setDialog('challenge') }
-  const joinChallenge = (item) => {
+  const joinChallenge = async (item) => {
+    if (signedIn) {
+      try {
+        await apiRequest('/api/challenges/join', { method: 'POST', body: { challengeId: item.id } })
+        await refreshAccount()
+        const joinedChallenge = { ...item, joined: true }
+        setActiveChallenge(joinedChallenge)
+        setDialog('challenge')
+        notify(`You're in! ${item.title} added to your path.`)
+      } catch (error) {
+        notify(error.message)
+      }
+      return
+    }
     setChallenges((current) => current.map((challenge) => challenge.id === item.id ? { ...challenge, joined: true } : challenge))
     setActiveChallenge({ ...item, joined: true })
     setDialog('challenge')
     notify(`You're in! ${item.title} added to your path.`)
   }
-  const checkIn = (challengeId = null) => {
+  const checkIn = async (challengeId = null) => {
     if (profile.checkedInToday && !challengeId) { notify("You've already checked in today. Keep that streak glowing!"); closeDialog(); return }
     if (challengeId && challenges.some((item) => item.id === challengeId && item.checkedInOn === todayKey)) {
       notify("You've already checked in for this challenge today.")
       closeDialog()
+      return
+    }
+    if (signedIn) {
+      try {
+        const result = await apiRequest('/api/checkins', {
+          method: 'POST',
+          body: { challengeId, note: proof.trim() },
+        })
+        await refreshAccount()
+        if (proof.trim()) {
+          setProofNotes((current) => [...current, {
+            id: Date.now(),
+            date: todayKey,
+            challengeId,
+            note: proof.trim(),
+          }])
+        }
+        if (result.challengeCompletedNow) {
+          setAchievements((badges) => badges.map((badge) => badge.title === 'Trailblazer' ? { ...badge, unlocked: true } : badge))
+        }
+        closeDialog()
+        if (result.xpAwarded === 0) {
+          notify("You've already checked in for this challenge today.")
+        } else if (result.challengeCompletedNow) {
+          notify(`Challenge complete! +${result.xpAwarded} XP unlocked 🎉`)
+        } else {
+          notify(`Check-in saved! +${result.xpAwarded} XP earned.`)
+        }
+      } catch (error) {
+        notify(error.message)
+      }
       return
     }
     if (proof.trim() || proofImage) {
@@ -136,7 +213,8 @@ export default function App() {
         imageAdded: Boolean(proofImage),
       }])
     }
-    const nextXp = profile.xp + 25 + (challengeId ? 15 : 0)
+    const dailyAward = profile.checkedInToday ? 0 : 25
+    const nextXp = profile.xp + dailyAward + (challengeId ? 15 : 0)
     const nextLevel = Math.floor(nextXp / 250) + 3
     setProfile((current) => ({ ...current, xp: nextXp, level: Math.max(current.level, nextLevel), streak: current.streak + (current.checkedInOn === todayKey ? 0 : 1), checkedInToday: true, checkedInOn: todayKey }))
     if (challengeId) {
@@ -156,10 +234,32 @@ export default function App() {
     closeDialog()
     notify(challengeId ? 'Check-in saved! +40 XP earned.' : 'Daily check-in complete! +25 XP earned.')
   }
-  const addChallenge = (event) => {
+  const addChallenge = async (event) => {
     event.preventDefault()
     const title = newChallenge.title.trim()
     if (!title) return
+    setFormError('')
+    if (signedIn) {
+      try {
+        await apiRequest('/api/challenges', {
+          method: 'POST',
+          body: {
+            title,
+            category: newChallenge.category,
+            detail: newChallenge.detail.trim(),
+            durationDays: Number(newChallenge.duration.split(' ')[0]),
+          },
+        })
+        await refreshAccount()
+        setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '14 days' })
+        closeDialog()
+        setView('challenges')
+        notify('Your challenge is ready. Let’s make it stick!')
+      } catch (error) {
+        setFormError(error.message)
+      }
+      return
+    }
     const item = { id: `custom-${Date.now()}`, title, category: newChallenge.category, detail: newChallenge.detail.trim() || `A little progress on ${title.toLowerCase()} every day.`, duration: newChallenge.duration, reward: Number(newChallenge.duration.split(' ')[0]) * 20, progress: 0, color: 'lime', icon: '✦', joined: true, completed: false }
     setChallenges((current) => [item, ...current])
     setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '14 days' })
@@ -181,6 +281,70 @@ export default function App() {
     setLoadingChallenges(true)
     window.setTimeout(() => setLoadingChallenges(false), 260)
   }
+  const handleSignOut = async () => {
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' })
+      setSignedIn(false)
+      setProfile(initialProfile)
+      setChallenges(initialChallenges)
+      setProofNotes([])
+      notify('You’re signed out. See you soon!')
+    } catch (error) {
+      notify(error.message)
+    }
+  }
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault()
+    setAuthError('')
+    setAuthSubmitting(true)
+    const form = event.currentTarget
+    const isSignUp = authMode === 'sign-up'
+    try {
+      await apiRequest(isSignUp ? '/api/auth/signup' : '/api/auth/login', {
+        method: 'POST',
+        body: {
+          ...(isSignUp ? { name: form.elements.name.value } : {}),
+          email: form.elements.email.value,
+          password: form.elements.password.value,
+        },
+      })
+      await refreshAccount()
+      closeDialog()
+      notify(isSignUp ? 'Your account is ready. Welcome!' : 'You’re signed in.')
+    } catch (error) {
+      setAuthError(error.message)
+      if (/not configured|not available on this deployment|could not reach/i.test(error.message)) setBackendStatus('unavailable')
+    } finally {
+      setAuthSubmitting(false)
+    }
+  }
+  const handleProfileSubmit = async (event) => {
+    event.preventDefault()
+    setFormError('')
+    const form = event.currentTarget
+    const name = form.elements.name.value.trim() || profile.name
+    const usernameValue = form.elements.username.value.trim() || profile.username
+    const username = usernameValue.startsWith('@') ? usernameValue : `@${usernameValue}`
+
+    if (signedIn) {
+      try {
+        const { user } = await apiRequest('/api/profile', {
+          method: 'PATCH',
+          body: { name, username },
+        })
+        setProfile((current) => ({ ...current, ...user }))
+        closeDialog()
+        notify('Profile updated.')
+      } catch (error) {
+        setFormError(error.message)
+      }
+      return
+    }
+
+    setProfile((current) => ({ ...current, name, username, email: form.elements.email.value.trim() || current.email }))
+    closeDialog()
+    notify('Profile updated.')
+  }
   const pageTitle = navigation.find((item) => item.id === view)?.label || (view === 'profile' ? 'Your profile' : 'Not found')
 
   function renderDashboard() {
@@ -188,6 +352,7 @@ export default function App() {
     const featured = joined[0]
     const todayIndex = (new Date().getDay() + 6) % 7
     return <>
+      {!signedIn && <div className="demo-banner"><span><Sparkles size={16} /><strong>Sample data</strong><small>Sign in to save your profile and progress to Neon.</small></span><button onClick={() => { setAuthMode('sign-up'); setAuthError(''); setDialog('auth') }}>Create account <ArrowRight size={14} /></button></div>}
       <div className="welcome-row">
         <div><p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p><h1 className="font-display">Good morning, {profile.name.split(' ')[0]} <span className="wave">✦</span></h1><p className="welcome-copy">Small steps, big energy. Let's make today count.</p></div>
         <button className="checkin-top-button" onClick={() => { setDialog('checkin'); setProof('') }}><span className="checkin-button-spark"><Sparkles size={17} /></span><span><strong>{profile.checkedInToday ? 'Checked in today' : 'Daily check-in'}</strong><small>{profile.checkedInToday ? 'Come back tomorrow for more XP' : 'Take a moment for yourself'}</small></span><ArrowRight size={17} /></button>
@@ -195,7 +360,7 @@ export default function App() {
       <div className="dashboard-grid">
         <section className="streak-card">
           <div className="streak-head"><div><span className="eyebrow">YOUR MOMENTUM</span><h2 className="font-display">On a roll <span>🔥</span></h2></div><button className="icon-btn subtle" aria-label="Streak details" onClick={() => setView('profile')}><ArrowUpRight size={17} /></button></div>
-          <div className="streak-value-row"><div className="streak-count">{profile.streak}<span>days</span></div><div className="streak-caption"><strong>Your longest is 18 days</strong><span>Just 6 more days to beat it!</span></div></div>
+          <div className="streak-value-row"><div className="streak-count">{profile.streak}<span>days</span></div><div className="streak-caption"><strong>Your longest is {profile.bestStreak || profile.streak} days</strong><span>{profile.bestStreak > profile.streak ? `Just ${profile.bestStreak - profile.streak} more days to match it!` : 'You’re setting a new best!'}</span></div></div>
           <div className="week-strip">{['M','T','W','T','F','S','S'].map((day, i) => { const complete = i < todayIndex; const today = i === todayIndex; return <div className={`week-day ${complete ? 'week-done' : ''} ${today ? 'week-today' : ''}`} key={`${day}-${i}`}><span>{day}</span><b>{complete ? <Check size={14} /> : today ? <Flame size={14} /> : '·'}</b></div> })}</div>
           <div className="streak-foot"><span><span className="legend-dot done-dot" /> Checked in</span><span><span className="legend-dot today-dot" /> Today</span><span><span className="legend-dot next-dot" /> Up next</span></div>
         </section>
@@ -267,7 +432,7 @@ export default function App() {
 
   function renderProfile() {
     return <><div className="profile-hero"><div className="profile-avatar-wrap"><Avatar initials={profile.avatar} size="large" /><span className="profile-level">LVL {profile.level}</span></div><div className="profile-main"><span className="eyebrow">YOUR JOURNEY SO FAR</span><h1 className="font-display">{profile.name}</h1><p>{profile.username} <span>·</span> Making a little progress every day</p><button className="button-outline" onClick={() => setDialog('edit-profile')}><Settings2 size={15} /> Edit profile</button></div><div className="profile-xp-total"><span><Sparkles size={16} /> TOTAL XP</span><strong>{profile.xp.toLocaleString()}</strong><small>Level {profile.level} explorer</small></div></div>
-      <div className="stats-grid"><div className="stat-card stat-orange"><span><Flame size={18} /> CURRENT STREAK</span><strong>{profile.streak}<small> days</small></strong><p>Best streak: 18 days</p></div><div className="stat-card stat-gold"><span><Zap size={18} /> XP EARNED</span><strong>{profile.xp.toLocaleString()}</strong><p>Just keep showing up</p></div><div className="stat-card stat-purple"><span><Target size={18} /> CHALLENGES</span><strong>{challenges.filter((item) => item.completed).length}<small> complete</small></strong><p>{challenges.filter((item) => item.joined && !item.completed).length} in progress</p></div><div className="stat-card stat-lime"><span><CalendarDays size={18} /> CHECK-INS</span><strong>{Math.max(12, profile.streak + 4)}<small> days</small></strong><p>Consistency looks good on you</p></div></div>
+      <div className="stats-grid"><div className="stat-card stat-orange"><span><Flame size={18} /> CURRENT STREAK</span><strong>{profile.streak}<small> days</small></strong><p>Best streak: {profile.bestStreak || profile.streak} days</p></div><div className="stat-card stat-gold"><span><Zap size={18} /> XP EARNED</span><strong>{profile.xp.toLocaleString()}</strong><p>Just keep showing up</p></div><div className="stat-card stat-purple"><span><Target size={18} /> CHALLENGES</span><strong>{challenges.filter((item) => item.completed).length}<small> complete</small></strong><p>{challenges.filter((item) => item.joined && !item.completed).length} in progress</p></div><div className="stat-card stat-lime"><span><CalendarDays size={18} /> CHECK-INS</span><strong>{profile.checkinCount ?? Math.max(12, profile.streak + 4)}<small> days</small></strong><p>Consistency looks good on you</p></div></div>
       <div className="section-block achievement-section"><SectionTitle eyebrow="COLLECTED ALONG THE WAY" title="Your achievements" /><div className="achievement-grid">{achievements.map((badge) => <div key={badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}><span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span><strong>{badge.title}</strong><span>{badge.note}</span>{badge.unlocked && <i><Check size={11} /> Earned</i>}</div>)}</div></div>
       <div className="section-block profile-challenges"><SectionTitle eyebrow="KEEP THE GOOD THING GOING" title="Your challenges" action="Explore more" onAction={() => setView('challenges')} /><div className="challenge-grid">{challenges.filter((item) => item.joined).map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} />)}</div>{!challenges.some((item) => item.joined) && <div className="empty-inline">No active challenges yet. <button onClick={() => setView('challenges')}>Find your first one <ArrowRight size={14} /></button></div>}</div>
     </>
@@ -285,14 +450,14 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><span className="topbar-level"><Sparkles size={14} /> {profile.xp.toLocaleString()} XP</span><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => notify('You’re all caught up. Keep that good energy!')}><Bell size={18} /><i /></button><button className="topbar-signin" onClick={() => { if (signedIn) { setSignedIn(false); notify('You’re signed out. See you soon!') } else { setAuthMode('sign-in'); setDialog('auth') } }}>{signedIn ? <><LogIn size={15} /> Sign out</> : <><LogIn size={15} /> Sign in</>}</button></div></header>
+        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><span className="topbar-level"><Sparkles size={14} /> {profile.xp.toLocaleString()} XP</span><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => notify('You’re all caught up. Keep that good energy!')}><Bell size={18} /><i /></button><button className="topbar-signin" onClick={() => { if (signedIn) handleSignOut(); else { setAuthMode('sign-in'); setAuthError(''); setDialog('auth') } }}>{signedIn ? <><LogIn size={15} /> Sign out</> : <><LogIn size={15} /> Sign in</>}</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{[...navigation, { id: 'profile', label: 'Profile', icon: CircleUserRound }].map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
       <Dialog open={dialog === 'checkin'} onClose={closeDialog} title="Take a moment for you">
-        <div className="checkin-dialog-body"><div className="checkin-celebration"><span>✦</span><div><Flame size={26} fill="currentColor" /></div><span>✧</span></div><p className="dialog-lead">{profile.checkedInToday ? 'You already made today count.' : 'You showed up for yourself. That’s what counts.'}</p><p className="dialog-description">{profile.checkedInToday ? 'Your streak is safe. Come back tomorrow and keep your rhythm going.' : 'A small moment of intention keeps your streak alive and your momentum growing.'}</p><div className="checkin-reward"><span><Flame size={17} /> {profile.streak + (profile.checkedInToday ? 0 : 1)} day streak</span><span><Sparkles size={16} /> +25 XP</span></div><label className="field-label">A little note to future you <span>optional</span><textarea rows="3" maxLength="180" value={proof} onChange={(event) => setProof(event.target.value)} placeholder="What are you proud of today?" /></label><label className="proof-upload"><ImagePlus size={17} /><span>Add a photo <small>optional, stays on this device</small></span><input type="file" accept="image/*" onChange={(event) => setProofImage(event.target.files?.[0] ? URL.createObjectURL(event.target.files[0]) : '')} /></label>{proofImage && <img className="proof-preview" src={proofImage} alt="Your check-in preview" />}<button className="button-dark button-full" onClick={() => checkIn()} disabled={profile.checkedInToday}><CheckCircle2 size={17} /> {profile.checkedInToday ? 'Already checked in' : 'Complete check-in'}</button><p className="mock-note">Your check-ins are private in this demo.</p></div>
+        <div className="checkin-dialog-body"><div className="checkin-celebration"><span>✦</span><div><Flame size={26} fill="currentColor" /></div><span>✧</span></div><p className="dialog-lead">{profile.checkedInToday ? 'You already made today count.' : 'You showed up for yourself. That’s what counts.'}</p><p className="dialog-description">{profile.checkedInToday ? 'Your streak is safe. Come back tomorrow and keep your rhythm going.' : 'A small moment of intention keeps your streak alive and your momentum growing.'}</p><div className="checkin-reward"><span><Flame size={17} /> {profile.streak + (profile.checkedInToday ? 0 : 1)} day streak</span><span><Sparkles size={16} /> +25 XP</span></div><label className="field-label">A little note to future you <span>optional</span><textarea rows="3" maxLength="180" value={proof} onChange={(event) => setProof(event.target.value)} placeholder="What are you proud of today?" /></label><label className="proof-upload"><ImagePlus size={17} /><span>Add a photo <small>optional, stays on this device</small></span><input type="file" accept="image/*" onChange={(event) => setProofImage(event.target.files?.[0] ? URL.createObjectURL(event.target.files[0]) : '')} /></label>{proofImage && <img className="proof-preview" src={proofImage} alt="Your check-in preview" />}<button className="button-dark button-full" onClick={() => checkIn()} disabled={profile.checkedInToday}><CheckCircle2 size={17} /> {profile.checkedInToday ? 'Already checked in' : 'Complete check-in'}</button><p className="mock-note">{signedIn ? 'Your check-in and note are saved to your account.' : 'Sample check-ins are saved only in this browser.'}</p></div>
       </Dialog>
 
       <Dialog open={dialog === 'challenge'} onClose={closeDialog} title={activeChallenge?.title || 'Challenge details'}>
@@ -304,7 +469,7 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'create-challenge'} onClose={closeDialog} title="Make a little promise">
-        <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><label className="field-label">Category<select value={newChallenge.category} onChange={(event) => setNewChallenge((current) => ({ ...current, category: event.target.value }))}>{['Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness'].map((category) => <option key={category}>{category}</option>)}</select></label><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><label className="field-label">Challenge length<select value={newChallenge.duration} onChange={(event) => setNewChallenge((current) => ({ ...current, duration: event.target.value }))}>{['7 days', '14 days', '21 days', '30 days'].map((duration) => <option key={duration}>{duration}</option>)}</select></label><button className="button-dark button-full" type="submit"><Sparkles size={17} /> Create my challenge</button><p className="mock-note">Custom challenges are saved in this browser.</p></form>
+        <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><label className="field-label">Category<select value={newChallenge.category} onChange={(event) => setNewChallenge((current) => ({ ...current, category: event.target.value }))}>{['Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness'].map((category) => <option key={category}>{category}</option>)}</select></label><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><label className="field-label">Challenge length<select value={newChallenge.duration} onChange={(event) => setNewChallenge((current) => ({ ...current, duration: event.target.value }))}>{['7 days', '14 days', '21 days', '30 days'].map((duration) => <option key={duration}>{duration}</option>)}</select></label>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit"><Sparkles size={17} /> Create my challenge</button><p className="mock-note">{signedIn ? 'Your challenge is saved to your account.' : 'Custom challenges are saved in this browser.'}</p></form>
       </Dialog>
 
       <Dialog open={dialog === 'create-group'} onClose={closeDialog} title="Start a good thing">
@@ -320,11 +485,11 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'auth'} onClose={closeDialog} title={authMode === 'sign-in' ? 'Welcome back' : 'Make room to grow'}>
-      <form className="form-dialog auth-form" onSubmit={(event) => { event.preventDefault(); setSignedIn(true); closeDialog(); notify(authMode === 'sign-in' ? 'You’re signed in for this demo.' : 'Your demo profile is ready. Welcome!') }}><p className="dialog-description">{authMode === 'sign-in' ? 'Your next good day is waiting.' : 'Start building a rhythm that feels like you.'}</p>{authMode === 'sign-up' && <label className="field-label">Your name<input required placeholder="Desalegn Wale" /></label>}<label className="field-label">Email address<input required type="email" defaultValue={authMode === 'sign-in' ? profile.email : ''} placeholder="you@example.com" /></label><label className="field-label">Password<input required type="password" minLength="6" placeholder="At least 6 characters" /></label><button className="button-dark button-full" type="submit">{authMode === 'sign-in' ? 'Sign in' : 'Create my account'} <ArrowRight size={16} /></button><p className="mock-note">Mock sign-in only. No account or password is sent anywhere.</p><button type="button" className="auth-switch" onClick={() => setAuthMode(authMode === 'sign-in' ? 'sign-up' : 'sign-in')}>{authMode === 'sign-in' ? 'New to DailyStreak? Create an account' : 'Already have an account? Sign in'}</button></form>
+      <form className="form-dialog auth-form" onSubmit={handleAuthSubmit}><p className="dialog-description">{authMode === 'sign-in' ? 'Your next good day is waiting.' : 'Start building a rhythm that feels like you.'}</p>{authMode === 'sign-up' && <label className="field-label">Your name<input name="name" required maxLength="50" placeholder="Desalegn Wale" /></label>}<label className="field-label">Email address<input name="email" required type="email" autoComplete="email" defaultValue={authMode === 'sign-in' ? profile.email : ''} placeholder="you@example.com" /></label><label className="field-label">Password<input name="password" required type="password" minLength={authMode === 'sign-up' ? 12 : 1} autoComplete={authMode === 'sign-up' ? 'new-password' : 'current-password'} placeholder={authMode === 'sign-up' ? 'At least 12 characters' : 'Your password'} /></label>{authError && <p className="form-error" role="alert">{authError}</p>}{backendStatus === 'unavailable' && <p className="form-error" role="status">Account service is not configured for this deployment. Demo features still work in this browser.</p>}<button className="button-dark button-full" type="submit" disabled={authSubmitting || backendStatus === 'unavailable'}>{authSubmitting ? 'Please wait…' : authMode === 'sign-in' ? 'Sign in' : 'Create my account'} <ArrowRight size={16} /></button><p className="mock-note">{backendStatus === 'ready' ? 'Accounts and saved progress use the configured DailyStreak backend.' : 'Email verification and password reset are not available yet.'}</p><button type="button" className="auth-switch" onClick={() => { setAuthMode(authMode === 'sign-in' ? 'sign-up' : 'sign-in'); setAuthError('') }}>{authMode === 'sign-in' ? 'New to DailyStreak? Create an account' : 'Already have an account? Sign in'}</button></form>
       </Dialog>
 
       <Dialog open={dialog === 'edit-profile'} onClose={closeDialog} title="Your profile">
-        <form className="form-dialog" onSubmit={(event) => { event.preventDefault(); const form = event.currentTarget; setProfile((current) => ({ ...current, name: form.elements.name.value.trim() || current.name, username: form.elements.username.value.trim().startsWith('@') ? form.elements.username.value.trim() : `@${form.elements.username.value.trim() || current.username.slice(1)}`, email: form.elements.email.value.trim() || current.email })); closeDialog(); notify('Profile updated.') }}><label className="field-label">Name<input name="name" defaultValue={profile.name} maxLength="40" /></label><label className="field-label">Username<input name="username" defaultValue={profile.username} maxLength="24" /></label><label className="field-label">Email<input name="email" type="email" defaultValue={profile.email} /></label><button className="button-dark button-full" type="submit"><Check size={16} /> Save changes</button><p className="mock-note">Profile details are stored in this browser only.</p></form>
+        <form className="form-dialog" onSubmit={handleProfileSubmit}><label className="field-label">Name<input name="name" defaultValue={profile.name} maxLength="50" /></label><label className="field-label">Username<input name="username" defaultValue={profile.username} maxLength="24" /></label><label className="field-label">Email<input name="email" type="email" defaultValue={profile.email} disabled={signedIn} /></label>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit"><Check size={16} /> Save changes</button><p className="mock-note">{signedIn ? 'Name and username are saved to your account. Email cannot be changed here.' : 'Sample profile details are stored only in this browser.'}</p></form>
       </Dialog>
     </div>
   )

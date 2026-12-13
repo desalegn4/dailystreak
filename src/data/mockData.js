@@ -5,6 +5,8 @@ export const initialProfile = {
   level: 12,
   xp: 2480,
   streak: 12,
+  bestStreak: 18,
+  checkinCount: 16,
   checkedInToday: false,
   avatar: 'DW',
 }

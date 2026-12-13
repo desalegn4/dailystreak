@@ -5,20 +5,6 @@ const usernamePattern = /^[a-z0-9_]{3,24}$/
 const categories = new Set(['Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness'])
 const durations = new Set([7, 14, 21, 30])
 
-export function validateRegistration(body) {
-  const name = typeof body.name === 'string' ? body.name.trim() : ''
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
-  const password = typeof body.password === 'string' ? body.password : ''
-
-  if (name.length < 2 || name.length > 50) throw new ApiError(400, 'Name must be between 2 and 50 characters.')
-  if (email.length > 254 || !emailPattern.test(email)) throw new ApiError(400, 'Enter a valid email address.')
-  if (password.length < 12 || password.length > 128) {
-    throw new ApiError(400, 'Password must be between 12 and 128 characters.')
-  }
-
-  return { name, email, password }
-}
-
 export function validateLogin(body) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body.password === 'string' ? body.password : ''
@@ -26,6 +12,14 @@ export function validateLogin(body) {
     throw new ApiError(400, 'Enter your email and password.')
   }
   return { email, password }
+}
+
+export function validateNewPassword(body) {
+  const password = typeof body.password === 'string' ? body.password : ''
+  if (password.length < 8 || password.length > 128) {
+    throw new ApiError(400, 'Choose a password between 8 and 128 characters.')
+  }
+  return password
 }
 
 export function validateProfile(body) {

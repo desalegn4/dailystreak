@@ -19,9 +19,13 @@ export function allowMethod(req, res, allowed) {
   return false
 }
 
-export async function readJson(req) {
-  if (req.body && typeof req.body === 'object') return req.body
+export async function readJson(req, maxBytes = 16_384) {
+  if (req.body && typeof req.body === 'object') {
+    if (JSON.stringify(req.body).length > maxBytes) throw new ApiError(413, 'Request body is too large.')
+    return req.body
+  }
   if (typeof req.body === 'string') {
+    if (req.body.length > maxBytes) throw new ApiError(413, 'Request body is too large.')
     try {
       return JSON.parse(req.body)
     } catch {
@@ -32,7 +36,7 @@ export async function readJson(req) {
   let raw = ''
   for await (const chunk of req) {
     raw += chunk
-    if (raw.length > 16_384) throw new ApiError(413, 'Request body is too large.')
+    if (raw.length > maxBytes) throw new ApiError(413, 'Request body is too large.')
   }
   if (!raw) return {}
   try {

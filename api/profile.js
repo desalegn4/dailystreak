@@ -8,7 +8,7 @@ export default async function handler(req, res) {
 
   try {
     assertSameOrigin(req)
-    const user = await requireUser(req)
+    const user = await requireUser(req, res)
     const { name, username } = validateProfile(await readJson(req))
     const sql = getDb()
     const [updated] = await sql`
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       return
     }
 
-    const freshUser = await currentUser(req)
+    const freshUser = await currentUser(req, res)
     sendJson(res, 200, { user: accountProfile(freshUser) })
   } catch (error) {
     if (error.code === '23505') {

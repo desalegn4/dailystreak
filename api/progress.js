@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (!allowMethod(req, res, ['GET'])) return
 
   try {
-    const user = await requireUser(req)
+    const user = await requireUser(req, res)
     const sql = getDb()
     const challenges = await sql`
       SELECT
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
         COALESCE(uc.progress, 0) AS progress,
         COALESCE(uc.joined, false) AS joined,
         COALESCE(uc.completed, false) AS completed,
-        (uc.last_checkin_on = current_date) AS checked_in_today,
+        uc.last_checkin_on::text AS checked_in_on,
         (
           SELECT cc.note
           FROM challenge_checkins cc
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
         reward: Number(challenge.reward),
         joined: Boolean(challenge.joined),
         completed: Boolean(challenge.completed),
-        checkedInOn: challenge.checked_in_today ? new Date().toISOString().slice(0, 10) : null,
+        checkedInOn: challenge.checked_in_on || null,
         proofNote: challenge.proof_note || '',
       })),
     })

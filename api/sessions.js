@@ -1,0 +1,91 @@
+import { randomUUID } from 'node:crypto'
+import { requireUser } from '../server/auth.js'
+import { getDb } from '../server/db.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson, ApiError } from '../server/http.js'
+
+async function completeSession(sql, sessionId, userId) {
+  const [row] = await sql`
+    SELECT complete_focus_session(${sessionId}::uuid, ${userId}::uuid) AS result
+  `
+  return row.result
+}
+
+export default async function handler(req, res) {
+  if (!allowMethod(req, res, ['GET', 'POST'])) return
+
+  try {
+    const user = await requireUser(req, res)
+    const sql = getDb()
+
+    if (req.method === 'GET') {
+      const [session] = await sql`
+        SELECT s.id, s.challenge_id AS "challengeId", c.title AS "challengeTitle",
+          s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status
+        FROM focus_sessions s
+        JOIN challenges c ON c.id = s.challenge_id
+        WHERE s.user_id = ${user.id} AND s.status = 'active'
+        LIMIT 1
+      `
+      if (!session) {
+        const [completed] = await sql`
+          SELECT s.id, s.challenge_id AS "challengeId", c.title AS "challengeTitle",
+            s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status,
+            s.completion_result AS completion
+          FROM focus_sessions s
+          JOIN challenges c ON c.id = s.challenge_id
+          WHERE s.user_id = ${user.id}
+            AND s.status = 'completed'
+            AND s.photo_path IS NULL
+            AND s.celebration_dismissed_at IS NULL
+          ORDER BY s.completed_at DESC
+          LIMIT 1
+        `
+        if (!completed) {
+          sendJson(res, 200, { session: null })
+          return
+        }
+        sendJson(res, 200, { session: { ...completed, ...completed.completion } })
+        return
+      }
+
+      if (new Date(session.endsAt).getTime() <= Date.now()) {
+        const completion = await completeSession(sql, session.id, user.id)
+        sendJson(res, 200, { session: { ...session, status: 'completed', ...completion } })
+        return
+      }
+
+      sendJson(res, 200, { session })
+      return
+    }
+
+    assertSameOrigin(req)
+    const body = await readJson(req)
+    const challengeId = typeof body.challengeId === 'string' ? body.challengeId : ''
+    if (!challengeId || challengeId.length > 64) throw new ApiError(400, 'Challenge id is invalid.')
+
+    const [session] = await sql`
+      INSERT INTO focus_sessions (id, user_id, challenge_id, ends_at)
+      SELECT ${randomUUID()}, ${user.id}, c.id, now() + interval '4 hours'
+      FROM challenges c
+      JOIN user_challenges uc ON uc.challenge_id = c.id AND uc.user_id = ${user.id} AND uc.joined
+      WHERE c.id = ${challengeId}
+        AND (c.created_by IS NULL OR c.created_by = ${user.id})
+        AND NOT uc.completed
+        AND uc.last_checkin_on IS DISTINCT FROM current_date
+      RETURNING id, challenge_id AS "challengeId", started_at AS "startedAt", ends_at AS "endsAt", status
+    `
+    if (!session) throw new ApiError(400, 'Join an active challenge before starting a session.')
+    const [challenge] = await sql`SELECT title FROM challenges WHERE id = ${challengeId}`
+    sendJson(res, 201, { session: { ...session, challengeTitle: challenge.title } })
+  } catch (error) {
+    if (error.code === '23505') {
+      sendJson(res, 409, { error: 'You already have a session in progress.' })
+      return
+    }
+    if (error.code === 'P0002' || error.code === '55000') {
+      sendJson(res, 409, { error: 'This session is not ready to complete yet.' })
+      return
+    }
+    handleApiError(res, error)
+  }
+}

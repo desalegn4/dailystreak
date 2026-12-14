@@ -1631,3 +1631,61 @@ body, .app-shell {
 :root[data-theme="dark"] .app-shell .dashboard-start-arrow { color:#2b2419; background:rgba(42,34,23,.13); }
 :root[data-theme="dark"] .app-shell :is(.button-lime,.session-start-button) { color:#211d16; background:#c4a675; border-color:#a8895a; }
 :root[data-theme="dark"] .app-shell :is(.button-lime,.session-start-button):hover { color:#211d16; background:#d4b987; }
+
+
+/* Softer card system: calmer corners, fine borders, and quiet depth. */
+:root {
+  --card-radius: 18px;
+  --card-border: #e9e5dc;
+  --card-shadow: 0 2px 8px rgba(36,31,22,.035), 0 12px 30px rgba(36,31,22,.045);
+  --card-shadow-hover: 0 5px 14px rgba(36,31,22,.055), 0 18px 38px rgba(36,31,22,.075);
+}
+:root[data-theme="dark"] {
+  --card-border: #39362f;
+  --card-shadow: 0 2px 10px rgba(0,0,0,.13), 0 14px 32px rgba(0,0,0,.12);
+  --card-shadow-hover: 0 5px 16px rgba(0,0,0,.2), 0 20px 42px rgba(0,0,0,.2);
+}
+.app-shell :is(
+  .streak-card,.xp-card,.challenge-card,.feed-card,.group-card,.aside-card,
+  .profile-card,.stat-card,.path-card,.leaderboard-card,.community-callout,
+  .achievement-card,.detail-card,.session-status-card,.sidebar-streak-card,
+  .checkin-top-button,.create-banner,.empty-state-card,.challenge-detail-card
+) {
+  border-radius: var(--card-radius);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.app-shell :is(
+  .challenge-card,.feed-card,.group-card,.path-card,.achievement-card,
+  .checkin-top-button,.create-banner
+):hover {
+  border-color: color-mix(in srgb, var(--card-border) 60%, var(--lime));
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+.app-shell :is(.streak-card,.xp-card,.profile-card,.stat-card,.leaderboard-card,.aside-card) {
+  overflow: hidden;
+}
+.app-shell :is(.challenge-card,.feed-card,.group-card,.path-card,.achievement-card) {
+  overflow: visible;
+}
+.app-shell :is(.icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button) {
+  border-radius: 11px;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.app-shell :is(input,textarea,select,.search-field,.field-label input,.field-label textarea,.field-label select) {
+  border-radius: 12px;
+}
+.app-shell :is(.button-dark,.button-lime,.button-outline,.button-danger,.session-start-button,.dashboard-start-button) {
+  border-radius: 12px;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.streak-card,.xp-card,.challenge-card,.feed-card,.group-card,.aside-card,.profile-card,.stat-card,.path-card,.leaderboard-card,.community-callout,.achievement-card,.detail-card,.session-status-card,.icon-btn,.theme-toggle,.button-dark,.button-lime,.button-outline,.button-danger,.session-start-button,.dashboard-start-button) {
+    transition: none !important;
+  }
+  .app-shell :is(.challenge-card,.feed-card,.group-card,.path-card,.achievement-card,.checkin-top-button,.create-banner):hover {
+    transform: none;
+  }
+}

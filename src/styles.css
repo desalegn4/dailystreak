@@ -1072,3 +1072,56 @@ body, .app-shell {
     font-size: 11px;
   }
 }
+
+
+/* Clear, accessible destructive action for a user's own challenge. */
+.challenge-card-footer .challenge-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  color: #9b3434;
+  border: 1px solid #efd0d0;
+  border-bottom: 3px solid #e5baba;
+  border-radius: 11px;
+  background: #fff8f7;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.challenge-card-footer .challenge-delete-button:hover {
+  color: #842626;
+  border-color: #e5baba;
+  background: #fff0ee;
+}
+.challenge-card-footer .challenge-delete-button:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  border: 0;
+  border-bottom: 4px solid #922d2d;
+  border-radius: 12px;
+  background: #c84242;
+  font-size: 14px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.button-danger:hover { background: #b93636; }
+.button-danger:disabled, .challenge-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+@media (max-width: 420px) {
+  .challenge-card-footer .challenge-delete-button { padding: 0 8px; }
+  .challenge-card-footer .challenge-delete-button span { display: none; }
+}

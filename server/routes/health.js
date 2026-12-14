@@ -1,6 +1,6 @@
-import { getDb } from '../server/db.js'
-import { getSupabaseConfig } from '../server/supabase.js'
-import { allowMethod, handleApiError, sendJson } from '../server/http.js'
+import { getDb } from '../db.js'
+import { getSupabaseConfig } from '../supabase.js'
+import { allowMethod, handleApiError, sendJson } from '../http.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['GET'])) return

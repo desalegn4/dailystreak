@@ -1,7 +1,7 @@
-import { getAccessToken, requireUser } from '../../server/auth.js'
-import { supabaseAuth } from '../../server/supabase.js'
-import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../../server/http.js'
-import { validateNewPassword } from '../../server/validation.js'
+import { getAccessToken, requireUser } from '../../auth.js'
+import { supabaseAuth } from '../../supabase.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../../http.js'
+import { validateNewPassword } from '../../validation.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['POST'])) return

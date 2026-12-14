@@ -1,5 +1,5 @@
-import { accountProfile, currentUser } from '../../server/auth.js'
-import { allowMethod, handleApiError, sendJson } from '../../server/http.js'
+import { accountProfile, currentUser } from '../../auth.js'
+import { allowMethod, handleApiError, sendJson } from '../../http.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['GET'])) return

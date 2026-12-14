@@ -1,47 +1,55 @@
 # DailyStreak
 
-A responsive habit tracker built with React, Vite, Tailwind CSS, Framer Motion, and Lucide React. The app includes a Vercel serverless API backed by Neon PostgreSQL for accounts and personal challenge progress.
+A responsive habit tracker built with React, Vite, Framer Motion, and Lucide React. It keeps its Neon PostgreSQL data API on the same origin as the app and uses Supabase Auth for password handling and Supabase Storage for session highlights.
+
+## Set up accounts and data
+
+1. Create a Neon database and a Supabase project.
+2. In Supabase, open **Authentication → Users → Add user**. Create each account with that person's email and a temporary password; there is no public sign-up page.
+3. In Supabase **Storage**, create a public bucket named `session-highlights`. Session photos are visible in the community feed.
+4. Copy `.env.example` to `.env` for local work, or set the same values in the hosting provider:
+   - `DATABASE_URL`: Neon connection string.
+   - `SUPABASE_URL`: Supabase project URL.
+   - `SUPABASE_ANON_KEY`: Supabase publishable/anon key.
+   - `SUPABASE_SERVICE_ROLE_KEY`: Supabase secret service-role key. Keep it server-only; never add a `VITE_` prefix or commit its value.
+5. Apply both Neon migrations, in order. In the Neon Console, open **SQL Editor**, paste the contents of `db/migrations/001_initial.sql`, and run it; then repeat with `db/migrations/002_supabase_auth_sessions_and_community.sql`.
+
+Neon Auth does not provide the simple manual user-creation workflow needed here, so Supabase Auth handles login, logout, and password changes. Passwords are checked by Supabase, not by this app or Neon.
+
+## Deploy on Vercel
+
+1. Push the updated project files to the GitHub branch you want Vercel to deploy.
+2. Sign in at **vercel.com**. Click **Add New → Project**, find `dailystreak` under your GitHub account, and click **Import**.
+3. Keep the detected framework/build settings. Vercel uses `npm run build` and the `dist` output folder from `vercel.json`.
+4. On the project setup page, expand **Environment Variables**. Add each name and value below without quotation marks. Select **Production**, **Preview**, and **Development** for each variable:
+   - `DATABASE_URL` — paste the pooled Neon connection string from Neon **Connect**. This is the Neon string you asked about.
+   - `SUPABASE_URL` — paste the Supabase project's URL.
+   - `SUPABASE_ANON_KEY` — paste the Supabase publishable/anon key.
+   - `SUPABASE_SERVICE_ROLE_KEY` — paste the Supabase service-role/secret key. Never put this in frontend code or share it publicly.
+5. Click **Deploy**. If the project was already imported, open **Settings → Environment Variables**, add the same four entries, save, then open **Deployments** and redeploy the latest deployment so it receives the new values.
+6. Vercel assigns a default address ending in `.vercel.app`; use that to sign in and test. To use a domain you own, open **Settings → Domains**, enter the domain, and follow the DNS records Vercel displays. No custom domain is required.
+7. Check `https://YOUR-PROJECT.vercel.app/api/health`. A configured project returns `{"ok":true}`. If it reports missing configuration, verify the environment variable names and redeploy.
+8. Create accounts in Supabase under **Authentication → Users → Add user**. People sign in at the deployed site with the email and password you gave them; the app has no public sign-up form.
+
+The Supabase Storage bucket must be named `session-highlights` and set to public so Community can display uploaded highlights. The service-role key stays in Vercel's server environment; it is not exposed to the browser.
 
 ## Run locally
 
 ```bash
 npm install
 cp .env.example .env
-# Set DATABASE_URL in .env to your Neon connection string
-npm run dev
+# Fill in the four values above.
 ```
 
-Apply the initial schema and challenge catalog to your Neon database before signing up:
+The API uses Vercel serverless functions. Use `vercel dev` for local end-to-end testing; `npm run dev` starts only the Vite frontend and does not serve `/api` routes.
 
-```bash
-psql "$DATABASE_URL" -f db/migrations/001_initial.sql
-```
+## Features
 
-The API routes use Vercel's serverless function runtime. For local end-to-end testing with Neon, install the Vercel CLI and run `vercel dev` after linking the project and setting `DATABASE_URL` in the Vercel project environment. Vite's `npm run dev` runs only the frontend and does not provide `/api` routes.
+- Home, Challenges, Community, Leaderboard, Groups, and Profile screens
+- Server-timed four-hour sessions, completion-only check-ins and rewards, and saved challenge progress
+- Supabase login and password changes; account creation is handled manually in the Supabase dashboard
+- Neon-backed accounts, streaks, XP, challenges, sessions, community posts, comments, and likes
+- Supabase Storage session-photo highlights and live focus countdowns in Community and Groups
+- Responsive layout, keyboard focus outlines, and reduced-motion support
 
-## Deploy to Vercel
-
-1. Create a Neon project and copy its pooled or direct PostgreSQL connection string.
-2. Import this repository into Vercel. The included `vercel.json` builds the Vite frontend and Vercel discovers the functions under `api/`.
-3. Add `DATABASE_URL` as a Vercel environment variable for the deployment environments you use. Keep the value private; do not commit it or put it in frontend `VITE_` variables.
-4. Run `db/migrations/001_initial.sql` once against the Neon database.
-5. Deploy or redeploy on Vercel. The account screens and backend-backed features are available from the Vercel deployment's same-origin `/api` routes.
-
-GitHub Pages is a static frontend host and does not run these API functions. The hosted Pages app therefore remains a browser-local demo until the app is opened from its Vercel deployment.
-
-## Included features
-
-- Dashboard with streaks, XP, daily check-in, and challenge path
-- Challenge catalog, joining, creation, progress, and completion
-- Email/password sign-up, sign-in, sign-out, and editable account name/username
-- Neon-backed profile, challenges, check-in notes, XP, and streaks
-- Responsive community feed, groups, league rankings, and achievement UI
-- Local image previews, reduced-motion support, keyboard-accessible dialogs, and responsive navigation
-
-## Feature status and limitations
-
-Real accounts use salted Node.js `scrypt` password hashes and opaque, HttpOnly session cookies. The Neon API persists accounts, profile details, challenges, check-in text, XP, and streaks. Apply the migration and configure `DATABASE_URL` before using those features. No external API keys are required.
-
-Community posts, reactions, comments, groups, leaderboard, and achievements are mock/local UI state and are not shared or stored by the backend. Image previews stay in the browser and are not uploaded. When the API is unavailable, the dashboard's sample profile and challenge interactions remain local demo data.
-
-Email verification, password reset, social sign-in, image storage, and shared community features are not implemented. Email address changes are not currently supported.
+Group cards and achievement badges retain their existing demo behavior. The leaderboard uses account XP and completed-session XP; account progress, sessions, and community content are server-backed.

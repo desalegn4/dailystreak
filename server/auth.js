@@ -1,52 +1,93 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { ApiError } from './http.js'
 import { getDb } from './db.js'
+import { getSupabaseConfig, supabaseAuth } from './supabase.js'
 
-const cookieName = 'dailystreak_session'
-const sessionDays = 30
-
-function hashToken(token) {
-  return createHash('sha256').update(token).digest('hex')
-}
+const accessCookie = 'dailystreak_access'
+const refreshCookie = 'dailystreak_refresh'
 
 function getCookie(req, name) {
   const cookieHeader = req.headers.cookie || ''
   for (const part of cookieHeader.split(';')) {
     const [key, ...value] = part.trim().split('=')
-    if (key === name) return decodeURIComponent(value.join('='))
+    if (key === name) {
+      try {
+        return decodeURIComponent(value.join('='))
+      } catch {
+        return null
+      }
+    }
   }
   return null
 }
 
-export function setSessionCookie(res, token) {
+function cookieOptions(maxAge) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-  res.setHeader(
-    'Set-Cookie',
-    `${cookieName}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${sessionDays * 86400}${secure}`,
-  )
+  return `HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`
 }
 
-export function clearSessionCookie(res) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-  res.setHeader('Set-Cookie', `${cookieName}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`)
+export function setAuthCookies(res, session) {
+  const accessMaxAge = Math.max(60, Math.min(Number(session.expires_in) || 3600, 3600))
+  res.setHeader('Set-Cookie', [
+    `${accessCookie}=${encodeURIComponent(session.access_token)}; ${cookieOptions(accessMaxAge)}`,
+    `${refreshCookie}=${encodeURIComponent(session.refresh_token)}; ${cookieOptions(30 * 86400)}`,
+  ])
 }
 
-export async function createSession(res, userId) {
-  const token = randomBytes(32).toString('base64url')
-  const tokenHash = hashToken(token)
+export function clearAuthCookies(res) {
+  res.setHeader('Set-Cookie', [
+    `${accessCookie}=; ${cookieOptions(0)}`,
+    `${refreshCookie}=; ${cookieOptions(0)}`,
+  ])
+}
+
+export function getAccessToken(req) {
+  return req.supabaseAccessToken || getCookie(req, accessCookie)
+}
+
+export async function syncAuthUser(authUser) {
+  const email = typeof authUser.email === 'string' ? authUser.email.toLowerCase() : ''
+  if (!email || typeof authUser.id !== 'string') throw new ApiError(401, 'Your Supabase account is missing a valid email address.')
+
+  const metadata = authUser.user_metadata || {}
+  const candidateName = metadata.full_name || metadata.name || email.split('@')[0]
+  const name = String(candidateName).trim().slice(0, 50)
+  const safeName = name.length >= 2 ? name : 'DailyStreak Member'
+  const prefix = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16) || 'member'
+  const username = `${prefix}_${authUser.id.replaceAll('-', '').slice(0, 7)}`
   const sql = getDb()
-  await sql`
-    INSERT INTO auth_sessions (token_hash, user_id, expires_at)
-    VALUES (${tokenHash}, ${userId}, now() + interval '30 days')
+
+  let [localUser] = await sql`
+    SELECT id FROM app_users WHERE auth_provider_id = ${authUser.id}::uuid
   `
-  setSessionCookie(res, token)
-}
+  if (!localUser) {
+    ;[localUser] = await sql`
+      SELECT id FROM app_users WHERE lower(email) = ${email} AND auth_provider_id IS NULL
+    `
+  }
 
-export async function currentUser(req) {
-  const token = getCookie(req, cookieName)
-  if (!token) return null
+  if (localUser) {
+    await sql`
+      UPDATE app_users
+      SET auth_provider_id = ${authUser.id}::uuid,
+          email = ${email}
+      WHERE id = ${localUser.id}
+    `
+  } else {
+    const id = randomUUID()
+    await sql`
+      INSERT INTO app_users (id, name, username, email, auth_provider_id)
+      VALUES (${id}, ${safeName}, ${username}, ${email}, ${authUser.id}::uuid)
+    `
+    localUser = { id }
+  }
 
-  const sql = getDb()
+  await sql`
+    INSERT INTO user_progress (user_id)
+    VALUES (${localUser.id})
+    ON CONFLICT (user_id) DO NOTHING
+  `
+
   const [user] = await sql`
     SELECT
       u.id,
@@ -56,29 +97,69 @@ export async function currentUser(req) {
       p.total_xp AS xp,
       p.streak,
       p.best_streak,
-      p.last_checkin_on,
+      p.last_checkin_on::text AS last_checkin_on,
       (p.last_checkin_on = current_date) AS checked_in_today,
       (SELECT count(*)::integer FROM daily_checkins d WHERE d.user_id = u.id) AS checkin_count
-    FROM auth_sessions s
-    JOIN app_users u ON u.id = s.user_id
+    FROM app_users u
     JOIN user_progress p ON p.user_id = u.id
-    WHERE s.token_hash = ${hashToken(token)}
-      AND s.expires_at > now()
+    WHERE u.id = ${localUser.id}
   `
-  return user || null
+  return user
 }
 
-export async function requireUser(req) {
-  const user = await currentUser(req)
+export async function currentUser(req, res) {
+  let token = getCookie(req, accessCookie)
+  const refreshToken = getCookie(req, refreshCookie)
+  if (!token && !refreshToken) return null
+
+  getSupabaseConfig()
+  let authUser
+  if (token) {
+    try {
+      authUser = await supabaseAuth('/auth/v1/user', { token })
+    } catch (error) {
+      if (error.status !== 401 && error.status !== 400) throw error
+    }
+  }
+
+  if (!authUser && refreshToken) {
+    try {
+      const session = await supabaseAuth('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        body: { refresh_token: refreshToken },
+      })
+      setAuthCookies(res, session)
+      token = session.access_token
+      authUser = session.user
+    } catch (error) {
+      if (error.status !== 400 && error.status !== 401) throw error
+      clearAuthCookies(res)
+      return null
+    }
+  }
+
+  if (!authUser) {
+    clearAuthCookies(res)
+    return null
+  }
+  req.supabaseAccessToken = token
+  return syncAuthUser(authUser)
+}
+
+export async function requireUser(req, res) {
+  const user = await currentUser(req, res)
   if (!user) throw new ApiError(401, 'Please sign in to continue.')
   return user
 }
 
 export async function revokeSession(req) {
-  const token = getCookie(req, cookieName)
+  const token = getAccessToken(req)
   if (!token) return
-  const sql = getDb()
-  await sql`DELETE FROM auth_sessions WHERE token_hash = ${hashToken(token)}`
+  try {
+    await supabaseAuth('/auth/v1/logout', { method: 'POST', token })
+  } catch (error) {
+    if (error.status !== 400 && error.status !== 401) throw error
+  }
 }
 
 export function accountProfile(user) {
@@ -92,6 +173,7 @@ export function accountProfile(user) {
     bestStreak: Number(user.best_streak),
     checkinCount: Number(user.checkin_count || 0),
     checkedInToday: Boolean(user.checked_in_today),
+    checkedInOn: user.last_checkin_on || null,
     avatar: user.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
   }
 }

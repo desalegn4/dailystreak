@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function Dialog({ open, onClose, title, children, size = 'regular' }) {
+export default function Dialog({ open, onClose, title, children, size = 'regular', fullscreen = false }) {
   const closeRef = useRef(null)
   const panelRef = useRef(null)
 
@@ -42,8 +42,8 @@ export default function Dialog({ open, onClose, title, children, size = 'regular
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="dialog-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-          <motion.section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={`dialog-panel ${size === 'wide' ? 'dialog-wide' : ''}`} initial={{ opacity: 0, y: reducedMotion ? 0 : 20, scale: reducedMotion ? 1 : .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : 14, scale: reducedMotion ? 1 : .98 }} transition={{ duration: reducedMotion ? 0 : .2 }}>
+        <motion.div className={`dialog-scrim ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+          <motion.section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={`dialog-panel ${size === 'wide' ? 'dialog-wide' : ''} ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0, y: reducedMotion ? 0 : 20, scale: reducedMotion ? 1 : .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : 14, scale: reducedMotion ? 1 : .98 }} transition={{ duration: reducedMotion ? 0 : .2 }}>
             <header className="dialog-header">
               <h2 id="dialog-title" className="font-display">{title}</h2>
               <button ref={closeRef} type="button" className="icon-btn" aria-label="Close dialog" onClick={onClose}><X size={19} /></button>

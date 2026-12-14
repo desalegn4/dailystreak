@@ -7,7 +7,7 @@ export default async function handler(req, res) {
 
   try {
     assertSameOrigin(req)
-    const user = await requireUser(req)
+    const user = await requireUser(req, res)
     const body = await readJson(req)
     const challengeId = typeof body.challengeId === 'string' ? body.challengeId : ''
     if (!challengeId || challengeId.length > 64) throw new ApiError(400, 'Challenge id is invalid.')

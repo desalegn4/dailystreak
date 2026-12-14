@@ -6,7 +6,7 @@ import { validateChallenge } from '../server/validation.js'
 
 export default async function handler(req, res) {
   try {
-    const user = await requireUser(req)
+    const user = await requireUser(req, res)
     const sql = getDb()
 
     if (req.method === 'GET') {
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
           COALESCE(uc.progress, 0) AS progress,
           COALESCE(uc.joined, false) AS joined,
           COALESCE(uc.completed, false) AS completed,
-          (uc.last_checkin_on = current_date) AS checked_in_today
+          uc.last_checkin_on::text AS checked_in_on
         FROM challenges c
         LEFT JOIN user_challenges uc
           ON uc.challenge_id = c.id
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
           reward: Number(challenge.reward),
           joined: Boolean(challenge.joined),
           completed: Boolean(challenge.completed),
-          checkedInOn: challenge.checked_in_today ? new Date().toISOString().slice(0, 10) : null,
+          checkedInOn: challenge.checked_in_on || null,
         })),
       })
       return

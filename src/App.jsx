@@ -78,7 +78,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
   return <div className={`session-status-card ${compact ? 'session-status-compact' : ''}`} role="status">
     <div><span className="session-status-label"><Clock3 size={14} /> {session.status === 'completing' ? 'Saving session' : 'Session in progress'}</span><strong className="session-countdown">{session.status === 'completing' ? 'Finishing…' : formatCountdown(remainingMs)}</strong></div>
-    {onGiveUp && session.status === 'running' && <button className="button-outline" onClick={onGiveUp}>Give up</button>}
+    {onGiveUp && session.status === 'running' && <button className="button-outline" onClick={() => onGiveUp(session)}>Give up</button>}
   </div>
 }
 

@@ -1289,3 +1289,19 @@ body, .app-shell {
   .topbar .theme-toggle { width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex-basis: 36px; }
   .topbar-right { gap: 6px; }
 }
+
+:root[data-theme="dark"] .auth-gate-card {
+  color: #f1f2eb;
+  background: #22271f;
+  border-color: #3a4135;
+}
+:root[data-theme="dark"] .auth-gate-brand { color: #f1f2eb; }
+:root[data-theme="dark"] .auth-gate-card h1 { color: #f1f2eb; }
+:root[data-theme="dark"] .auth-gate-card > p { color: #aeb4a5; }
+:root[data-theme="dark"] .auth-gate-card .field-label { color: #dce2d4; }
+:root[data-theme="dark"] .auth-gate-card input {
+  color: #f1f2eb;
+  background: #191e18;
+  border-color: #46503e;
+}
+:root[data-theme="dark"] .auth-gate-card input::placeholder { color: #899183; }

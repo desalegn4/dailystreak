@@ -1125,3 +1125,62 @@ body, .app-shell {
   .challenge-card-footer .challenge-delete-button { padding: 0 8px; }
   .challenge-card-footer .challenge-delete-button span { display: none; }
 }
+
+
+/* Real three-dot challenge menu */
+.challenge-card { position: relative; }
+.challenge-menu-wrap {
+  position: absolute;
+  z-index: 5;
+  top: 17px;
+  right: 16px;
+}
+.challenge-menu-trigger {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: #65675f;
+  border: 1px solid #e9e7df;
+  border-radius: 10px;
+  background: #fffefa;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.challenge-menu-trigger:hover,
+.challenge-menu-trigger[aria-expanded="true"] {
+  color: #30332a;
+  border-color: #cfd7bd;
+  background: #f3f6ec;
+}
+.challenge-menu-trigger:active { transform: scale(.96); }
+.challenge-menu-popover {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  z-index: 10;
+  min-width: 172px;
+  padding: 5px;
+  border: 1px solid #e8e5dc;
+  border-radius: 12px;
+  background: #fffefa;
+  box-shadow: 0 12px 30px rgba(35, 35, 25, .14);
+}
+.challenge-menu-popover button {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  color: #a13232;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.challenge-menu-popover button:hover { background: #fff0ee; }
+.challenge-menu-delete svg { flex: 0 0 auto; }

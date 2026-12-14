@@ -7,13 +7,15 @@ const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefe
 export default function Dialog({ open, onClose, title, children, size = 'regular', fullscreen = false }) {
   const closeRef = useRef(null)
   const panelRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     if (!open) return undefined
     const previousFocus = document.activeElement
     closeRef.current?.focus()
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current?.()
       if (event.key !== 'Tab') return
       const focusable = panelRef.current?.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]')
       if (!focusable?.length) {
@@ -37,7 +39,7 @@ export default function Dialog({ open, onClose, title, children, size = 'regular
       document.body.style.overflow = ''
       previousFocus?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   return (
     <AnimatePresence>

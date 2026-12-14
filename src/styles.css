@@ -810,3 +810,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .auth-gate-card { padding: 23px 18px; }
   .focus-person { flex-wrap: wrap; }
 }
+
+
+.focus-timer-view { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(100%,560px); margin:0 auto; padding:32px 16px; text-align:center; }
+.focus-timer-ring { position:relative; width:min(64vw, min(360px, 42vh)); min-width:230px; aspect-ratio:1; margin:12px auto 28px; }
+.focus-timer-ring svg { display:block; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
+.focus-ring-track,.focus-ring-progress { fill:none; stroke-width:9; }
+.focus-ring-track { stroke:#ededed; }
+.focus-ring-progress { stroke:#58CC02; stroke-linecap:round; }
+.focus-timer-readout { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+.focus-timer-readout strong { color:#242424; font-size:clamp(30px,7vw,54px); font-weight:1000; font-variant-numeric:tabular-nums; letter-spacing:-.05em; }
+.focus-timer-readout span,.focus-timer-label { color:#929292; font-size:10px; font-weight:1000; letter-spacing:.16em; }
+.focus-timer-view h2 { margin:9px 0 0; font-size:clamp(23px,4vw,34px); font-weight:1000; }
+.focus-timer-view > p { margin:8px 0 24px; color:#777; font-size:14px; }
+.focus-give-up { min-width:150px; min-height:48px; }
+.focus-duration-dialog { display:grid; gap:12px; }
+.focus-duration-dialog .field-label { margin:0; }
+@media(max-width:680px) { .focus-timer-ring { width:min(76vw,300px); min-width:220px; margin:8px auto 24px; } .focus-timer-view { padding:18px 8px; } }

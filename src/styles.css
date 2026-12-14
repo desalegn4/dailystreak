@@ -861,3 +861,88 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .duration-choice small { color: #627c35; font-size: 8px; font-weight: 800; }
 .duration-choice.is-selected { color: #3d4c28; border-color: #829d4b; background: #f1f7e6; box-shadow: inset 0 0 0 1px #829d4b; }
 @media (max-width: 420px) { .category-choice-grid { grid-template-columns: 1fr; } .category-choice { min-height: 56px; } }
+
+/* Accessible typography refresh: consistent scale, stronger contrast, calmer reading rhythm. */
+:root {
+  font-size: 16px;
+  --muted: #5f625b;
+  --text-secondary: #5f625b;
+}
+body, .app-shell {
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+}
+.app-shell p, .app-shell li {
+  line-height: 1.6;
+}
+.app-shell :is(.welcome-copy, .page-intro-row p, .path-heading p, .challenge-card p,
+  .dialog-description, .dialog-lead, .auth-gate-card > p, .focus-timer-view > p,
+  .sidebar-streak-card p, .feed-card p, .group-card p, .aside-card p,
+  .profile-main p, .community-callout p) {
+  color: #5f625b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(.eyebrow, .sidebar-section-label, .date-line, .breadcrumbs,
+  .demo-banner small, .category-chip, .path-pill, .week-day, .week-day small,
+  .challenge-progress-line > span, .mobile-nav button) {
+  color: #62645e;
+  font-size: 11px;
+}
+.app-shell :is(.sidebar-profile small, .sidebar-streak-card .eyebrow,
+  .sidebar-streak-card > button, .topbar-level, .topbar-streak,
+  .topbar-session-status, .text-button, .path-bottom > span,
+  .path-bottom > button, .streak-foot, .xp-bottom, .xp-bottom > button) {
+  color: #555850;
+  font-size: 12px;
+}
+.app-shell :is(.nav-item, .topbar-signin, .button-dark, .button-lime,
+  .button-outline, .field-label, .field-label input, .field-label textarea,
+  .field-label select, .search-field input, .comment-form input) {
+  font-size: 14px;
+}
+.app-shell :is(.nav-item, .topbar-signin, .text-button, .path-node small,
+  .category-choice-copy small, .duration-choice span, .duration-choice small) {
+  font-weight: 700;
+}
+.app-shell :is(.welcome-row h1, .page-intro-row h1, .auth-gate-card h1) {
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+.app-shell :is(.section-title h2, .streak-head h2, .xp-card-top h2,
+  .leaderboard-head h2, .dialog-header h2, .path-heading h3) {
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.app-shell :is(.challenge-card h3, .group-card h3, .aside-card h3,
+  .sidebar-profile strong, .streak-caption strong, .category-choice-copy strong) {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.app-shell :is(.challenge-card p, .path-heading p, .category-choice-copy small) {
+  overflow-wrap: anywhere;
+}
+.app-shell :is(input, textarea, select) {
+  color: #242424;
+  font-size: 15px;
+}
+.app-shell input::placeholder, .app-shell textarea::placeholder {
+  color: #74766f;
+  opacity: 1;
+}
+.app-shell :is(.dialog-panel, .auth-gate-card) {
+  line-height: 1.55;
+}
+@media (max-width: 680px) {
+  body, .app-shell { font-size: 15px; }
+  .app-shell :is(.welcome-copy, .page-intro-row p, .path-heading p,
+    .challenge-card p, .dialog-description, .auth-gate-card > p,
+    .focus-timer-view > p) { font-size: 14px; }
+  .app-shell :is(.eyebrow, .date-line, .category-chip, .path-pill,
+    .week-day, .challenge-progress-line > span, .mobile-nav button) {
+    font-size: 11px;
+  }
+}

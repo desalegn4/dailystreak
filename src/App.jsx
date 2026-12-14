@@ -406,6 +406,11 @@ export default function App() {
   }
 
   useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 60000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
     if (!activeSession || !['running', 'completing'].includes(activeSession.status)) return undefined
     const updateClock = () => setClockNow(Date.now())
     updateClock()
@@ -600,7 +605,7 @@ export default function App() {
     const todayIndex = (new Date().getDay() + 6) % 7
     return <>
       <div className="welcome-row">
-        <div><p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p><h1 className="font-display">Good morning, {profile.name.split(' ')[0]} <span className="wave">✦</span></h1><p className="welcome-copy">Small steps, big energy. Let's make today count.</p></div>
+        <div><p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p><h1 className="font-display">{new Date(clockNow).getHours() < 12 ? 'Good morning' : new Date(clockNow).getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {profile.name.split(' ')[0]} <span className="wave">✦</span></h1><p className="welcome-copy">Small steps, big energy. Let's make today count.</p></div>
         <button className="dashboard-start-button" onClick={() => { const challenge = challenges.find((item) => item.id === activeSession?.challengeId); if (challenge && activeSession?.status === 'running') openChallenge(challenge); else setView('challenges') }}><span className="dashboard-start-icon"><Zap size={19} fill="currentColor" /></span><span className="dashboard-start-copy"><strong>{activeSession?.status === 'running' ? 'Return to your session' : 'Start today’s session'}</strong><small>{activeSession?.status === 'running' ? `${formatCountdown(sessionRemainingMs)} remaining · tap to return` : 'Choose a challenge and set your focus timer'}</small></span><span className="dashboard-start-arrow"><ArrowRight size={19} /></span></button>
       </div>
       {activeSession && ['running', 'completing'].includes(activeSession.status) && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}

@@ -218,9 +218,19 @@ export default function App() {
         if (!active) return
         setBackendStatus('ready')
         if (user) {
-          await refreshAccount()
-          await refreshCommunity()
-          await refreshLeaderboard('Weekly')
+          try {
+            await refreshAccount()
+          } catch (error) {
+            if (active) setAuthError(`Could not load your account: ${error.message}`)
+            return
+          }
+          if (!active) return
+          refreshCommunity().catch((error) => {
+            if (active) notify(`Community could not be loaded: ${error.message}`)
+          })
+          refreshLeaderboard('Weekly').catch((error) => {
+            if (active) notify(`Leaderboard could not be loaded: ${error.message}`)
+          })
         }
       })
       .catch(() => {
@@ -518,10 +528,14 @@ export default function App() {
         },
       })
       await refreshAccount()
-      await refreshCommunity()
-      await refreshLeaderboard('Weekly')
       closeDialog()
       notify('You’re signed in.')
+      refreshCommunity().catch((error) => {
+        notify(`You’re signed in, but Community could not be loaded: ${error.message}`)
+      })
+      refreshLeaderboard('Weekly').catch((error) => {
+        notify(`You’re signed in, but the leaderboard could not be loaded: ${error.message}`)
+      })
     } catch (error) {
       setAuthError(error.message)
       if (/not configured|not available on this deployment|could not reach/i.test(error.message)) setBackendStatus('unavailable')

@@ -2009,3 +2009,28 @@ body, .app-shell {
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme="dark"] .path-node.node-active .node-circle { animation: none; }
 }
+
+
+/* Shared spacing and light-theme counterparts for the new game HUD. */
+.page-content { padding-top: 52px; }
+@media (max-width: 700px) { .page-content { padding-top: 30px; } }
+.dashboard-xp-preview {
+  align-self: center; flex: 0 0 auto; padding: 5px 7px;
+  color: #f1dfbd; border: 1px solid rgba(232,205,151,.38);
+  border-radius: 7px; background: rgba(42,34,23,.16);
+  font-size: 8px; font-weight: 900; letter-spacing: .08em; white-space: nowrap;
+}
+:root:not([data-theme="dark"]) .player-hud {
+  display: flex; color: #302a49; border-color: #ded6ed;
+  background: linear-gradient(110deg,#fff 0%,#f2eefb 100%);
+  box-shadow: 0 8px 20px rgba(54,39,91,.07);
+}
+:root:not([data-theme="dark"]) .player-hud-stat strong { color: #302a49; }
+:root:not([data-theme="dark"]) .player-hud-stat small { color: #77718e; }
+:root:not([data-theme="dark"]) .hud-streak .hud-icon { color: #c96c4e; background: #fff0e8; }
+:root:not([data-theme="dark"]) .hud-xp .hud-icon { color: #9a742d; background: #fff4d9; }
+:root:not([data-theme="dark"]) .hud-level .hud-icon { color: #47786f; background: #e5f3ef; }
+:root:not([data-theme="dark"]) .hud-divider { background: #e3dced; }
+:root:not([data-theme="dark"]) .dashboard-xp-preview {
+  color: #fff; border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.14);
+}

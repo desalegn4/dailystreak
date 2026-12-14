@@ -1305,3 +1305,36 @@ body, .app-shell {
   border-color: #46503e;
 }
 :root[data-theme="dark"] .auth-gate-card input::placeholder { color: #899183; }
+
+
+/* Navigation cleanup: five primary destinations, profile in the mobile header. */
+.topbar-profile-shortcut {
+  display: none;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  padding: 0;
+  color: #646b5b;
+  border: 1px solid #e2e5dc;
+  border-radius: 11px;
+  background: #f6f8f1;
+  cursor: pointer;
+}
+.topbar-profile-shortcut:hover { background: #edf3e4; border-color: #cbd7bb; }
+@media (max-width: 680px) {
+  .topbar-profile-shortcut { display: inline-grid; }
+  .topbar-right { gap: 7px; }
+  .topbar-level, .topbar-streak, .topbar-session-status { display: none; }
+  .mobile-nav { justify-content: space-evenly; }
+  .mobile-nav button { min-width: 0; flex: 1 1 0; font-size: 9px; }
+}
+:root[data-theme="dark"] .topbar-profile-shortcut {
+  color: #e1e6d9;
+  background: #292f26;
+  border-color: #46503e;
+}
+:root[data-theme="dark"] .topbar-profile-shortcut:hover {
+  background: #343d2d;
+  border-color: #657451;
+}

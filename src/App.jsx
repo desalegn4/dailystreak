@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, CircleHelp, Clock3, Compass, Flame, Flower2, Heart,
   Home, ImagePlus, LockKeyhole, LogIn, MessageCircle, MoreHorizontal, Plus, Search,
   Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users, Trash2,
-  Zap, Menu, X, Crown, Medal, FlameKindling, CalendarDays, ArrowUpRight, CircleUserRound,
+  Zap, Menu, X, Crown, Medal, FlameKindling, CalendarDays, ArrowUpRight, CircleUserRound, Moon, Sun,
 } from 'lucide-react'
 import { usePersistedState } from './hooks/usePersistedState'
 import { apiRequest } from './lib/api'
@@ -144,6 +144,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
 
 export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
+  const [theme, setTheme] = usePersistedState('dailystreak-theme', 'light')
   const [challenges, setChallenges] = useState([])
   const [posts, setPosts] = useState([])
   const [groups, setGroups] = usePersistedState('dailystreak-groups', initialGroups)
@@ -180,6 +181,12 @@ export default function App() {
   const [clockNow, setClockNow] = useState(Date.now())
   const completedSessionRef = useRef(null)
   const startingSessionRef = useRef(false)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171a16' : '#ffffff')
+  }, [theme])
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
 
   const notify = (message) => setToast(message)
   const closeDialog = () => setDialog('')
@@ -760,7 +767,7 @@ export default function App() {
   if (!signedIn) {
     return <main className="auth-gate">
       <section className="auth-gate-card">
-        <div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div>
+        <div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button></div>
         <span className="eyebrow">YOUR HABITS, YOUR PACE</span>
         <h1 className="font-display">Welcome back</h1>
         <p>Sign in with the email and password shared with you by your DailyStreak administrator.</p>
@@ -788,7 +795,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><span className="topbar-streak"><Flame size={15} /> {profile.streak}</span><span className="topbar-level"><Sparkles size={14} /> {profile.xp.toLocaleString()} XP</span><span className="topbar-session-status" aria-live="polite"><Clock3 size={14} /> {activeSession?.status === 'running' ? formatCountdown(sessionRemainingMs) : activeSession?.status === 'completed' ? 'Complete' : 'No session'}</span><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => notify('You’re all caught up. Keep that good energy!')}><Bell size={18} /><i /></button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><span className="topbar-streak"><Flame size={15} /> {profile.streak}</span><span className="topbar-level"><Sparkles size={14} /> {profile.xp.toLocaleString()} XP</span><span className="topbar-session-status" aria-live="polite"><Clock3 size={14} /> {activeSession?.status === 'running' ? formatCountdown(sessionRemainingMs) : activeSession?.status === 'completed' ? 'Complete' : 'No session'}</span><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => notify('You’re all caught up. Keep that good energy!')}><Bell size={18} /><i /></button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{[...navigation, { id: 'profile', label: 'Profile', icon: CircleUserRound }].map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>

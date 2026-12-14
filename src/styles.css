@@ -1185,3 +1185,107 @@ body, .app-shell {
   min-height: 42px;
   white-space: nowrap;
 }
+
+
+/* DailyStreak dark theme — persistent user preference */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: #171a16;
+  --canvas: #171a16;
+  --ink: #f1f2eb;
+  --muted: #a5aa9d;
+  --border: #343a30;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-shell,
+:root[data-theme="dark"] .page-content,
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .auth-gate {
+  color: #f1f2eb;
+  background: #171a16;
+}
+:root[data-theme="dark"] .topbar {
+  color: #f1f2eb;
+  background: #1d211b;
+  border-bottom-color: #343a30;
+}
+:root[data-theme="dark"] .mobile-nav {
+  background: rgba(29, 33, 27, .97);
+  border-top-color: #343a30;
+  backdrop-filter: blur(14px);
+}
+:root[data-theme="dark"] .app-shell :is(h1,h2,h3,h4,h5,strong,b,label,legend,.breadcrumbs strong,.section-title h2,.profile-main h1,.leaderboard-head h2,.dialog-header h2) {
+  color: #f1f2eb;
+}
+:root[data-theme="dark"] .app-shell :is(p,li,small,.muted,.subtle,.helper-text,.form-hint,.empty-copy,.eyebrow,.date-line,.breadcrumbs,.sidebar-section-label,.challenge-progress-line > span,.topbar-streak,.topbar-level,.topbar-session-status,.path-bottom > span,.path-bottom > button,.streak-foot,.xp-bottom) {
+  color: #aeb4a5;
+}
+:root[data-theme="dark"] .app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.stat-card,.aside-card,.profile-hero,.achievement-card,.session-status-card,.league-hero,.group-summary,.group-note,.create-banner,.auth-gate-card,.dialog-panel,.toast) {
+  color: #f1f2eb;
+  background: #22271f;
+  border-color: #3a4135;
+  border-bottom-color: #343b30;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .app-shell :is(.streak-card,.xp-card,.aside-card,.profile-hero,.league-hero,.group-summary,.group-note,.create-banner) { background: #22271f; }
+:root[data-theme="dark"] .app-shell :is(.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.achievement-card,.stat-card) { background: #20251e; }
+:root[data-theme="dark"] .app-shell :is(.challenge-card h3,.feed-card h3,.group-card h3,.leaderboard-card h3,.achievement-card strong,.stat-card strong,.aside-card h3,.profile-hero h2,.challenge-card p,.feed-card p,.group-card p,.aside-card p,.profile-main p,.community-callout p,.path-heading p,.welcome-copy,.dialog-description,.dialog-lead,.detail-description,.auth-gate-card > p) { color: #c1c7b9; }
+:root[data-theme="dark"] .app-shell :is(.sidebar-profile strong,.checkin-top-button strong,.streak-caption strong,.focus-timer-readout strong,.focus-timer-view h2) { color: #f1f2eb; }
+:root[data-theme="dark"] .app-shell :is(.nav-item,.mobile-nav button) { color: #b8beb0; }
+:root[data-theme="dark"] .app-shell .nav-item.nav-active,
+:root[data-theme="dark"] .app-shell .mobile-nav button.mobile-active { color: #b6ef83; background: #2b3824; }
+:root[data-theme="dark"] .app-shell :is(.button-outline,.icon-btn,.notification-btn,.theme-toggle,.challenge-menu-trigger,.group-joined,.duration-choice,.category-choice) {
+  color: #e1e6d9; background: #292f26; border-color: #46503e;
+}
+:root[data-theme="dark"] .app-shell :is(.button-outline:hover,.icon-btn:hover,.theme-toggle:hover,.challenge-menu-trigger:hover,.challenge-menu-trigger[aria-expanded="true"]) {
+  color: #f1f2eb; background: #343d2d; border-color: #657451;
+}
+:root[data-theme="dark"] .app-shell :is(.field-label input,.field-label textarea,.field-label select,.search-field input,.comment-form input,input,textarea,select) {
+  color: #f1f2eb; background: #191e18; border-color: #46503e;
+}
+:root[data-theme="dark"] .app-shell :is(input,textarea,select)::placeholder { color: #899183; }
+:root[data-theme="dark"] .app-shell :is(.dialog-header,.path-bottom) { border-color: #3a4135; }
+:root[data-theme="dark"] .app-shell .dialog-scrim.dialog-fullscreen,
+:root[data-theme="dark"] .app-shell .dialog-panel.dialog-fullscreen { color: #f1f2eb; background: #171a16; }
+:root[data-theme="dark"] .app-shell .challenge-menu-popover {
+  background: #292f26; border-color: #46503e; box-shadow: 0 14px 34px rgba(0,0,0,.38);
+}
+:root[data-theme="dark"] .app-shell .challenge-menu-popover button:hover { background: #3a2927; }
+:root[data-theme="dark"] .app-shell .session-status-card { background: #253321; border-color: #40583a; }
+:root[data-theme="dark"] .app-shell .community-callout { background: #202c30; border-color: #38545a; }
+:root[data-theme="dark"] .app-shell .stat-card,
+:root[data-theme="dark"] .app-shell .stat-gold,
+:root[data-theme="dark"] .app-shell .stat-purple,
+:root[data-theme="dark"] .app-shell .stat-lime,
+:root[data-theme="dark"] .app-shell .achievement-locked { background: #292e26; border-color: #41483a; }
+:root[data-theme="dark"] .app-shell .saved-proof,
+:root[data-theme="dark"] .app-shell .detail-stats > div,
+:root[data-theme="dark"] .app-shell .category-choice.is-selected,
+:root[data-theme="dark"] .app-shell .duration-choice.is-selected {
+  color: #e1e6d9; background: #303a29; border-color: #647b4d;
+}
+:root[data-theme="dark"] .app-shell .focus-ring-track { stroke: #394136; }
+:root[data-theme="dark"] .app-shell .focus-timer-view > p,
+:root[data-theme="dark"] .app-shell .focus-timer-readout span,
+:root[data-theme="dark"] .app-shell .focus-timer-label { color: #aeb4a5; }
+:root[data-theme="dark"] .app-shell .path-line { background: #41483b; }
+:root[data-theme="dark"] .app-shell .node-circle { background: #292f26; border-color: #4a5442; }
+:root[data-theme="dark"] .app-shell .node-active .node-circle { background: #ff9600; border-color: #ff9600; }
+:root[data-theme="dark"] .app-shell .node-locked .node-circle { background: #252a23; }
+:root[data-theme="dark"] .theme-toggle { color: #e8d58b; border-color: #46503e; background: #292f26; }
+.theme-toggle {
+  display: inline-grid; flex: 0 0 40px; width: 40px; height: 40px;
+  min-width: 40px; min-height: 40px; place-items: center; margin-left: auto;
+  padding: 0; color: #50564a; border: 1px solid #e2e5dc; border-radius: 12px;
+  background: #f6f8f1; cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.theme-toggle:hover { background: #edf3e4; border-color: #cbd7bb; }
+.auth-gate-brand .theme-toggle { margin-left: auto; }
+.topbar .theme-toggle { margin-left: 0; }
+@media (max-width: 680px) {
+  .topbar .theme-toggle { width: 36px; height: 36px; min-width: 36px; min-height: 36px; flex-basis: 36px; }
+  .topbar-right { gap: 6px; }
+}

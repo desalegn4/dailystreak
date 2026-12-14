@@ -75,6 +75,14 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
   return <div className="section-title"><div>{eyebrow && <span className="eyebrow">{eyebrow}</span>}<h2 className="font-display">{title}</h2></div>{action && <button className="text-button" onClick={onAction}>{action}<ArrowRight size={15} /></button>}</div>
 }
 
+function FocusTimer({ session, remainingMs, onGiveUp }) {
+  const durationMs = Math.max(1, session.endsAt - session.startedAt)
+  const progress = Math.max(0, Math.min(1, remainingMs / durationMs))
+  const radius = 104
+  const circumference = 2 * Math.PI * radius
+  return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: .8, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>TIME LEFT</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>One thing at a time. You’ve got this.</p><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
+}
+
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
   return <div className={`session-status-card ${compact ? 'session-status-compact' : ''}`} role="status">
     <div><span className="session-status-label"><Clock3 size={14} /> {session.status === 'completing' ? 'Saving session' : 'Session in progress'}</span><strong className="session-countdown">{session.status === 'completing' ? 'Finishing…' : formatCountdown(remainingMs)}</strong></div>
@@ -130,6 +138,8 @@ export default function App() {
   const [groups, setGroups] = usePersistedState('dailystreak-groups', initialGroups)
   const [achievements, setAchievements] = useState(() => initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
   const [activeSession, setActiveSession] = useState(null)
+  const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
+  const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = usePersistedState('dailystreak-following', ['@mayamakes', '@aminareads'])
   const [signedIn, setSignedIn] = useState(false)
@@ -257,7 +267,7 @@ export default function App() {
       notify(error.message)
     }
   }
-  const startSession = async (item) => {
+  const startSession = (item) => {
     if (activeSession || startingSessionRef.current) {
       if (activeSession) notify(activeSession.status === 'completed' ? 'Continue from your completed session before starting another.' : 'Finish or give up your current session first.')
       return
@@ -268,19 +278,25 @@ export default function App() {
       notify("You've already completed a session for this challenge today.")
       return
     }
+    setPendingSessionChallenge(challenge)
+    setSelectedSessionMinutes(60)
+    setDialog('session-duration')
+  }
+  const beginSession = async () => {
+    const challenge = pendingSessionChallenge
+    if (!challenge || startingSessionRef.current) return
     startingSessionRef.current = true
     try {
       if (!challenge.joined) {
         await apiRequest('/api/challenges/join', { method: 'POST', body: { challengeId: challenge.id } })
         await refreshAccount()
       }
-      const { session } = await apiRequest('/api/sessions', {
-        method: 'POST',
-        body: { challengeId: challenge.id },
-      })
+      const { session } = await apiRequest('/api/sessions', { method: 'POST', body: { challengeId: challenge.id, durationMinutes: selectedSessionMinutes } })
       completedSessionRef.current = null
       setActiveSession(toClientSession(session))
-      notify(`Your 4-hour session for ${challenge.title} has started.`)
+      setPendingSessionChallenge(null)
+      setDialog('')
+      notify(`Your ${selectedSessionMinutes}-minute session for ${challenge.title} has started.`)
     } catch (error) {
       notify(error.message)
     } finally {
@@ -727,8 +743,12 @@ export default function App() {
       <nav className="mobile-nav" aria-label="Mobile navigation">{[...navigation, { id: 'profile', label: 'Profile', icon: CircleUserRound }].map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
+      <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time"><div className="form-dialog focus-duration-dialog"><p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p><label className="field-label">Session length<select value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Number(event.target.value))}>{[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`}</option>)}</select></label><button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button></div></Dialog>
+
+      <Dialog open={activeSession?.status === 'running'} onClose={() => {}} title="You're in focus mode" fullscreen>{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}</Dialog>
+
       <Dialog open={dialog === 'challenge'} onClose={closeDialog} title={openedChallenge?.title || 'Challenge details'}>
-        {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Start 4-hour session'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Your session times are saved to your account.</p></div>}
+        {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Choose focus time'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Choose a focus duration that works for you. Your session is saved to your account.</p></div>}
       </Dialog>
 
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>

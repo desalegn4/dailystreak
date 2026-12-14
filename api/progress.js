@@ -1,5 +1,3 @@
-import { dispatchApiRequest } from '../server/api-router.js'
+import progress from '../server/routes/progress.js'
 
-export default async function handler(req, res) {
-  await dispatchApiRequest(req, res)
-}
+export default progress

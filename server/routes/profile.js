@@ -1,7 +1,7 @@
-import { accountProfile, currentUser, requireUser } from '../server/auth.js'
-import { getDb } from '../server/db.js'
-import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../server/http.js'
-import { validateProfile } from '../server/validation.js'
+import { accountProfile, currentUser, requireUser } from '../auth.js'
+import { getDb } from '../db.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../http.js'
+import { validateProfile } from '../validation.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['PATCH'])) return

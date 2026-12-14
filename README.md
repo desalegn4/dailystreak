@@ -20,7 +20,7 @@ Neon Auth does not provide the simple manual user-creation workflow needed here,
 
 1. Push the updated project files to the GitHub branch you want Vercel to deploy.
 2. Sign in at **vercel.com**. Click **Add New → Project**, find `dailystreak` under your GitHub account, and click **Import**.
-3. Keep the detected framework/build settings. Vercel uses `npm run build` and the `dist` output folder from `vercel.json`.
+3. Keep the detected framework/build settings. Vercel uses `npm run build` and the `dist` output folder from `vercel.json`. The API is served by one catch-all function in `api/[...path].js`; individual endpoint handlers live under `server/routes/` so they are not deployed as separate functions.
 4. On the project setup page, expand **Environment Variables**. Add each name and value below without quotation marks. Select **Production**, **Preview**, and **Development** for each variable:
    - `DATABASE_URL` — paste the pooled Neon connection string from Neon **Connect**. This is the Neon string you asked about.
    - `SUPABASE_URL` — paste the Supabase project's URL.

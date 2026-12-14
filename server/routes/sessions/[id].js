@@ -1,6 +1,6 @@
-import { requireUser } from '../../server/auth.js'
-import { getDb } from '../../server/db.js'
-import { allowMethod, assertSameOrigin, handleApiError, sendJson, ApiError } from '../../server/http.js'
+import { requireUser } from '../../auth.js'
+import { getDb } from '../../db.js'
+import { allowMethod, assertSameOrigin, handleApiError, sendJson, ApiError } from '../../http.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['DELETE', 'POST'])) return

@@ -1,7 +1,7 @@
-import { accountProfile, setAuthCookies, syncAuthUser } from '../../server/auth.js'
-import { supabaseAuth } from '../../server/supabase.js'
-import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../../server/http.js'
-import { validateLogin } from '../../server/validation.js'
+import { accountProfile, setAuthCookies, syncAuthUser } from '../../auth.js'
+import { supabaseAuth } from '../../supabase.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson } from '../../http.js'
+import { validateLogin } from '../../validation.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['POST'])) return

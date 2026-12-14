@@ -1,25 +1,17 @@
 import { ApiError } from './http.js'
 
-export function getSupabaseAuthConfig() {
+export function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, '')
   const anonKey = process.env.SUPABASE_ANON_KEY
-  if (!url || !anonKey) {
-    throw new ApiError(503, 'Supabase Authentication is not configured. Add SUPABASE_URL and SUPABASE_ANON_KEY.')
-  }
-  return { url, anonKey }
-}
-
-export function getSupabaseStorageConfig() {
-  const { url } = getSupabaseAuthConfig()
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!serviceRoleKey) {
-    throw new ApiError(503, 'Supabase Storage is not configured. Add SUPABASE_SERVICE_ROLE_KEY.')
+  if (!url || !anonKey || !serviceRoleKey) {
+    throw new ApiError(503, 'Supabase is not configured. Add its URL, anon key, and service role key.')
   }
-  return { url, serviceRoleKey }
+  return { url, anonKey, serviceRoleKey }
 }
 
 export async function supabaseAuth(path, { method = 'GET', token, body } = {}) {
-  const { url, anonKey } = getSupabaseAuthConfig()
+  const { url, anonKey } = getSupabaseConfig()
   let response
   try {
     response = await fetch(`${url}${path}`, {
@@ -51,7 +43,7 @@ export async function supabaseAuth(path, { method = 'GET', token, body } = {}) {
 }
 
 export async function uploadSessionPhoto({ userId, sessionId, data }) {
-  const { url, serviceRoleKey } = getSupabaseStorageConfig()
+  const { url, serviceRoleKey } = getSupabaseConfig()
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(data)
   if (!match) throw new ApiError(400, 'Choose a JPEG, PNG, or WebP image for the highlight.')
 

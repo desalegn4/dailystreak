@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getSupabaseAuthConfig, getSupabaseStorageConfig, supabaseAuth } from './supabase.js'
+import { supabaseAuth } from './supabase.js'
 
 function withSupabaseConfig(run) {
   const previous = {
@@ -55,18 +55,5 @@ test('Supabase authentication errors preserve client error status', async () => 
     )
   }).finally(() => {
     globalThis.fetch = originalFetch
-  })
-})
-
-
-test('Supabase Auth configuration does not require the Storage service-role key', async () => {
-  await withSupabaseConfig(async () => {
-    delete process.env.SUPABASE_SERVICE_ROLE_KEY
-
-    assert.deepEqual(getSupabaseAuthConfig(), {
-      url: 'https://project.supabase.co',
-      anonKey: 'test-anon-key',
-    })
-    assert.throws(getSupabaseStorageConfig, /SUPABASE_SERVICE_ROLE_KEY/)
   })
 })

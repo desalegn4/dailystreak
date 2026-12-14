@@ -155,6 +155,7 @@ export default function App() {
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = usePersistedState('dailystreak-following', ['@mayamakes', '@aminareads'])
   const [signedIn, setSignedIn] = useState(false)
+  const [authScreen, setAuthScreen] = useState('welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
   const [backendError, setBackendError] = useState('')
   const [authError, setAuthError] = useState('')
@@ -765,21 +766,14 @@ export default function App() {
   }
 
   if (!signedIn) {
-    return <main className="auth-gate">
-      <section className="auth-gate-card">
-        <div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button></div>
-        <span className="eyebrow">YOUR HABITS, YOUR PACE</span>
-        <h1 className="font-display">Welcome back</h1>
-        <p>Sign in with the email and password shared with you by your DailyStreak administrator.</p>
-        <form className="form-dialog auth-form" onSubmit={handleAuthSubmit}>
-          <label className="field-label">Email address<input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></label>
-          <label className="field-label">Password<input name="password" required type="password" autoComplete="current-password" placeholder="Your password" /></label>
-          {backendStatus === 'checking' && <p className="mock-note">Connecting to your account…</p>}
-          {backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. {backendError || 'Check your connection or ask your administrator to finish the setup.'}</p>}
-          {authError && <p className="form-error" role="alert">{authError}</p>}
-          <button className="button-lime button-full" type="submit" disabled={authSubmitting || backendStatus === 'checking'}>{authSubmitting ? 'Please wait…' : 'Sign in'} <ArrowRight size={16} /></button>
-        </form>
-      </section>
+    return <main className="public-home">
+      <header className="public-nav"><a className="public-brand" href="/"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></a><div className="public-nav-actions"><button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="public-login-link" onClick={() => setAuthScreen('login')}>Log in <ArrowRight size={15} /></button></div></header>
+      {authScreen === 'welcome' ? <>
+        <section className="public-hero"><div className="public-hero-copy"><span className="public-kicker">YOUR HABITS. YOUR PACE.</span><h1 className="font-display">Make progress<br />feel <em>like you.</em></h1><p>DailyStreak helps you turn the things you want to do into small, repeatable actions. Set a challenge, show up today, and let the days add up.</p><div className="public-hero-actions"><button className="button-lime public-primary" onClick={() => setAuthScreen('login')}>Enter DailyStreak <ArrowRight size={17} /></button><a className="public-secondary" href="#how-it-works">See how it works <ArrowDownRight size={16} /></a></div><div className="public-proof"><Check size={15} /> Progress over perfection. One day at a time.</div></div>
+        <div className="public-hero-art"><div className="public-art-orbit" /><div className="public-progress-card"><div className="public-progress-top"><span>YOUR WEEK, IN MOTION</span><span>●</span></div><div className="public-progress-number">05<span> / 07</span></div><p>Little steps are adding up.</p><div className="public-week-grid"><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>✓</span><span>·</span><span>·</span></div><div className="public-progress-foot"><Flame size={15} /> Keep your rhythm going</div></div><div className="public-floating-note"><strong>✦ &nbsp; Show up today</strong><small>That’s how it starts.</small></div></div></section>
+        <section className="public-how" id="how-it-works"><div className="public-section-heading"><span className="eyebrow">A SIMPLE WAY FORWARD</span><h2 className="font-display">Build a rhythm that lasts.</h2><p>No dramatic overnight changes. Just a little progress you can return to.</p></div><div className="public-feature-grid"><article><Target size={21} /><small>01 / CHOOSE</small><h3 className="font-display">Pick your challenge</h3><p>Choose a habit that matters to you, or create a challenge of your own.</p></article><article><Clock3 size={21} /><small>02 / SHOW UP</small><h3 className="font-display">Make time for it</h3><p>Use focused sessions to give your daily commitment your full attention.</p></article><article><Users size={21} /><small>03 / GROW</small><h3 className="font-display">Keep going together</h3><p>Share wins, find your people, and celebrate the effort behind progress.</p></article></div></section>
+        <footer className="public-footer"><span>daily<span>streak</span></span><span>Small steps. Real momentum.</span><button onClick={() => setAuthScreen('login')}>Log in <ArrowRight size={14} /></button></footer>
+      </> : <section className="public-login-wrap"><button className="public-back-link" onClick={() => { setAuthScreen('welcome'); setAuthError('') }}>← Back to home</button><div className="auth-gate-card public-login-card"><div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div><span className="eyebrow">GOOD TO HAVE YOU BACK</span><h1 className="font-display">Welcome back.</h1><p>Log in to pick up where you left off. DailyStreak accounts are currently invite-only.</p><form className="form-dialog auth-form" onSubmit={handleAuthSubmit}><label className="field-label">Email address<input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></label><label className="field-label">Password<input name="password" required type="password" autoComplete="current-password" placeholder="Your password" /></label>{backendStatus === 'checking' && <p className="mock-note">Connecting to your account…</p>}{backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. {backendError || 'Check your connection and try again.'}</p>}{authError && <p className="form-error" role="alert">{authError}</p>}<button className="button-lime button-full" type="submit" disabled={authSubmitting || backendStatus === 'checking'}>{authSubmitting ? 'Please wait…' : 'Log in'} <ArrowRight size={16} /></button></form></div></section>}
     </main>
   }
 

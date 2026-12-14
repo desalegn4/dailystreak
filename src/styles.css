@@ -1396,3 +1396,35 @@ body, .app-shell {
 .public-hero-art{position:relative;display:grid;min-height:420px;place-items:center}.public-art-orbit{position:absolute;width:390px;height:390px;border:1px solid #65764b35;border-radius:50%;box-shadow:0 0 0 35px #65764b0b,0 0 0 70px #65764b08}.public-progress-card{position:relative;width:min(100%,370px);padding:26px;border:1px solid #414b38;border-radius:17px;background:#22271f;box-shadow:0 28px 70px #0006;transform:rotate(-3deg)}.public-progress-top{display:flex;justify-content:space-between;color:#9da894;font-size:9px;font-weight:850;letter-spacing:.13em}.public-progress-top span:last-child{color:#a3e635}.public-progress-number{margin-top:25px;color:#f3f5ed;font-size:61px;font-weight:850;letter-spacing:-.08em}.public-progress-number span{color:#8c9682;font-size:25px}.public-progress-card>p{color:#aeb4a5;font-size:12px}.public-week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:22px}.public-week-grid span{display:grid;height:34px;place-items:center;color:#192014;border:1px solid #a3e635;border-radius:50%;background:#a3e635}.public-week-grid span:nth-last-child(-n+2){color:#899282;border-color:#48513f;background:transparent}.public-progress-foot{display:flex;align-items:center;gap:7px;margin-top:24px;padding-top:15px;color:#c6d3b6;border-top:1px solid #3a4135;font-size:10px}.public-progress-foot svg{color:#f5a24a}.public-floating-note{position:absolute;right:-2%;bottom:35px;display:grid;gap:5px;padding:14px 17px;border:1px solid #48513f;border-radius:11px;background:#2b3225}.public-floating-note strong{color:#f1f2eb;font-size:11px}.public-floating-note small{color:#aeb4a5;font-size:9px}
 .public-how{max-width:1160px;margin:auto;padding:70px 6% 85px;border-top:1px solid #30372b}.public-section-heading{max-width:550px;margin-bottom:35px}.public-section-heading h2{margin:10px 0;color:#f1f2eb;font-size:clamp(30px,4vw,43px);letter-spacing:-.06em}.public-section-heading>p{color:#aeb4a5;font-size:13px;line-height:1.7}.public-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.public-feature-grid article{min-height:200px;padding:22px;border:1px solid #343c30;border-radius:13px;background:#1e231c;color:#b8e879}.public-feature-grid article>small{display:block;margin-top:20px;color:#91a17e;font-size:9px;font-weight:850;letter-spacing:.13em}.public-feature-grid h3{margin:9px 0 7px;color:#f1f2eb;font-size:19px}.public-feature-grid article>p{margin:0;color:#aeb4a5;font-size:11px;line-height:1.7}.public-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;max-width:1160px;margin:auto;padding:22px 6%;border-top:1px solid #30372b}.public-footer>span:first-child{color:#f1f2eb;font-size:16px;font-weight:850}.public-footer>span:nth-child(2){color:#899282;font-size:10px}.public-footer button{padding:8px 11px;font-size:10px}.public-login-wrap{display:grid;min-height:calc(100vh - 80px);align-content:center;justify-items:center;padding:20px}.public-back-link{width:min(100%,440px);margin-bottom:16px;color:#aeb4a5;border:0;background:none;text-align:left;font-size:12px;cursor:pointer}.public-login-card{width:min(100%,440px)}.public-login-card h1{color:#f1f2eb}.public-login-card>p{color:#aeb4a5}.public-login-card .field-label{color:#dce2d4}.public-login-card input{color:#f1f2eb;background:#191e18;border-color:#46503e}.public-login-card input::placeholder{color:#899183}.public-login-card .mock-note{color:#aeb4a5}.public-login-card .form-error{color:#ff9b91}
 @media(max-width:760px){.public-nav{padding:18px 20px}.public-hero{grid-template-columns:1fr;gap:10px;padding:50px 25px 60px}.public-hero h1{font-size:clamp(54px,14vw,76px)}.public-hero-copy>p{font-size:13px}.public-hero-art{min-height:370px;margin-top:15px}.public-progress-card{width:min(88%,370px)}.public-art-orbit{width:290px;height:290px}.public-how{padding:55px 22px 65px}.public-feature-grid{grid-template-columns:1fr}.public-feature-grid article{min-height:0}.public-footer{flex-wrap:wrap;padding:20px 22px}}@media(max-width:390px){.public-hero-actions{align-items:flex-start;flex-direction:column;gap:16px}.public-hero-art{min-height:330px}.public-progress-card{padding:19px}}
+
+/* Dark-mode contrast pass: raise secondary and form text to readable contrast. */
+:root[data-theme="dark"] .app-shell :is(
+  .sidebar-section-label,.field-label,.field-label > span,.proof-upload,.proof-upload small,
+  .mock-note,.detail-description,.detail-stats span,.detail-progress > span,.share-privacy,
+  .category-choice-copy small,.duration-choice span,.duration-choice small,.focus-person small,
+  .path-node,.path-node small,.week-day,.streak-caption span,.streak-foot,.xp-numbers span,
+  .xp-bottom,.text-button,.checkin-top-button small,.challenge-progress-line > span,
+  .challenge-card p,.feed-card p,.group-card p,.aside-card p,.profile-main p,
+  .community-callout p,.dialog-description,.dialog-lead,.empty-inline,.saved-proof,
+  .session-status-label,.session-countdown,.reward-label,.detail-stats > div,
+  .share-privacy,.form-hint,.helper-text,.empty-copy
+) {
+  color: #c0c8b8 !important;
+}
+:root[data-theme="dark"] .app-shell :is(
+  .field-label input,.field-label textarea,.field-label select,
+  .search-field input,.comment-form input,input,textarea,select
+) { color: #f4f6ef; }
+:root[data-theme="dark"] .app-shell :is(
+  .field-label input,.field-label textarea,.field-label select,
+  .search-field input,.comment-form input,input,textarea,select
+)::placeholder { color: #a4ad9b !important; opacity: 1; }
+:root[data-theme="dark"] .app-shell :is(
+  .category-choice,.duration-choice,.saved-proof,.proof-upload,.toast,
+  .completed-banner,.promotion-zone,.demotion-zone,.form-error
+) { color: #e8ede2; }
+:root[data-theme="dark"] .app-shell .toast > button { color: #c0c8b8; }
+:root[data-theme="dark"] .app-shell .form-error { color: #ffaaa2 !important; }
+:root[data-theme="dark"] .app-shell .completed-banner { color: #c8f0a0; background: #293a22; }
+:root[data-theme="dark"] .app-shell .promotion-zone { color: #c8f0a0; background: #293a22; }
+:root[data-theme="dark"] .app-shell .demotion-zone { color: #ffaaa2; background: #402725; }

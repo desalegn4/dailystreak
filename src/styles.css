@@ -1158,3 +1158,30 @@ body, .app-shell {
 .challenge-menu-popover button:hover { background: #fff0ee; }
 .challenge-menu-delete svg { flex: 0 0 auto; }
 .challenge-main { margin-top: 10px; }
+
+
+/* Keep the challenge actions anchored to the three-dot control on every card. */
+.challenge-card { overflow: visible !important; }
+.challenge-card-top { position: relative; z-index: 2; overflow: visible; }
+.challenge-menu-wrap { position: relative; flex: 0 0 34px; z-index: 3; }
+.challenge-menu-wrap.menu-open { z-index: 1000; }
+.challenge-menu-popover {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  left: auto !important;
+  z-index: 1001 !important;
+  display: block;
+  width: max-content;
+  min-width: 184px;
+  max-width: min(240px, calc(100vw - 32px));
+  visibility: visible;
+  opacity: 1;
+}
+.challenge-menu-popover .challenge-menu-delete {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  white-space: nowrap;
+}

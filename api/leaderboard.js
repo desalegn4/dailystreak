@@ -1,5 +1,3 @@
-import { dispatchApiRequest } from '../server/api-router.js'
+import leaderboard from '../server/routes/leaderboard.js'
 
-export default async function handler(req, res) {
-  await dispatchApiRequest(req, res)
-}
+export default leaderboard

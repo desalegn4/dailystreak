@@ -1,3 +1,5 @@
-import challengeById from '../../server/routes/challenges/[id].js'
+import { dispatchApiRequest } from '../../server/api-router.js'
 
-export default challengeById
+export default async function handler(req, res) {
+  await dispatchApiRequest(req, res)
+}

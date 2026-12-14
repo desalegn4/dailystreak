@@ -1,3 +1,5 @@
-import profile from '../server/routes/profile.js'
+import { dispatchApiRequest } from '../server/api-router.js'
 
-export default profile
+export default async function handler(req, res) {
+  await dispatchApiRequest(req, res)
+}

@@ -1,3 +1,5 @@
-import challenges from '../server/routes/challenges.js'
+import { dispatchApiRequest } from '../server/api-router.js'
 
-export default challenges
+export default async function handler(req, res) {
+  await dispatchApiRequest(req, res)
+}

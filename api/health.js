@@ -1,3 +1,5 @@
-import health from '../server/routes/health.js'
+import { dispatchApiRequest } from '../server/api-router.js'
 
-export default health
+export default async function handler(req, res) {
+  await dispatchApiRequest(req, res)
+}

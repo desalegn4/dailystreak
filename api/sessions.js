@@ -1,3 +1,5 @@
-import sessions from '../server/routes/sessions.js'
+import { dispatchApiRequest } from '../server/api-router.js'
 
-export default sessions
+export default async function handler(req, res) {
+  await dispatchApiRequest(req, res)
+}

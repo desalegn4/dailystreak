@@ -4,7 +4,7 @@ import {
   ArrowDownRight, ArrowRight, Award, BarChart3, Bell, BookOpen, Check, CheckCircle2,
   ChevronDown, ChevronRight, CircleHelp, Clock3, Compass, Flame, Flower2, Heart,
   Home, ImagePlus, LockKeyhole, LogIn, MessageCircle, MoreHorizontal, Plus, Search,
-  Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users,
+  Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users, Trash2,
   Zap, Menu, X, Crown, Medal, FlameKindling, CalendarDays, ArrowUpRight, CircleUserRound,
 } from 'lucide-react'
 import { usePersistedState } from './hooks/usePersistedState'
@@ -114,7 +114,7 @@ function getAccountAchievements(profile, challenges) {
   })
 }
 
-function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, session, remainingMs }) {
+function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete, session, remainingMs }) {
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
   const progress = Math.min(100, Math.round(challenge.progress / durationDays * 100))
   const isActiveSession = session && session.challengeId === challenge.id
@@ -127,7 +127,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, session, 
         <div className="challenge-progress-line"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{challenge.joined ? `${challenge.progress}/${challenge.duration.split(' ')[0]} days` : challenge.duration}</span></div>
       </button>
       {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
-      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button>{!challenge.joined && <button className="join-mini" onClick={() => onJoin(challenge)}>Join challenge</button>}</div>
+      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button>{!challenge.joined && <button className="join-mini" onClick={() => onJoin(challenge)}>Join challenge</button>}<button className="challenge-delete-button" type="button" aria-label={`Delete ${challenge.title}`} title="Delete challenge" onClick={() => onDelete(challenge)}><Trash2 size={16} /><span>Delete</span></button></div>
     </motion.article>
   )
 }
@@ -162,6 +162,8 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [newChallenge, setNewChallenge] = useState({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
   const [challengeSubmitting, setChallengeSubmitting] = useState(false)
+  const [pendingDeleteChallenge, setPendingDeleteChallenge] = useState(null)
+  const [challengeDeleting, setChallengeDeleting] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', topic: '' })
   const [passwordError, setPasswordError] = useState('')
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
@@ -524,6 +526,28 @@ export default function App() {
       setChallengeSubmitting(false)
     }
   }
+  const deleteChallenge = async () => {
+    const challenge = pendingDeleteChallenge
+    if (!challenge || challengeDeleting) return
+    if (activeSession?.challengeId === challenge.id) {
+      notify('End your active focus session before deleting this challenge.')
+      return
+    }
+    setChallengeDeleting(true)
+    try {
+      await apiRequest(`/api/challenges/${encodeURIComponent(challenge.id)}`, { method: 'DELETE' })
+      setChallenges((current) => current.filter((item) => item.id !== challenge.id))
+      setProofNotes((current) => current.filter((item) => item.challengeId !== challenge.id))
+      setActiveChallenge((current) => current?.id === challenge.id ? null : current)
+      setPendingDeleteChallenge(null)
+      if (dialog === 'challenge') closeDialog()
+      notify('Challenge deleted. Its progress and check-ins were removed too.')
+    } catch (error) {
+      notify(error.message)
+    } finally {
+      setChallengeDeleting(false)
+    }
+  }
   const addGroup = (event) => {
     event.preventDefault()
     if (!newGroup.name.trim()) return
@@ -653,7 +677,7 @@ export default function App() {
       </section>
       <section className="section-block challenge-preview-block">
         <SectionTitle eyebrow="GROW AT YOUR OWN PACE" title="Made for your goals" action="Browse challenges" onAction={() => setView('challenges')} />
-        <div className="challenge-grid">{challenges.slice(0, 3).map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+        <div className="challenge-grid">{challenges.slice(0, 3).map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
       </section>
       <section className="section-block community-preview">
         <div className="community-callout"><div className="community-art"><span>✿</span><span>✦</span><span>·</span></div><div><span className="eyebrow">BETTER TOGETHER</span><h2 className="font-display">Your people are cheering you on</h2><p>Share a small win or celebrate someone else's progress.</p></div><button className="button-dark" onClick={() => setView('community')}>Visit community <ArrowRight size={16} /></button></div>
@@ -774,6 +798,16 @@ export default function App() {
 
       <Dialog open={dialog === 'create-challenge'} onClose={closeDialog} title="Make a little promise">
         <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><fieldset className="challenge-choice-field"><legend className="field-label">Choose a category</legend><div className="category-choice-grid">{[{ name: 'Coding', icon: '⌘', note: 'Build a little every day' }, { name: 'Reading', icon: '▤', note: 'Make room for stories' }, { name: 'Fitness', icon: '↗', note: 'Move your body' }, { name: 'Meditation', icon: '☼', note: 'Find a quieter moment' }, { name: 'Wellness', icon: '✿', note: 'Care for yourself' }].map((item) => <button key={item.name} type="button" className={`category-choice ${newChallenge.category === item.name ? 'is-selected' : ''}`} aria-pressed={newChallenge.category === item.name} onClick={() => setNewChallenge((current) => ({ ...current, category: item.name }))}><span className="category-choice-icon">{item.icon}</span><span className="category-choice-copy"><strong>{item.name}</strong><small>{item.note}</small></span><span className="category-choice-check">{newChallenge.category === item.name ? '✓' : ''}</span></button>)}</div></fieldset><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><fieldset className="challenge-choice-field duration-choice-field"><legend className="field-label">How long will you commit?</legend><div className="duration-choice-grid">{[{ days: 7, amount: '1', unit: 'week', label: 'A week' }, { days: 30, amount: '1', unit: 'month', label: 'One month' }, { days: 90, amount: '3', unit: 'months', label: 'Three months' }, { days: 180, amount: '6', unit: 'months', label: 'Six months' }, { days: 365, amount: '1', unit: 'year', label: 'One year' }].map(({ days, amount, unit, label }) => { const duration = `${days} days`; return <button key={days} type="button" className={`duration-choice ${newChallenge.duration === duration ? 'is-selected' : ''}`} aria-label={`${label}, ${days} days`} aria-pressed={newChallenge.duration === duration} onClick={() => setNewChallenge((current) => ({ ...current, duration }))}><strong>{amount}</strong><span>{unit}</span>{newChallenge.duration === duration && <small>Selected</small>}</button> })}</div></fieldset>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={challengeSubmitting}><Sparkles size={17} /> {challengeSubmitting ? 'Creating challenge…' : 'Create my challenge'}</button><p className="mock-note">Your challenge is saved to your account.</p></form>
+      </Dialog>
+
+      <Dialog open={Boolean(pendingDeleteChallenge)} onClose={() => { if (!challengeDeleting) setPendingDeleteChallenge(null) }} title="Delete this challenge?">
+        <div className="form-dialog">
+          <p className="dialog-description">You’re about to delete <strong>{pendingDeleteChallenge?.title || 'this challenge'}</strong>. Its progress, check-ins and challenge history will also be permanently deleted. This cannot be undone.</p>
+          <div className="confirmation-actions">
+            <button className="button-outline" type="button" onClick={() => setPendingDeleteChallenge(null)} disabled={challengeDeleting}>Keep challenge</button>
+            <button className="button-danger" type="button" onClick={deleteChallenge} disabled={challengeDeleting}><Trash2 size={16} /> {challengeDeleting ? 'Deleting…' : 'Delete challenge'}</button>
+          </div>
+        </div>
       </Dialog>
 
       <Dialog open={dialog === 'create-group'} onClose={closeDialog} title="Start a good thing">

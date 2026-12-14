@@ -1428,3 +1428,156 @@ body, .app-shell {
 :root[data-theme="dark"] .app-shell .completed-banner { color: #c8f0a0; background: #293a22; }
 :root[data-theme="dark"] .app-shell .promotion-zone { color: #c8f0a0; background: #293a22; }
 :root[data-theme="dark"] .app-shell .demotion-zone { color: #ffaaa2; background: #402725; }
+
+/* Unified button contrast system — explicit foreground/background pairs in both themes. */
+:root {
+  --btn-primary-bg: #4f9f16;
+  --btn-primary-hover: #438b10;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover: #f1f4eb;
+  --btn-secondary-text: #30372a;
+  --btn-secondary-border: #aeb99f;
+  --btn-quiet-text: #46533b;
+}
+:root:not([data-theme="dark"]) .app-shell :is(
+  .button-dark,.button-lime,.session-start-button,.dashboard-start-button,
+  .button-full,.button-danger,.challenge-delete-button
+) { color: var(--btn-primary-text); }
+:root:not([data-theme="dark"]) .app-shell .button-dark {
+  color: #ffffff; background: #30372a; border-color: #20251c;
+}
+:root:not([data-theme="dark"]) .app-shell .button-dark:hover {
+  color: #ffffff; background: #20251c;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button) {
+  color: #17250c; background: #b9e879; border-color: #8ebc4b;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button):hover {
+  color: #14200a; background: #a9dc61;
+}
+:root:not([data-theme="dark"]) .app-shell .button-outline {
+  color: #30372a; background: #ffffff; border-color: #aeb99f;
+}
+:root:not([data-theme="dark"]) .app-shell .button-outline:hover {
+  color: #20271b; background: #f1f4eb; border-color: #7e9563;
+}
+:root:not([data-theme="dark"]) .app-shell :is(
+  .text-button,.auth-switch,.path-bottom > button,.xp-bottom > button,
+  .create-banner > button,.aside-card button,.empty-inline button
+) { color: #45651f; }
+:root:not([data-theme="dark"]) .app-shell :is(
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button,
+  .duration-choice,.category-choice,.topbar-signin,.follow-button
+) { color: #30372a; }
+:root:not([data-theme="dark"]) .app-shell :is(
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button,
+  .duration-choice,.category-choice,.topbar-signin
+) { background-color: #ffffff; border-color: #c6cdbb; }
+:root:not([data-theme="dark"]) .app-shell :is(
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button,
+  .duration-choice,.category-choice,.topbar-signin
+):hover { color: #20271b; background-color: #f1f4eb; }
+:root:not([data-theme="dark"]) .app-shell .dashboard-start-button {
+  color: #173000; background: #58cc02; border-color: #b8ed75;
+}
+:root:not([data-theme="dark"]) .app-shell .dashboard-start-copy small { color: #294b0c; }
+
+:root[data-theme="dark"] {
+  --btn-primary-bg: #a6d96b;
+  --btn-primary-hover: #b8e887;
+  --btn-primary-text: #182311;
+  --btn-secondary-bg: #30382b;
+  --btn-secondary-hover: #3b4633;
+  --btn-secondary-text: #f1f5e9;
+  --btn-secondary-border: #68765a;
+  --btn-quiet-text: #c7e6a8;
+}
+:root[data-theme="dark"] .app-shell :is(
+  .button-lime,.session-start-button,.dashboard-start-button
+) {
+  color: #17250c; background: #a6d96b; border-color: #668d3e;
+}
+:root[data-theme="dark"] .app-shell :is(
+  .button-lime,.session-start-button,.dashboard-start-button
+):hover { color: #14200a; background: #b8e887; }
+:root[data-theme="dark"] .app-shell .button-dark {
+  color: #f4f6ef; background: #3a4334; border-color: #20271d;
+}
+:root[data-theme="dark"] .app-shell .button-dark:hover {
+  color: #ffffff; background: #46523d;
+}
+:root[data-theme="dark"] .app-shell .button-outline {
+  color: #edf3e6; background: #30382b; border-color: #68765a;
+}
+:root[data-theme="dark"] .app-shell .button-outline:hover {
+  color: #ffffff; background: #3b4633; border-color: #91a77b;
+}
+:root[data-theme="dark"] .app-shell :is(
+  .text-button,.auth-switch,.path-bottom > button,.xp-bottom > button,
+  .create-banner > button,.aside-card button,.empty-inline button
+) { color: #c7e6a8; }
+:root[data-theme="dark"] .app-shell :is(
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button,
+  .duration-choice,.category-choice,.topbar-signin,.follow-button
+) { color: #edf3e6; background: #30382b; border-color: #68765a; }
+:root[data-theme="dark"] .app-shell :is(
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button,
+  .duration-choice,.category-choice,.topbar-signin
+):hover { color: #ffffff; background: #3b4633; border-color: #91a77b; }
+:root[data-theme="dark"] .app-shell .duration-choice.is-selected,
+:root[data-theme="dark"] .app-shell .category-choice.is-selected {
+  color: #f1f5e9; background: #35472b; border-color: #9acb69;
+}
+:root[data-theme="dark"] .app-shell .category-choice-copy small,
+:root[data-theme="dark"] .app-shell .duration-choice span,
+:root[data-theme="dark"] .app-shell .duration-choice small { color: #c0cbb6; }
+:root[data-theme="dark"] .app-shell .dashboard-start-copy small { color: #294b0c; }
+:root[data-theme="dark"] .app-shell .button-danger,
+:root[data-theme="dark"] .app-shell .challenge-delete-button {
+  color: #fff1ef; background: #8f302d; border-color: #67221f;
+}
+:root[data-theme="dark"] .app-shell .challenge-delete-button:hover,
+:root[data-theme="dark"] .app-shell .button-danger:hover {
+  color: #ffffff; background: #a63b36;
+}
+:root[data-theme="dark"] .app-shell .follow-button.is-following {
+  color: #e1e8d9; background: #30382b; border-color: #68765a;
+}
+:root[data-theme="dark"] .app-shell .mobile-nav button { color: #c0cbb6; }
+:root[data-theme="dark"] .app-shell .mobile-nav button.mobile-active {
+  color: #d1f3ae; background: #35472b;
+}
+:root[data-theme="dark"] .app-shell .nav-item.nav-active {
+  color: #d1f3ae; background: #35472b;
+}
+:root[data-theme="dark"] .app-shell .topbar-signin { color: #edf3e6; }
+
+/* Keep text-only controls legible without turning them into filled buttons. */
+:root:not([data-theme="dark"]) .app-shell :is(
+  .feed-actions button,.leader-tabs button,.mobile-nav button,.nav-item
+) { color: #4e5745; }
+:root:not([data-theme="dark"]) .app-shell :is(
+  .feed-actions button,.leader-tabs button,.mobile-nav button,.nav-item
+):hover { color: #26351b; }
+:root[data-theme="dark"] .app-shell :is(
+  .feed-actions button,.leader-tabs button,.mobile-nav button,.nav-item
+) { color: #c2cdb8; }
+:root[data-theme="dark"] .app-shell :is(
+  .feed-actions button,.leader-tabs button,.mobile-nav button,.nav-item
+):hover { color: #eff8e7; }
+:root[data-theme="dark"] .app-shell .leader-tabs button.selected {
+  color: #f1f5e9; background: #30382b;
+}
+
+/* Public welcome page has its own permanently-dark palette. */
+.public-home :is(.public-login-link,.public-footer button,.public-secondary) {
+  color: #f1f5e9;
+}
+.public-home :is(.public-login-link,.public-footer button):hover {
+  color: #ffffff; background: #30382b; border-color: #91a77b;
+}
+.public-home .public-primary {
+  color: #17250c; background: #a6d96b;
+}
+.public-home .public-primary:hover { color: #14200a; background: #b8e887; }

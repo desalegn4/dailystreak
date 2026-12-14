@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS challenges (
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 48),
   category text NOT NULL CHECK (category IN ('Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness')),
   detail text NOT NULL CHECK (char_length(detail) <= 100),
-  duration_days smallint NOT NULL CHECK (duration_days IN (7, 14, 21, 30)),
+  duration_days smallint NOT NULL CHECK (duration_days BETWEEN 7 AND 365),
   reward_xp integer NOT NULL CHECK (reward_xp > 0),
   color text NOT NULL DEFAULT 'lime',
   icon text NOT NULL DEFAULT '✦',
@@ -29,15 +29,6 @@ CREATE TABLE IF NOT EXISTS challenges (
 );
 
 CREATE INDEX IF NOT EXISTS challenges_created_by_idx ON challenges(created_by);
-
-INSERT INTO challenges (id, title, category, detail, duration_days, reward_xp, color, icon)
-VALUES
-  ('code', 'The Daily Builder', 'Coding', 'Ship a little something every day.', 21, 420, 'lime', '⌘'),
-  ('read', 'Read, then rise', 'Reading', 'Give your mind 20 quiet minutes.', 14, 280, 'purple', '▤'),
-  ('move', 'Move with meaning', 'Fitness', 'Move your body for at least 30 min.', 30, 600, 'orange', '↗'),
-  ('breathe', 'Find your still', 'Meditation', 'Make room for a mindful moment.', 7, 140, 'coral', '✳'),
-  ('wellness', 'Little acts of care', 'Wellness', 'One kind thing for yourself, daily.', 14, 280, 'gold', '♡')
-ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS user_challenges (
   user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,

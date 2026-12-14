@@ -61,11 +61,15 @@ export default async function handler(req, res) {
     assertSameOrigin(req)
     const body = await readJson(req)
     const challengeId = typeof body.challengeId === 'string' ? body.challengeId : ''
+    const durationMinutes = Number(body.durationMinutes ?? 60)
     if (!challengeId || challengeId.length > 64) throw new ApiError(400, 'Challenge id is invalid.')
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 240) {
+      throw new ApiError(400, 'Choose a session length between 5 minutes and 4 hours.')
+    }
 
     const [session] = await sql`
       INSERT INTO focus_sessions (id, user_id, challenge_id, ends_at)
-      SELECT ${randomUUID()}, ${user.id}, c.id, now() + interval '4 hours'
+      SELECT ${randomUUID()}, ${user.id}, c.id, now() + (${durationMinutes} * interval '1 minute')
       FROM challenges c
       JOIN user_challenges uc ON uc.challenge_id = c.id AND uc.user_id = ${user.id} AND uc.joined
       WHERE c.id = ${challengeId}

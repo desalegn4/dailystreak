@@ -97,6 +97,18 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .welcome-row h1, .page-intro-row h1 { margin: 0; color: #202124; font-size: clamp(25px, 2.45vw, 34px); font-weight: 800; line-height: 1.2; }
 .wave { display: inline-block; margin-left: 3px; color: #edac22; font-size: 24px; transform: rotate(8deg); }
 .welcome-copy { margin: 7px 0 0; color: #77766f; font-size: 12px; }
+
+.dashboard-start-button { display:flex; align-items:center; gap:12px; min-width:290px; max-width:350px; padding:13px 15px; border:1.5px solid #b8ed75; border-radius:15px; background:#58cc02; color:#173000; text-align:left; cursor:pointer; box-shadow:0 5px 0 #368900, 0 9px 18px rgba(65,151,0,.17); transition:transform .16s, box-shadow .16s, background .16s; }
+.dashboard-start-button:hover { transform:translateY(-2px); background:#6cdd10; box-shadow:0 7px 0 #368900, 0 13px 22px rgba(65,151,0,.2); }
+.dashboard-start-button:focus-visible { outline:3px solid #243b13; outline-offset:3px; }
+.dashboard-start-button:active { transform:translateY(3px); box-shadow:0 2px 0 #368900; }
+.dashboard-start-icon { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; border-radius:11px; background:rgba(255,255,255,.42); }
+.dashboard-start-copy { display:grid; flex:1; gap:4px; }
+.dashboard-start-copy strong { font-size:13px; font-weight:850; letter-spacing:-.01em; }
+.dashboard-start-copy small { color:#294b0c; font-size:10px; line-height:1.35; }
+.dashboard-start-arrow { display:grid; width:29px; height:29px; place-items:center; border-radius:50%; background:rgba(255,255,255,.38); }
+@media (max-width: 700px) { .welcome-row { align-items:stretch; flex-direction:column; } .dashboard-start-button { width:100%; max-width:none; min-width:0; } }
+
 .checkin-top-button { display: flex; align-items: center; gap: 11px; min-width: 240px; padding: 11px 13px; border: 1px solid #eee7d9; border-radius: 13px; background: #fffefa; text-align: left; cursor: pointer; box-shadow: 0 5px 16px rgba(62,49,21,.035); transition: transform .18s, box-shadow .18s; }
 .checkin-top-button:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(62,49,21,.09); }
 .checkin-top-button:active { transform: scale(.98); }
@@ -810,3 +822,339 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .auth-gate-card { padding: 23px 18px; }
   .focus-person { flex-wrap: wrap; }
 }
+
+
+.focus-timer-view { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(100%,560px); margin:0 auto; padding:32px 16px; text-align:center; }
+.focus-timer-ring { position:relative; width:min(64vw, min(360px, 42vh)); min-width:230px; aspect-ratio:1; margin:12px auto 28px; }
+.focus-timer-ring svg { display:block; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
+.focus-ring-track,.focus-ring-progress { fill:none; stroke-width:9; }
+.focus-ring-track { stroke:#ededed; }
+.focus-ring-progress { stroke:#58CC02; stroke-linecap:round; }
+.focus-timer-readout { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+.focus-timer-readout strong { color:#242424; font-size:clamp(30px,7vw,54px); font-weight:1000; font-variant-numeric:tabular-nums; letter-spacing:-.05em; }
+.focus-timer-readout span,.focus-timer-label { color:#929292; font-size:10px; font-weight:1000; letter-spacing:.16em; }
+.focus-timer-view h2 { margin:9px 0 0; font-size:clamp(23px,4vw,34px); font-weight:1000; }
+.focus-timer-view > p { margin:8px 0 24px; color:#777; font-size:14px; }
+.focus-give-up { min-width:150px; min-height:48px; }
+.focus-duration-dialog { display:grid; gap:12px; }
+.focus-duration-dialog .field-label { margin:0; }
+@media(max-width:680px) { .focus-timer-ring { width:min(76vw,300px); min-width:220px; margin:8px auto 24px; } .focus-timer-view { padding:18px 8px; } }
+
+
+/* Friendly, tap-first challenge creator choices */
+.challenge-choice-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.challenge-choice-field legend { margin-bottom: 9px; padding: 0; }
+.category-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.category-choice { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 62px; padding: 10px; color: #37382f; text-align: left; border: 1px solid #e9e6dc; border-radius: 12px; background: #fffefa; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.category-choice:hover { border-color: #b8c98f; transform: translateY(-1px); }
+.category-choice.is-selected { border-color: #829d4b; background: #f1f7e6; box-shadow: inset 0 0 0 1px #829d4b; }
+.category-choice-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; color: #5d7136; border-radius: 10px; background: #edf2e4; font-size: 18px; font-weight: 800; }
+.category-choice-copy { display: grid; min-width: 0; gap: 3px; }
+.category-choice-copy strong { font-size: 12px; }
+.category-choice-copy small { overflow: hidden; color: #88857c; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.category-choice-check { display: grid; flex: 0 0 18px; width: 18px; height: 18px; margin-left: auto; place-items: center; color: white; border-radius: 50%; background: #829d4b; font-size: 11px; }
+.category-choice:not(.is-selected) .category-choice-check { border: 1px solid #e4e1d7; background: transparent; }
+.duration-choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.duration-choice { display: grid; min-height: 66px; align-content: center; justify-items: center; gap: 2px; color: #5d5b52; border: 1px solid #e9e6dc; border-radius: 10px; background: #fffefa; cursor: pointer; }
+.duration-choice strong { font-size: 17px; line-height: 1.1; }
+.duration-choice span { color: #8b887e; font-size: 9px; }
+.duration-choice small { color: #627c35; font-size: 8px; font-weight: 800; }
+.duration-choice.is-selected { color: #3d4c28; border-color: #829d4b; background: #f1f7e6; box-shadow: inset 0 0 0 1px #829d4b; }
+@media (max-width: 420px) { .category-choice-grid { grid-template-columns: 1fr; } .category-choice { min-height: 56px; } }
+
+/* Accessible typography refresh: consistent scale, stronger contrast, calmer reading rhythm. */
+:root {
+  font-size: 16px;
+  --muted: #5f625b;
+  --text-secondary: #5f625b;
+}
+body, .app-shell {
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+}
+.app-shell p, .app-shell li {
+  line-height: 1.6;
+}
+.app-shell :is(.welcome-copy, .page-intro-row p, .path-heading p, .challenge-card p,
+  .dialog-description, .dialog-lead, .auth-gate-card > p, .focus-timer-view > p,
+  .sidebar-streak-card p, .feed-card p, .group-card p, .aside-card p,
+  .profile-main p, .community-callout p) {
+  color: #5f625b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(.eyebrow, .sidebar-section-label, .date-line, .breadcrumbs,
+  .demo-banner small, .category-chip, .path-pill, .week-day, .week-day small,
+  .challenge-progress-line > span, .mobile-nav button) {
+  color: #62645e;
+  font-size: 11px;
+}
+.app-shell :is(.sidebar-profile small, .sidebar-streak-card .eyebrow,
+  .sidebar-streak-card > button, .topbar-level, .topbar-streak,
+  .topbar-session-status, .text-button, .path-bottom > span,
+  .path-bottom > button, .streak-foot, .xp-bottom, .xp-bottom > button) {
+  color: #555850;
+  font-size: 12px;
+}
+.app-shell :is(.nav-item, .topbar-signin, .button-dark, .button-lime,
+  .button-outline, .field-label, .field-label input, .field-label textarea,
+  .field-label select, .search-field input, .comment-form input) {
+  font-size: 14px;
+}
+.app-shell :is(.nav-item, .topbar-signin, .text-button, .path-node small,
+  .category-choice-copy small, .duration-choice span, .duration-choice small) {
+  font-weight: 700;
+}
+.app-shell :is(.welcome-row h1, .page-intro-row h1, .auth-gate-card h1) {
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+.app-shell :is(.section-title h2, .streak-head h2, .xp-card-top h2,
+  .leaderboard-head h2, .dialog-header h2, .path-heading h3) {
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.app-shell :is(.challenge-card h3, .group-card h3, .aside-card h3,
+  .sidebar-profile strong, .streak-caption strong, .category-choice-copy strong) {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.app-shell :is(.challenge-card p, .path-heading p, .category-choice-copy small) {
+  overflow-wrap: anywhere;
+}
+.app-shell :is(input, textarea, select) {
+  color: #242424;
+  font-size: 15px;
+}
+.app-shell input::placeholder, .app-shell textarea::placeholder {
+  color: #74766f;
+  opacity: 1;
+}
+.app-shell :is(.dialog-panel, .auth-gate-card) {
+  line-height: 1.55;
+}
+@media (max-width: 680px) {
+  body, .app-shell { font-size: 15px; }
+  .app-shell :is(.welcome-copy, .page-intro-row p, .path-heading p,
+    .challenge-card p, .dialog-description, .auth-gate-card > p,
+    .focus-timer-view > p) { font-size: 14px; }
+  .app-shell :is(.eyebrow, .date-line, .category-chip, .path-pill,
+    .week-day, .challenge-progress-line > span, .mobile-nav button) {
+    font-size: 11px;
+  }
+}
+
+
+/* App-wide readability system — applied after page-specific styling. */
+.app-shell {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #242424;
+}
+
+/* Keep every page's supporting copy comfortably readable. */
+.app-shell :is(p, li, dd, dt) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(small, .muted, .subtle, .helper-text, .form-hint, .empty-copy) {
+  color: #5f625b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Labels, metadata and category text should never fade into the background. */
+.app-shell :is(.eyebrow, .date-line, .sidebar-section-label, .breadcrumbs,
+  .category-chip, .path-pill, .demo-banner small, .week-day,
+  .streak-foot, .xp-bottom, .topbar-streak, .topbar-level,
+  .topbar-session-status, .challenge-progress-line > span,
+  .leaderboard-rank, .league-zones > span, .mobile-nav button span) {
+  color: #555850;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.app-shell .sidebar-section-label { color: #66685f; }
+.app-shell .eyebrow { letter-spacing: .08em; }
+.app-shell .date-line { letter-spacing: .06em; }
+
+/* Card titles and section headings share a clear hierarchy on every page. */
+.app-shell :is(.section-title h2, .section-block h2, .page-intro-row h1,
+  .welcome-row h1, .profile-main h1, .leaderboard-head h2,
+  .dialog-header h2) {
+  color: #202124;
+  line-height: 1.25;
+}
+.app-shell :is(.challenge-card h3, .feed-card h3, .group-card h3,
+  .leaderboard-card h3, .achievement-card strong, .stat-card strong,
+  .aside-card h3, .profile-hero h2) {
+  color: #242424;
+  line-height: 1.35;
+}
+.app-shell :is(.challenge-card p, .feed-card p, .group-card p,
+  .aside-card p, .profile-main p, .community-callout p,
+  .path-heading p, .welcome-copy) {
+  color: #555850;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Form controls: readable labels, input text and helper copy. */
+.app-shell :is(.field-label, .field-label > span, .field-label label,
+  .form-dialog label, .challenge-choice-field legend) {
+  color: #343630;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.app-shell :is(input, textarea, select) {
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.app-shell :is(input, textarea, select)::placeholder {
+  color: #70736b;
+  opacity: 1;
+}
+.app-shell :is(.category-choice-copy small, .duration-choice span,
+  .duration-choice small, .focus-person small, .sidebar-profile small) {
+  color: #5f625b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.app-shell :is(.button-dark, .button-lime, .button-outline,
+  .topbar-signin, .text-button, .nav-item) {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Dense dashboard data remains secondary without becoming microscopic. */
+.app-shell :is(.streak-caption strong, .streak-caption span,
+  .xp-numbers, .xp-numbers strong, .path-node small,
+  .path-bottom > span, .path-bottom > button,
+  .sidebar-profile strong, .sidebar-streak-card p,
+  .sidebar-streak-card > button, .checkin-top-button strong,
+  .checkin-top-button small, .session-status-label) {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.app-shell .sidebar-profile strong,
+.app-shell .checkin-top-button strong,
+.app-shell .streak-caption strong { color: #343630; font-weight: 800; }
+.app-shell .checkin-top-button small { color: #5f625b; }
+.app-shell .category-choice-copy strong { font-size: 14px; }
+.app-shell .duration-choice strong { font-size: 18px; }
+
+/* Improve contrast for disabled, quiet and secondary states without hiding them. */
+.app-shell :is(.empty-inline, .mock-note, .saved-proof,
+  .share-privacy, .form-error, .dialog-description,
+  .dialog-lead, .detail-description) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(.mock-note, .empty-inline, .saved-proof) { color: #5f625b; }
+.app-shell .form-error { color: #a32626; }
+
+/* Mobile navigation and compact header labels stay legible on small screens. */
+@media (max-width: 680px) {
+  .app-shell :is(.topbar-streak, .topbar-level, .topbar-session-status) {
+    font-size: 11px;
+  }
+  .app-shell .mobile-nav button span { font-size: 11px; }
+  .app-shell :is(.demo-banner strong, .demo-banner small) {
+    font-size: 11px;
+  }
+  .app-shell :is(.challenge-progress-line > span, .week-day,
+    .path-node small, .streak-foot, .xp-bottom) {
+    font-size: 11px;
+  }
+}
+
+
+/* Clear, accessible destructive action for a user's own challenge. */
+.challenge-card-footer .challenge-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  color: #9b3434;
+  border: 1px solid #efd0d0;
+  border-bottom: 3px solid #e5baba;
+  border-radius: 11px;
+  background: #fff8f7;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.challenge-card-footer .challenge-delete-button:hover {
+  color: #842626;
+  border-color: #e5baba;
+  background: #fff0ee;
+}
+.challenge-card-footer .challenge-delete-button:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  border: 0;
+  border-bottom: 4px solid #922d2d;
+  border-radius: 12px;
+  background: #c84242;
+  font-size: 14px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.button-danger:hover { background: #b93636; }
+.button-danger:disabled, .challenge-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+@media (max-width: 420px) {
+  .challenge-card-footer .challenge-delete-button { padding: 0 8px; }
+  .challenge-card-footer .challenge-delete-button span { display: none; }
+}
+
+
+
+
+/* Challenge actions live in the card header's three-dot menu. */
+.challenge-card { position: relative; overflow: visible; }
+.challenge-card-top { display: flex; align-items: center; gap: 7px; min-height: 34px; }
+.challenge-menu-wrap { position: relative; z-index: 8; display: flex; margin-left: auto; }
+.challenge-menu-trigger {
+  display: grid; width: 34px; height: 34px; place-items: center;
+  color: #65675f; border: 1px solid #e9e7df; border-radius: 10px;
+  background: #fffefa; cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.challenge-menu-trigger:hover, .challenge-menu-trigger[aria-expanded="true"] {
+  color: #30332a; border-color: #cfd7bd; background: #f3f6ec;
+}
+.challenge-menu-trigger:active { transform: scale(.96); }
+.challenge-menu-popover {
+  position: absolute; top: 39px; right: 0; z-index: 20;
+  min-width: 172px; padding: 5px; border: 1px solid #e8e5dc;
+  border-radius: 12px; background: #fffefa;
+  box-shadow: 0 12px 30px rgba(35, 35, 25, .14);
+}
+.challenge-menu-popover button {
+  display: flex; width: 100%; min-height: 40px; align-items: center;
+  gap: 9px; padding: 0 10px; color: #a13232; border: 0;
+  border-radius: 8px; background: transparent; font-size: 13px;
+  font-weight: 800; text-align: left; cursor: pointer;
+}
+.challenge-menu-popover button:hover { background: #fff0ee; }
+.challenge-menu-delete svg { flex: 0 0 auto; }
+.challenge-main { margin-top: 10px; }

@@ -946,3 +946,129 @@ body, .app-shell {
     font-size: 11px;
   }
 }
+
+
+/* App-wide readability system — applied after page-specific styling. */
+.app-shell {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #242424;
+}
+
+/* Keep every page's supporting copy comfortably readable. */
+.app-shell :is(p, li, dd, dt) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(small, .muted, .subtle, .helper-text, .form-hint, .empty-copy) {
+  color: #5f625b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Labels, metadata and category text should never fade into the background. */
+.app-shell :is(.eyebrow, .date-line, .sidebar-section-label, .breadcrumbs,
+  .category-chip, .path-pill, .demo-banner small, .week-day,
+  .streak-foot, .xp-bottom, .topbar-streak, .topbar-level,
+  .topbar-session-status, .challenge-progress-line > span,
+  .leaderboard-rank, .league-zones > span, .mobile-nav button span) {
+  color: #555850;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.app-shell .sidebar-section-label { color: #66685f; }
+.app-shell .eyebrow { letter-spacing: .08em; }
+.app-shell .date-line { letter-spacing: .06em; }
+
+/* Card titles and section headings share a clear hierarchy on every page. */
+.app-shell :is(.section-title h2, .section-block h2, .page-intro-row h1,
+  .welcome-row h1, .profile-main h1, .leaderboard-head h2,
+  .dialog-header h2) {
+  color: #202124;
+  line-height: 1.25;
+}
+.app-shell :is(.challenge-card h3, .feed-card h3, .group-card h3,
+  .leaderboard-card h3, .achievement-card strong, .stat-card strong,
+  .aside-card h3, .profile-hero h2) {
+  color: #242424;
+  line-height: 1.35;
+}
+.app-shell :is(.challenge-card p, .feed-card p, .group-card p,
+  .aside-card p, .profile-main p, .community-callout p,
+  .path-heading p, .welcome-copy) {
+  color: #555850;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Form controls: readable labels, input text and helper copy. */
+.app-shell :is(.field-label, .field-label > span, .field-label label,
+  .form-dialog label, .challenge-choice-field legend) {
+  color: #343630;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.app-shell :is(input, textarea, select) {
+  color: #242424;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.app-shell :is(input, textarea, select)::placeholder {
+  color: #70736b;
+  opacity: 1;
+}
+.app-shell :is(.category-choice-copy small, .duration-choice span,
+  .duration-choice small, .focus-person small, .sidebar-profile small) {
+  color: #5f625b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.app-shell :is(.button-dark, .button-lime, .button-outline,
+  .topbar-signin, .text-button, .nav-item) {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Dense dashboard data remains secondary without becoming microscopic. */
+.app-shell :is(.streak-caption strong, .streak-caption span,
+  .xp-numbers, .xp-numbers strong, .path-node small,
+  .path-bottom > span, .path-bottom > button,
+  .sidebar-profile strong, .sidebar-streak-card p,
+  .sidebar-streak-card > button, .checkin-top-button strong,
+  .checkin-top-button small, .session-status-label) {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.app-shell .sidebar-profile strong,
+.app-shell .checkin-top-button strong,
+.app-shell .streak-caption strong { color: #343630; font-weight: 800; }
+.app-shell .checkin-top-button small { color: #5f625b; }
+.app-shell .category-choice-copy strong { font-size: 14px; }
+.app-shell .duration-choice strong { font-size: 18px; }
+
+/* Improve contrast for disabled, quiet and secondary states without hiding them. */
+.app-shell :is(.empty-inline, .mock-note, .saved-proof,
+  .share-privacy, .form-error, .dialog-description,
+  .dialog-lead, .detail-description) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.app-shell :is(.mock-note, .empty-inline, .saved-proof) { color: #5f625b; }
+.app-shell .form-error { color: #a32626; }
+
+/* Mobile navigation and compact header labels stay legible on small screens. */
+@media (max-width: 680px) {
+  .app-shell :is(.topbar-streak, .topbar-level, .topbar-session-status) {
+    font-size: 11px;
+  }
+  .app-shell .mobile-nav button span { font-size: 11px; }
+  .app-shell :is(.demo-banner strong, .demo-banner small) {
+    font-size: 11px;
+  }
+  .app-shell :is(.challenge-progress-line > span, .week-day,
+    .path-node small, .streak-foot, .xp-bottom) {
+    font-size: 11px;
+  }
+}

@@ -45,29 +45,6 @@ const emptyProfile = {
 function Avatar({ initials, size = 'normal', tone = 'lime' }) {
   return <span className={`avatar avatar-${tone} avatar-${size}`} aria-hidden="true">{initials}</span>
 }
-const handlePasswordChange = async (event) => {
-  event.preventDefault()
-  setPasswordError('')
-  setPasswordSubmitting(true)
-  const form = event.currentTarget
-  const password = form.elements.password.value
-  if (password !== form.elements.confirmPassword.value) {
-    setPasswordError('The passwords do not match.')
-    setPasswordSubmitting(false)
-    return
-  }
-  try {
-    await apiRequest('/api/auth/password', { method: 'POST', body: { password } })
-    form.reset()
-    closeDialog()
-    notify('Your password has been changed.')
-  } catch (error) {
-    setPasswordError(error.message)
-  } finally {
-    setPasswordSubmitting(false)
-  }
-}
-
 function ProgressRing({ value = 75, size = 58, stroke = 5, color = '#F97316' }) {
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
@@ -182,6 +159,28 @@ export default function App() {
 
   const notify = (message) => setToast(message)
   const closeDialog = () => setDialog('')
+  const handlePasswordChange = async (event) => {
+    event.preventDefault()
+    setPasswordError('')
+    setPasswordSubmitting(true)
+    const form = event.currentTarget
+    const password = form.elements.password.value
+    if (password !== form.elements.confirmPassword.value) {
+      setPasswordError('The passwords do not match.')
+      setPasswordSubmitting(false)
+      return
+    }
+    try {
+      await apiRequest('/api/auth/password', { method: 'POST', body: { password } })
+      form.reset()
+      closeDialog()
+      notify('Your password has been changed.')
+    } catch (error) {
+      setPasswordError(error.message)
+    } finally {
+      setPasswordSubmitting(false)
+    }
+  }
   const todayKey = getDateKey()
   const checkedInToday = profile.checkedInOn
     ? profile.checkedInOn === todayKey

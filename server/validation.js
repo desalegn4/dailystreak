@@ -3,7 +3,7 @@ import { ApiError } from './http.js'
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const usernamePattern = /^[a-z0-9_]{3,24}$/
 const categories = new Set(['Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness'])
-const durations = new Set([7, 14, 21, 30])
+const isValidDuration = (days) => Number.isInteger(days) && days >= 7 && days <= 365;
 
 export function validateLogin(body) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
@@ -40,7 +40,7 @@ export function validateChallenge(body) {
 
   if (!title || title.length > 48) throw new ApiError(400, 'Challenge name must be 1–48 characters.')
   if (!categories.has(category)) throw new ApiError(400, 'Choose a supported challenge category.')
-  if (!durations.has(durationDays)) throw new ApiError(400, 'Choose a challenge length from 7 to 30 days.')
+  if (!isValidDuration(durationDays)) throw new ApiError(400, 'Choose a challenge length between 7 days and 1 year.')
   if (detail.length > 100) throw new ApiError(400, 'Challenge details must be 100 characters or fewer.')
 
   return { title, detail: detail || `A little progress on ${title.toLowerCase()} every day.`, category, durationDays }

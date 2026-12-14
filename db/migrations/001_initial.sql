@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS challenges (
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 48),
   category text NOT NULL CHECK (category IN ('Coding', 'Reading', 'Fitness', 'Meditation', 'Wellness')),
   detail text NOT NULL CHECK (char_length(detail) <= 100),
-  duration_days smallint NOT NULL CHECK (duration_days IN (7, 14, 21, 30)),
+  duration_days smallint NOT NULL CHECK (duration_days BETWEEN 7 AND 365),
   reward_xp integer NOT NULL CHECK (reward_xp > 0),
   color text NOT NULL DEFAULT 'lime',
   icon text NOT NULL DEFAULT '✦',

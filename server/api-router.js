@@ -3,6 +3,7 @@ import authLogout from './routes/auth/logout.js'
 import authMe from './routes/auth/me.js'
 import authPassword from './routes/auth/password.js'
 import challenges from './routes/challenges.js'
+import challengeById from './routes/challenges/[id].js'
 import challengeJoin from './routes/challenges/join.js'
 import community from './routes/community.js'
 import communityComments from './routes/community/comments.js'
@@ -37,16 +38,18 @@ export function resolveApiRoute(pathname) {
   const handler = routeHandlers.get(path)
   if (handler) return { handler, params: {} }
 
+  const challengeMatch = /^challenges\/([^/]+)$/.exec(path)
   const sessionMatch = /^sessions\/([^/]+)$/.exec(path)
-  if (!sessionMatch) return null
+  const match = challengeMatch || sessionMatch
+  if (!match) return null
 
   let id
   try {
-    id = decodeURIComponent(sessionMatch[1])
+    id = decodeURIComponent(match[1])
   } catch {
     return null
   }
-  return { handler: sessionById, params: { id } }
+  return { handler: challengeMatch ? challengeById : sessionById, params: { id } }
 }
 
 export async function dispatchApiRequest(req, res) {

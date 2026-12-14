@@ -45,29 +45,6 @@ const emptyProfile = {
 function Avatar({ initials, size = 'normal', tone = 'lime' }) {
   return <span className={`avatar avatar-${tone} avatar-${size}`} aria-hidden="true">{initials}</span>
 }
-const handlePasswordChange = async (event) => {
-  event.preventDefault()
-  setPasswordError('')
-  setPasswordSubmitting(true)
-  const form = event.currentTarget
-  const password = form.elements.password.value
-  if (password !== form.elements.confirmPassword.value) {
-    setPasswordError('The passwords do not match.')
-    setPasswordSubmitting(false)
-    return
-  }
-  try {
-    await apiRequest('/api/auth/password', { method: 'POST', body: { password } })
-    form.reset()
-    closeDialog()
-    notify('Your password has been changed.')
-  } catch (error) {
-    setPasswordError(error.message)
-  } finally {
-    setPasswordSubmitting(false)
-  }
-}
-
 function ProgressRing({ value = 75, size = 58, stroke = 5, color = '#F97316' }) {
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
@@ -157,6 +134,7 @@ export default function App() {
   const [following, setFollowing] = usePersistedState('dailystreak-following', ['@mayamakes', '@aminareads'])
   const [signedIn, setSignedIn] = useState(false)
   const [backendStatus, setBackendStatus] = useState('checking')
+  const [backendError, setBackendError] = useState('')
   const [authError, setAuthError] = useState('')
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
@@ -181,6 +159,28 @@ export default function App() {
 
   const notify = (message) => setToast(message)
   const closeDialog = () => setDialog('')
+  const handlePasswordChange = async (event) => {
+    event.preventDefault()
+    setPasswordError('')
+    setPasswordSubmitting(true)
+    const form = event.currentTarget
+    const password = form.elements.password.value
+    if (password !== form.elements.confirmPassword.value) {
+      setPasswordError('The passwords do not match.')
+      setPasswordSubmitting(false)
+      return
+    }
+    try {
+      await apiRequest('/api/auth/password', { method: 'POST', body: { password } })
+      form.reset()
+      closeDialog()
+      notify('Your password has been changed.')
+    } catch (error) {
+      setPasswordError(error.message)
+    } finally {
+      setPasswordSubmitting(false)
+    }
+  }
   const todayKey = getDateKey()
   const checkedInToday = profile.checkedInOn
     ? profile.checkedInOn === todayKey
@@ -233,8 +233,11 @@ export default function App() {
           })
         }
       })
-      .catch(() => {
-        if (active) setBackendStatus('unavailable')
+      .catch((error) => {
+        if (active) {
+          setBackendError(error.message || 'The startup health check failed.')
+          setBackendStatus('unavailable')
+        }
       })
       .finally(() => {
         if (active) setBackendStatus((current) => current === 'checking' ? 'unavailable' : current)
@@ -698,9 +701,9 @@ export default function App() {
           <label className="field-label">Email address<input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></label>
           <label className="field-label">Password<input name="password" required type="password" autoComplete="current-password" placeholder="Your password" /></label>
           {backendStatus === 'checking' && <p className="mock-note">Connecting to your account…</p>}
-          {backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. Check your connection or ask your administrator to finish the setup.</p>}
+          {backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. {backendError || 'Check your connection or ask your administrator to finish the setup.'}</p>}
           {authError && <p className="form-error" role="alert">{authError}</p>}
-          <button className="button-lime button-full" type="submit" disabled={authSubmitting || backendStatus !== 'ready'}>{authSubmitting ? 'Please wait…' : 'Sign in'} <ArrowRight size={16} /></button>
+          <button className="button-lime button-full" type="submit" disabled={authSubmitting || backendStatus === 'checking'}>{authSubmitting ? 'Please wait…' : 'Sign in'} <ArrowRight size={16} /></button>
         </form>
       </section>
     </main>

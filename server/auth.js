@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { ApiError } from './http.js'
 import { getDb } from './db.js'
-import { getSupabaseConfig, supabaseAuth } from './supabase.js'
+import { getSupabaseAuthConfig, supabaseAuth } from './supabase.js'
 
 const accessCookie = 'dailystreak_access'
 const refreshCookie = 'dailystreak_refresh'
@@ -112,7 +112,7 @@ export async function currentUser(req, res) {
   const refreshToken = getCookie(req, refreshCookie)
   if (!token && !refreshToken) return null
 
-  getSupabaseConfig()
+  getSupabaseAuthConfig()
   let authUser
   if (token) {
     try {

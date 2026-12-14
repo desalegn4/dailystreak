@@ -1,5 +1,3 @@
-import { dispatchApiRequest } from '../server/api-router.js'
+import community from '../server/routes/community.js'
 
-export default async function handler(req, res) {
-  await dispatchApiRequest(req, res)
-}
+export default community

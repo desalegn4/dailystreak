@@ -160,7 +160,8 @@ export default function App() {
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
   const [search, setSearch] = useState('')
-  const [newChallenge, setNewChallenge] = useState({ title: '', category: 'Wellness', detail: '', duration: '14 days' })
+  const [newChallenge, setNewChallenge] = useState({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
+  const [challengeSubmitting, setChallengeSubmitting] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', topic: '' })
   const [passwordError, setPasswordError] = useState('')
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
@@ -491,11 +492,16 @@ export default function App() {
   }, [signedIn, view, leaderboardTab])
   const addChallenge = async (event) => {
     event.preventDefault()
+    if (challengeSubmitting) return
     const title = newChallenge.title.trim()
-    if (!title) return
+    if (!title) {
+      setFormError('Give your challenge a name first.')
+      return
+    }
     setFormError('')
+    setChallengeSubmitting(true)
     try {
-      await apiRequest('/api/challenges', {
+      const { challenge } = await apiRequest('/api/challenges', {
         method: 'POST',
         body: {
           title,
@@ -504,13 +510,18 @@ export default function App() {
           durationDays: Number(newChallenge.duration.split(' ')[0]),
         },
       })
-      await refreshAccount()
-      setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '14 days' })
+      // Show the newly-created challenge immediately. A secondary refresh must
+      // never make a successful create look like a failed submission.
+      setChallenges((current) => [challenge, ...current.filter((item) => item.id !== challenge.id)])
+      setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
       closeDialog()
       setView('challenges')
       notify('Your challenge is ready. Let’s make it stick!')
+      refreshAccount().catch((error) => notify(`Challenge created, but your account view could not refresh: ${error.message}`))
     } catch (error) {
       setFormError(error.message)
+    } finally {
+      setChallengeSubmitting(false)
     }
   }
   const addGroup = (event) => {
@@ -762,7 +773,7 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'create-challenge'} onClose={closeDialog} title="Make a little promise">
-        <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><fieldset className="challenge-choice-field"><legend className="field-label">Choose a category</legend><div className="category-choice-grid">{[{ name: 'Coding', icon: '⌘', note: 'Build a little every day' }, { name: 'Reading', icon: '▤', note: 'Make room for stories' }, { name: 'Fitness', icon: '↗', note: 'Move your body' }, { name: 'Meditation', icon: '☼', note: 'Find a quieter moment' }, { name: 'Wellness', icon: '✿', note: 'Care for yourself' }].map((item) => <button key={item.name} type="button" className={`category-choice ${newChallenge.category === item.name ? 'is-selected' : ''}`} aria-pressed={newChallenge.category === item.name} onClick={() => setNewChallenge((current) => ({ ...current, category: item.name }))}><span className="category-choice-icon">{item.icon}</span><span className="category-choice-copy"><strong>{item.name}</strong><small>{item.note}</small></span><span className="category-choice-check">{newChallenge.category === item.name ? '✓' : ''}</span></button>)}</div></fieldset><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><fieldset className="challenge-choice-field duration-choice-field"><legend className="field-label">How long will you commit?</legend><div className="duration-choice-grid">{[{ days: 7, amount: '1', unit: 'week', label: 'A week' }, { days: 30, amount: '1', unit: 'month', label: 'One month' }, { days: 90, amount: '3', unit: 'months', label: 'Three months' }, { days: 180, amount: '6', unit: 'months', label: 'Six months' }, { days: 365, amount: '1', unit: 'year', label: 'One year' }].map(({ days, amount, unit, label }) => { const duration = `${days} days`; return <button key={days} type="button" className={`duration-choice ${newChallenge.duration === duration ? 'is-selected' : ''}`} aria-label={`${label}, ${days} days`} aria-pressed={newChallenge.duration === duration} onClick={() => setNewChallenge((current) => ({ ...current, duration }))}><strong>{amount}</strong><span>{unit}</span>{newChallenge.duration === duration && <small>Selected</small>}</button> })}</div></fieldset>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit"><Sparkles size={17} /> Create my challenge</button><p className="mock-note">Your challenge is saved to your account.</p></form>
+        <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><fieldset className="challenge-choice-field"><legend className="field-label">Choose a category</legend><div className="category-choice-grid">{[{ name: 'Coding', icon: '⌘', note: 'Build a little every day' }, { name: 'Reading', icon: '▤', note: 'Make room for stories' }, { name: 'Fitness', icon: '↗', note: 'Move your body' }, { name: 'Meditation', icon: '☼', note: 'Find a quieter moment' }, { name: 'Wellness', icon: '✿', note: 'Care for yourself' }].map((item) => <button key={item.name} type="button" className={`category-choice ${newChallenge.category === item.name ? 'is-selected' : ''}`} aria-pressed={newChallenge.category === item.name} onClick={() => setNewChallenge((current) => ({ ...current, category: item.name }))}><span className="category-choice-icon">{item.icon}</span><span className="category-choice-copy"><strong>{item.name}</strong><small>{item.note}</small></span><span className="category-choice-check">{newChallenge.category === item.name ? '✓' : ''}</span></button>)}</div></fieldset><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><fieldset className="challenge-choice-field duration-choice-field"><legend className="field-label">How long will you commit?</legend><div className="duration-choice-grid">{[{ days: 7, amount: '1', unit: 'week', label: 'A week' }, { days: 30, amount: '1', unit: 'month', label: 'One month' }, { days: 90, amount: '3', unit: 'months', label: 'Three months' }, { days: 180, amount: '6', unit: 'months', label: 'Six months' }, { days: 365, amount: '1', unit: 'year', label: 'One year' }].map(({ days, amount, unit, label }) => { const duration = `${days} days`; return <button key={days} type="button" className={`duration-choice ${newChallenge.duration === duration ? 'is-selected' : ''}`} aria-label={`${label}, ${days} days`} aria-pressed={newChallenge.duration === duration} onClick={() => setNewChallenge((current) => ({ ...current, duration }))}><strong>{amount}</strong><span>{unit}</span>{newChallenge.duration === duration && <small>Selected</small>}</button> })}</div></fieldset>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={challengeSubmitting}><Sparkles size={17} /> {challengeSubmitting ? 'Creating challenge…' : 'Create my challenge'}</button><p className="mock-note">Your challenge is saved to your account.</p></form>
       </Dialog>
 
       <Dialog open={dialog === 'create-group'} onClose={closeDialog} title="Start a good thing">

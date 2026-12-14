@@ -1338,3 +1338,55 @@ body, .app-shell {
   background: #343d2d;
   border-color: #657451;
 }
+
+
+/* Challenge search follows the page content rather than floating at the far edge. */
+.filter-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  margin: 18px 0 20px;
+}
+.filter-toolbar .search-field {
+  width: min(100%, 420px);
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  gap: 10px;
+  border-radius: 11px;
+}
+.filter-toolbar .search-field input {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+/* Login card uses the same charcoal surface and readable controls as the app. */
+:root[data-theme="dark"] .auth-gate {
+  color: #f1f2eb;
+  background: #171a16;
+}
+:root[data-theme="dark"] .auth-gate-card {
+  color: #f1f2eb;
+  background: #22271f;
+  border: 1px solid #3a4135;
+  border-bottom: 4px solid #343b30;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+}
+:root[data-theme="dark"] .auth-gate-card :is(.eyebrow, .field-label, label) {
+  color: #dce2d4;
+}
+:root[data-theme="dark"] .auth-gate-card :is(input, textarea, select) {
+  color: #f1f2eb;
+  background: #191e18;
+  border: 1px solid #46503e;
+}
+:root[data-theme="dark"] .auth-gate-card input::placeholder {
+  color: #899183;
+}
+:root[data-theme="dark"] .auth-gate-card .mock-note {
+  color: #aeb4a5;
+}
+:root[data-theme="dark"] .auth-gate-card .form-error {
+  color: #ff9b91;
+}

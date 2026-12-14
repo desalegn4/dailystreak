@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowDownRight, ArrowRight, Award, BarChart3, Bell, BookOpen, Check, CheckCircle2,
+  ArrowDownRight, ArrowRight, Award, BarChart3, BookOpen, Check, CheckCircle2,
   ChevronDown, ChevronRight, CircleHelp, Clock3, Compass, Flame, Flower2, Heart,
   Home, ImagePlus, LockKeyhole, LogIn, MessageCircle, MoreHorizontal, Plus, Search,
   Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users, Trash2,
@@ -790,12 +790,11 @@ export default function App() {
         <div className="sidebar-section-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'nav-active' : ''}`} onClick={() => setView(id)}><Icon size={18} strokeWidth={view === id ? 2.4 : 1.9} /><span>{label}</span>{id === 'community' && <i className="nav-indicator" />}</button>)}</nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-streak-card"><div className="sidebar-streak-ornament">✦</div><span className="eyebrow">YOU'RE GLOWING</span><strong>{profile.streak} day streak <span>🔥</span></strong><p>One good day at a time.</p><button onClick={() => setView('challenges')}>{checkedInToday ? 'Today is complete' : 'Start a session'} <ArrowRight size={14} /></button></div>
-          <button className="sidebar-profile" onClick={() => setView('profile')}><Avatar initials={profile.avatar} /><span><strong>{profile.name}</strong><small>Level {profile.level} · {profile.xp.toLocaleString()} XP</small></span><ChevronRight size={16} /></button>
+          <button className="sidebar-profile" onClick={() => setView('profile')}><Avatar initials={profile.avatar} /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-profile-shortcut" type="button" aria-label="Open profile" title="Profile" onClick={() => setView('profile')}><CircleUserRound size={18} /></button><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => notify('You’re all caught up. Keep that good energy!')}><Bell size={18} /><i /></button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumbs"><span>My space</span><ChevronRight size={14} /><strong>{pageTitle}</strong></div><div className="topbar-right"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-profile-shortcut" type="button" aria-label="Open profile" title="Profile" onClick={() => setView('profile')}><CircleUserRound size={18} /></button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>

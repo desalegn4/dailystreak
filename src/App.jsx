@@ -121,18 +121,21 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
   const isActiveSession = session && session.challengeId === challenge.id
   return (
     <motion.article className={`challenge-card challenge-${challenge.color}`} whileHover={reducedMotion ? undefined : { y: -3 }} transition={transition}>
+      <div className="challenge-card-top">
+        <span className="challenge-symbol">{challenge.icon}</span>
+        <span className="category-chip">{challenge.category}</span>
+        <div className="challenge-menu-wrap">
+          <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={20} /></button>
+          {menuOpen && <div className="challenge-menu-popover" role="menu">
+            <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
+          </div>}
+        </div>
+      </div>
       <button className="challenge-main" onClick={() => onOpen(challenge)} aria-label={`View ${challenge.title} details`}>
-        <div className="challenge-card-top"><span className="challenge-symbol">{challenge.icon}</span><span className="category-chip">{challenge.category}</span></div>
         <h3 className="font-display">{challenge.title}</h3>
         <p>{challenge.detail}</p>
         <div className="challenge-progress-line"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{challenge.joined ? `${challenge.progress}/${challenge.duration.split(' ')[0]} days` : challenge.duration}</span></div>
       </button>
-      <div className="challenge-menu-wrap">
-        <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={20} /></button>
-        {menuOpen && <div className="challenge-menu-popover" role="menu">
-          <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
-        </div>}
-      </div>
       {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
       <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button>{!challenge.joined && <button className="join-mini" onClick={() => onJoin(challenge)}>Join challenge</button>}</div>
     </motion.article>

@@ -124,9 +124,9 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
       <div className="challenge-card-top">
         <span className="challenge-symbol">{challenge.icon}</span>
         <span className="category-chip">{challenge.category}</span>
-        <div className="challenge-menu-wrap">
-          <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><MoreHorizontal size={20} /></button>
-          {menuOpen && <div className="challenge-menu-popover" role="menu">
+        <div className={`challenge-menu-wrap${menuOpen ? " menu-open" : ""}`}>
+          <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}><MoreHorizontal size={20} /></button>
+          {menuOpen && <div className="challenge-menu-popover" role="menu" onClick={(event) => event.stopPropagation()}>
             <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
           </div>}
         </div>

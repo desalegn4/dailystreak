@@ -110,7 +110,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
       <div className="challenge-card-top">
         <span className="challenge-symbol">{challenge.icon}</span>
         <span className="category-chip">{challenge.category}</span>
-        <span className={`challenge-visibility ${challenge.createdByMe ? 'is-private' : 'is-public'}`}>{challenge.createdByMe ? 'PRIVATE' : 'PUBLIC'}</span>
+        <span className="challenge-visibility is-private">PRIVATE</span>
         {challenge.createdByMe && <div className={`challenge-menu-wrap${menuOpen ? " menu-open" : ""}`}>
           <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}><MoreHorizontal size={20} /></button>
           {menuOpen && <div className="challenge-menu-popover" role="menu" onClick={(event) => event.stopPropagation()}>
@@ -124,7 +124,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
         <div className="challenge-progress-line"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{challenge.joined ? `${challenge.progress}/${challenge.duration.split(' ')[0]} days` : challenge.duration}</span></div>
       </button>
       {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
-      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button>{!challenge.joined && <button className="join-mini" onClick={() => onJoin(challenge)}>Join challenge</button>}</div>
+      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button></div>
     </motion.article>
   )
 }
@@ -160,7 +160,6 @@ export default function App() {
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
   const [search, setSearch] = useState('')
-  const [challengeScope, setChallengeScope] = useState('all')
   const [newChallenge, setNewChallenge] = useState({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
   const [challengeSubmitting, setChallengeSubmitting] = useState(false)
   const [pendingDeleteChallenge, setPendingDeleteChallenge] = useState(null)
@@ -821,26 +820,14 @@ export default function App() {
   }
 
   function renderChallenges() {
-    const scopedChallenges = filteredChallenges.filter((item) => (
-      challengeScope === 'mine' ? item.createdByMe
-        : challengeScope === 'public' ? !item.createdByMe
-          : true
-    ))
-    const ownCount = challenges.filter((item) => item.createdByMe).length
-    const publicCount = challenges.filter((item) => !item.createdByMe).length
+    const scopedChallenges = filteredChallenges
     return <>
-      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Keep your personal goals separate from the community catalogue.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={17} /> Create challenge</button></div>
+      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Set personal goals and track your own progress.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={17} /> Create challenge</button></div>
       <div className="challenge-library-toolbar">
-        <div className="challenge-scope-tabs" role="tablist" aria-label="Challenge visibility">
-          <button type="button" role="tab" aria-selected={challengeScope === 'all'} className={challengeScope === 'all' ? 'is-active' : ''} onClick={() => setChallengeScope('all')}>All <span>{challenges.length}</span></button>
-          <button type="button" role="tab" aria-selected={challengeScope === 'mine'} className={challengeScope === 'mine' ? 'is-active' : ''} onClick={() => setChallengeScope('mine')}>Yours <span>{ownCount}</span></button>
-          <button type="button" role="tab" aria-selected={challengeScope === 'public'} className={challengeScope === 'public' ? 'is-active' : ''} onClick={() => setChallengeScope('public')}>Public <span>{publicCount}</span></button>
-        </div>
-        <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search challenges" aria-label="Search challenges" /></label>
+        <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
       {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
-        : challengeScope === 'all' && !search.trim() ? <section className="starter-quest-section"><div className="starter-quest-heading"><span className="eyebrow">YOUR FIRST QUESTS</span><h2 className="font-display">Choose a starting point</h2><p>Small missions. Real momentum. Make one yours.</p></div><div className="starter-quest-grid">{[{title:'7-Day Deep Work Sprint',detail:'Build a daily block of distraction-free focus.',category:'Wellness',duration:'7 days',reward:175,difficulty:'★★★'},{title:'Morning Momentum',detail:'Start each day with one intentional habit.',category:'Wellness',duration:'7 days',reward:140,difficulty:'★★☆'}].map((quest) => <article className="starter-quest-card" key={quest.title}><div className="starter-quest-top"><span className="starter-quest-emblem"><Trophy size={19} /></span><span className="starter-quest-rarity">STARTER QUEST</span></div><span className="starter-quest-difficulty">{quest.difficulty} <small>DIFFICULTY</small></span><h3 className="font-display">{quest.title}</h3><p>{quest.detail}</p><div className="starter-quest-meta"><span><CalendarDays size={13} /> {quest.duration}</span><strong><Sparkles size={13} /> +{quest.reward} XP</strong></div><button className="starter-quest-action" onClick={() => { setNewChallenge({ title: quest.title, category: quest.category, detail: quest.detail, duration: quest.duration }); setDialog('create-challenge') }}>Create this quest <ArrowRight size={15} /></button></article>)}</div></section>
-        : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : challengeScope === 'mine' ? 'No private challenges yet' : 'No public challenges available'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : challengeScope === 'mine' ? 'Create a challenge and it will appear here, visible only to you.' : 'Check back later for challenges shared with everyone.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
+        : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
     </>
   }
 

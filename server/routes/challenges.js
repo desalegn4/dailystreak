@@ -20,8 +20,8 @@ export default async function handler(req, res) {
           c.reward_xp AS reward,
           c.color,
           c.icon,
-          COALESCE(c.created_by = ${user.id}, false) AS "createdByMe",
-          CASE WHEN c.created_by IS NULL THEN 'public' ELSE 'private' END AS visibility,
+          true AS "createdByMe",
+          'private' AS visibility,
           COALESCE(uc.progress, 0) AS progress,
           COALESCE(uc.joined, false) AS joined,
           COALESCE(uc.completed, false) AS completed,
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
         LEFT JOIN user_challenges uc
           ON uc.challenge_id = c.id
           AND uc.user_id = ${user.id}
-        WHERE c.created_by IS NULL OR c.created_by = ${user.id}
+        WHERE c.created_by = ${user.id}
         ORDER BY c.created_at DESC
       `
       sendJson(res, 200, {

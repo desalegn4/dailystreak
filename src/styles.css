@@ -3379,3 +3379,77 @@ body { color: var(--ink); }
   .public-home .public-hero-art { min-height: 300px; }
   .public-home .public-progress-card { padding: 22px; }
 }
+
+
+/* Light theme: public login and shared form controls use one readable system. */
+:root[data-theme="light"] .public-login-wrap {
+  color: #17271f !important;
+  background: #f5f7f1 !important;
+}
+:root[data-theme="light"] .public-login-wrap .public-back-link {
+  color: #405b49 !important;
+}
+:root[data-theme="light"] .public-login-card,
+:root[data-theme="light"] .auth-gate-card.public-login-card {
+  color: #17271f !important;
+  background: #ffffff !important;
+  border: 1px solid #d8e2d6 !important;
+  box-shadow: 0 22px 60px rgba(23,39,31,.10) !important;
+}
+:root[data-theme="light"] .public-login-card :is(.eyebrow,.field-label) {
+  color: #405b49 !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] .public-login-card h1,
+:root[data-theme="light"] .public-login-card .auth-gate-brand {
+  color: #17271f !important;
+}
+:root[data-theme="light"] .public-login-card > p {
+  color: #53645a !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] .public-login-card .field-label > span {
+  color: #64756a !important;
+}
+:root[data-theme="light"] .public-login-card .field-label input,
+:root[data-theme="light"] .public-login-card .field-label textarea,
+:root[data-theme="light"] .public-login-card .field-label select {
+  color: #17271f !important;
+  background: #fbfcfa !important;
+  border: 1px solid #b9c9ba !important;
+  box-shadow: none !important;
+  caret-color: #247a49;
+}
+:root[data-theme="light"] .public-login-card .field-label input::placeholder {
+  color: #718176 !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] .public-login-card .field-label input:-webkit-autofill,
+:root[data-theme="light"] .public-login-card .field-label input:-webkit-autofill:hover,
+:root[data-theme="light"] .public-login-card .field-label input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #17271f !important;
+  box-shadow: 0 0 0 1000px #eef4ed inset !important;
+}
+:root[data-theme="light"] .public-login-card .form-error {
+  color: #842f2b !important;
+  background: #fff0ed !important;
+  border: 1px solid #e7b8b1 !important;
+  opacity: 1 !important;
+}
+:root[data-theme="light"] .public-login-card .mock-note {
+  color: #53645a !important;
+}
+:root[data-theme="light"] .public-login-card .button-full {
+  color: #102719 !important;
+  background: #58cc02 !important;
+  border-color: #45a900 !important;
+}
+:root[data-theme="light"] .public-login-card .button-full:disabled {
+  color: #294532 !important;
+  opacity: .72 !important;
+}
+:root[data-theme="light"] .public-login-card :is(input,textarea,select):focus {
+  border-color: #438b4d !important;
+  outline: 3px solid rgba(88,204,2,.20) !important;
+  outline-offset: 1px;
+}

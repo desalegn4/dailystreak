@@ -342,6 +342,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .group-card h3 { margin: 13px 0 4px; font-size: 15px; font-weight: 800; }.group-card > p { margin: 0; color: #858279; font-size: 9px; }
 .group-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 17px; padding-top: 11px; border-top: 1px solid #f1efe9; }
 .mini-member-stack { display: flex; align-items: center; }.mini-member-stack .avatar + .avatar { margin-left: -6px; }.mini-member-stack > span:last-child { margin-left: 5px; color: #918e85; font-size: 8px; }
+.group-member-count { color: var(--muted, #858279); font-size: 9px; font-weight: 600; }
 .group-join, .group-joined { display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; color: #4f6824; border: 0; border-radius: 7px; background: #edf5df; font-size: 8px; font-weight: 700; cursor: pointer; }
 .group-joined { color: #77756e; border: 1px solid #e8e5dd; background: #fffefa; }
 .group-note { display: flex; align-items: center; gap: 11px; margin-top: 18px; padding: 13px 15px; color: #8c70b6; border: 1px solid #ede5f8; border-radius: 12px; background: #faf7ff; }

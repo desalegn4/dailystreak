@@ -168,7 +168,6 @@ export default function App() {
   const [activeChallenge, setActiveChallenge] = useState(null)
   const [pendingGroup, setPendingGroup] = useState(null)
   const [leaderboardTab, setLeaderboardTab] = useState('Weekly')
-  const [league, setLeague] = useState('Sunstone')
   const [commentInputs, setCommentInputs] = useState({})
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
@@ -215,9 +214,6 @@ export default function App() {
     }
   }
   const todayKey = getDateKey()
-  const checkedInToday = profile.checkedInOn
-    ? profile.checkedInOn === todayKey
-    : Boolean(profile.checkedInToday)
   const todayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase()
   const refreshAccount = async () => {
     const data = await apiRequest('/api/progress')
@@ -806,17 +802,14 @@ export default function App() {
   }
 
   function renderLeaderboard() {
-    const podium = [leaderboardRows[1], leaderboardRows[0], leaderboardRows[2]]
     return <>
-      <div className="page-intro-row"><div><span className="eyebrow">CELEBRATE THE SHOWING UP</span><h1 className="font-display">Your league</h1><p>Friendly faces, little wins, and a reason to keep going.</p></div><button className="select-button" onClick={() => setLeague(league === 'Sunstone' ? 'Wildflower' : 'Sunstone')}><span className="league-gem"><Trophy size={17} /></span>{league} League <ChevronDown size={16} /></button></div>
-      <div className="league-hero"><div className="league-hero-copy"><span className="league-tag"><Crown size={13} /> THIS WEEK'S LEAGUE</span><h2 className="font-display">{league} League</h2><p>Keep showing up to climb the ranks. The top 3 move up next week!</p><div className="league-countdown"><Clock3 size={15} /> Week ends in <strong>2 days, 14 hours</strong></div></div><div className="league-podium">
-        {podium.map((person, index) => <div className={`podium-person ${['silver', 'gold', 'bronze'][index]}`} key={person?.handle || index}>{index === 1 && <Crown size={19} />}<Avatar initials={person?.avatar || '—'} /><b>{[2, 1, 3][index]}</b><span>{person?.name || '—'}</span></div>)}
-      </div></div>
-      <div className="leaderboard-card"><div className="leaderboard-head"><div><h2 className="font-display">League standings</h2><p>Your effort is adding up. Keep that good energy.</p></div><div className="leader-tabs">{['Weekly', 'All time'].map((tab) => <button className={leaderboardTab === tab ? 'selected' : ''} key={tab} onClick={() => setLeaderboardTab(tab)}>{tab}</button>)}</div></div>
-        <div className="league-zones"><span className="promotion-zone"><ArrowUpRight size={16} /> Promotion zone · Top 3</span><span className="demotion-zone"><ArrowDownRight size={16} /> Demotion zone</span></div>
+      <div className="page-intro-row"><div><span className="eyebrow">REAL PROGRESS, SHARED</span><h1 className="font-display">Community leaderboard</h1><p>See how the community is showing up. Choose weekly or all-time XP.</p></div></div>
+      <div className="leaderboard-card">
+        <div className="leaderboard-head"><div><h2 className="font-display">Standings</h2><p>Ranked by recorded focus-session XP.</p></div><div className="leader-tabs">{['Weekly', 'All time'].map((tab) => <button className={leaderboardTab === tab ? 'selected' : ''} key={tab} onClick={() => setLeaderboardTab(tab)}>{tab}</button>)}</div></div>
         <div className="ranking-list">{leaderboardRows.map((person, index) => <div className={`ranking-row ${person.you ? 'ranking-you' : ''}`} key={person.handle}><span className={`rank-number ${index < 3 ? `rank-${index + 1}` : ''}`}>{index + 1}</span><Avatar initials={person.avatar} /><span className="ranking-person"><strong>{person.name}{person.you && <i>YOU</i>}</strong><small>{person.handle}</small></span><span className="ranking-streak"><Flame size={14} /> {person.streak} days</span><strong className="ranking-xp">{person.xp.toLocaleString()} <small>XP</small></strong></div>)}
-          {leaderboardRows.length === 0 && <div className="empty-inline">There aren't any standings yet.</div>}
-        </div><button className="leaderboard-footer" onClick={() => notify("You're doing great — keep building your streak!")}>Your rank is looking good <ArrowDownRight size={15} /></button></div>
+          {leaderboardRows.length === 0 && <div className="empty-inline">No standings are available yet. Complete a focus session to start building your score.</div>}
+        </div>
+      </div>
     </>
   }
 

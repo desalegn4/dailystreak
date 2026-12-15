@@ -3197,3 +3197,185 @@ body { color: var(--ink); }
   .public-home .public-hero h1 { font-size: 53px; }
   .public-home .public-nav { padding: 16px 17px; }
 }
+
+
+/* Global light-mode consistency pass for the public landing experience.
+   Explicit foreground/background pairs prevent inherited dark-theme colors leaking
+   into light surfaces, including buttons, cards, and responsive hero artwork. */
+:root:not([data-theme="dark"]) .public-home {
+  color-scheme: light;
+  --public-bg: #f5f7f1;
+  --public-panel: #ffffff;
+  --public-panel-soft: #eaf1e7;
+  --public-ink: #17271f;
+  --public-muted: #53645a;
+  --public-line: #d5dfd4;
+  --public-accent: #58cc02;
+  --public-accent-ink: #142719;
+  background: var(--public-bg) !important;
+  color: var(--public-ink) !important;
+}
+:root:not([data-theme="dark"]) .public-home :is(header,section,footer,article,div) {
+  color: inherit;
+}
+:root:not([data-theme="dark"]) .public-home .public-nav {
+  background: var(--public-bg) !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-brand,
+:root:not([data-theme="dark"]) .public-home .public-brand > span:last-child,
+:root:not([data-theme="dark"]) .public-home .public-login-link,
+:root:not([data-theme="dark"]) .public-home .public-footer button {
+  color: #17271f !important;
+  opacity: 1 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-login-link {
+  background: #ffffff !important;
+  border: 1px solid #cbd8ca !important;
+  box-shadow: 0 2px 8px rgba(23,39,31,.05);
+}
+:root:not([data-theme="dark"]) .public-home .public-login-link:hover,
+:root:not([data-theme="dark"]) .public-home .public-footer button:hover {
+  color: #174b2d !important;
+  background: #eaf3e8 !important;
+  border-color: #8eaf91 !important;
+}
+:root:not([data-theme="dark"]) .public-home .theme-toggle {
+  color: #17271f !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd8ca !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-kicker,
+:root:not([data-theme="dark"]) .public-home .public-feature-grid article > small {
+  color: #426b4e !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-hero h1,
+:root:not([data-theme="dark"]) .public-home .public-section-heading h2,
+:root:not([data-theme="dark"]) .public-home .public-feature-grid h3,
+:root:not([data-theme="dark"]) .public-home .public-toolkit-grid h3,
+:root:not([data-theme="dark"]) .public-home .public-manifesto h2 {
+  color: #17271f !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-hero h1 em,
+:root:not([data-theme="dark"]) .public-home .public-manifesto h2 em {
+  color: #4b9e18 !important;
+}
+:root:not([data-theme="dark"]) .public-home :is(.public-hero-copy > p,.public-section-heading > p,.public-feature-grid article > p,.public-toolkit-grid article > p,.public-manifesto > div > p,.public-proof,.public-secondary) {
+  color: #53645a !important;
+  opacity: 1 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-secondary:hover {
+  color: #1f713f !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-primary {
+  color: #142719 !important;
+  background: #b5e98e !important;
+  border: 1px solid #9bd875 !important;
+  box-shadow: 0 4px 0 #82bd5e !important;
+  opacity: 1 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-primary:hover {
+  color: #142719 !important;
+  background: #c6f2a7 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-progress-card {
+  color: #17271f !important;
+  background: #ffffff !important;
+  border: 1px solid #d5dfd4 !important;
+  box-shadow: 0 22px 55px rgba(23,39,31,.12) !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-progress-top,
+:root:not([data-theme="dark"]) .public-home .public-progress-number span,
+:root:not([data-theme="dark"]) .public-home .public-progress-card > p,
+:root:not([data-theme="dark"]) .public-home .public-progress-foot {
+  color: #53645a !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-progress-number {
+  color: #17271f !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-progress-top span:last-child {
+  color: #4b9e18 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-week-grid span {
+  color: #17301d !important;
+  background: #b5e98e !important;
+  border-color: #9bd875 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-week-grid span:nth-last-child(-n+2) {
+  color: #647268 !important;
+  background: #f4f7f2 !important;
+  border-color: #d5dfd4 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-floating-note {
+  color: #17271f !important;
+  background: #ffffff !important;
+  border-color: #d5dfd4 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-floating-note :is(strong,small) {
+  color: #17271f !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-floating-note small {
+  color: #53645a !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-feature-grid article,
+:root:not([data-theme="dark"]) .public-home .public-toolkit-grid article {
+  color: #247a49 !important;
+  background: #ffffff !important;
+  border-color: #d5dfd4 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-toolkit-icon {
+  color: #247a49 !important;
+  background: #e5f3e3 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-manifesto {
+  color: #17271f !important;
+  background: #eaf1e7 !important;
+  border-color: #d5dfd4 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-footer {
+  color: #53645a !important;
+  border-top-color: #d5dfd4 !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-footer > span:first-child {
+  color: #17271f !important;
+}
+:root:not([data-theme="dark"]) .public-home .public-footer > span:nth-child(2) {
+  color: #53645a !important;
+}
+
+/* Keep the two-column hero balanced on tablets and wide phones. */
+.public-home .public-hero {
+  grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr);
+  gap: clamp(24px,4vw,58px);
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: clamp(24px,6vw,82px);
+  padding-right: clamp(24px,6vw,82px);
+}
+.public-home .public-hero-copy { min-width: 0; }
+.public-home .public-hero h1 {
+  font-size: clamp(48px,5.3vw,78px);
+  overflow-wrap: normal;
+}
+.public-home .public-hero-art { min-width: 0; width: 100%; }
+.public-home .public-progress-card { width: min(100%,420px); box-sizing: border-box; }
+.public-home .public-art-orbit { width: min(390px,82vw); height: min(390px,82vw); }
+@media (max-width: 900px) {
+  .public-home .public-hero {
+    grid-template-columns: minmax(0,1fr);
+    gap: 34px;
+    padding: 48px 7% 58px;
+  }
+  .public-home .public-hero-copy { max-width: 680px; }
+  .public-home .public-hero h1 { font-size: clamp(48px,8vw,76px); }
+  .public-home .public-hero-art { min-height: 340px; }
+}
+@media (max-width: 600px) {
+  .public-home .public-nav { padding: 17px 20px; }
+  .public-home .public-nav-actions { gap: 9px; }
+  .public-home .public-login-link { padding: 10px 12px; }
+  .public-home .public-hero { padding: 42px 22px 48px; }
+  .public-home .public-hero h1 { font-size: clamp(46px,12vw,62px); }
+  .public-home .public-hero-actions { flex-wrap: wrap; gap: 17px; }
+  .public-home .public-hero-art { min-height: 300px; }
+  .public-home .public-progress-card { padding: 22px; }
+}

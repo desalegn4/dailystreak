@@ -12,7 +12,13 @@ A responsive habit tracker built with React, Vite, Framer Motion, and Lucide Rea
    - `SUPABASE_URL`: Supabase project URL.
    - `SUPABASE_ANON_KEY`: Supabase publishable/anon key.
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase secret service-role key. Keep it server-only; never add a `VITE_` prefix or commit its value.
-5. Apply the Neon SQL migrations in this order. In the Neon Console, open **SQL Editor**, paste each file's contents, and run it before moving to the next file:\n   - `db/migrations/001_initial.sql`\n   - `db/migrations/002_challenge_duration_up_to_one_year.sql`\n   - `db/migrations/002_supabase_auth_sessions_and_community.sql`\n   - `db/migrations/003_groups_and_follows.sql` (adds shared groups and account-to-account following).\n   - `db/migrations/004_persisted_achievements.sql` (stores server-awarded achievements).\n   - `db/migrations/005_public_challenge_catalog.sql` (adds shared starter challenges).
+5. Apply the Neon SQL migrations in this order. In the Neon Console, open **SQL Editor**, paste each file's contents, and run it before moving to the next file:
+   - `db/migrations/001_initial.sql`
+   - `db/migrations/002_challenge_duration_up_to_one_year.sql`
+   - `db/migrations/002_supabase_auth_sessions_and_community.sql`
+   - `db/migrations/003_groups_and_follows.sql` (adds shared groups and account-to-account following).
+   - `db/migrations/004_persisted_achievements.sql` (stores server-awarded achievements).
+   - `db/migrations/005_public_challenge_catalog.sql` (adds shared starter challenges).
 
 Neon Auth does not provide the simple manual user-creation workflow needed here, so Supabase Auth handles login, logout, and password changes. Passwords are checked by Supabase, not by this app or Neon.
 
@@ -52,4 +58,4 @@ The API uses Vercel serverless functions. Use `vercel dev` for local end-to-end 
 - Supabase Storage session-photo highlights and live focus countdowns in Community and Groups
 - Responsive layout, keyboard focus outlines, and reduced-motion support
 
-Achievement badges are still awaiting a complete server-awarded rules system. The leaderboard uses account XP and completed-session XP; account progress, sessions, community content, groups, and following relationships are server-backed.
+Achievements are evaluated and awarded on the server, with awards persisted in Neon. The challenge browser includes shared starter challenges. The leaderboard uses account XP and completed-session XP; account progress, sessions, community content, groups, and following relationships are server-backed.

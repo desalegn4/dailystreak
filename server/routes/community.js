@@ -22,6 +22,11 @@ export default async function handler(req, res) {
                 SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
                 FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
                 WHERE c.post_id = p.id
+                  AND NOT EXISTS (
+                    SELECT 1 FROM user_blocks b
+                    WHERE (b.blocker_id = ${user.id} AND b.blocked_id = c.user_id)
+                       OR (b.blocker_id = c.user_id AND b.blocked_id = ${user.id})
+                  )
               ), '[]'::jsonb) AS comments
             FROM community_posts p JOIN app_users u ON u.id = p.user_id
             WHERE NOT EXISTS (

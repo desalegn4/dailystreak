@@ -892,7 +892,7 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">
-        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? Group owners can leave only after everyone else has left.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
+        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? If you created the group, ownership will pass to its longest-standing member.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
       </Dialog>
 
       <Dialog open={dialog === 'share-win'} onClose={closeDialog} title="Share a little win">

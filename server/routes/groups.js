@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       return
     }
 
-    if (!groupId || groupId.length > 64) throw new ApiError(400, 'Group id is invalid.')
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(groupId)) throw new ApiError(400, 'Group id is invalid.')
 
     if (req.method === 'POST') {
       await sql`
@@ -78,8 +78,22 @@ export default async function handler(req, res) {
     if (!membership) throw new ApiError(404, 'You are not a member of this group.')
     if (membership.role === 'owner') {
       const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${groupId}::uuid`
-      if (Number(count.members) > 1) throw new ApiError(409, 'Group owners cannot leave while other members remain.')
-      await sql`DELETE FROM habit_groups WHERE id = ${groupId}::uuid AND created_by = ${user.id}::uuid`
+      if (Number(count.members) > 1) {
+        await sql`
+          UPDATE group_memberships
+          SET role = 'owner'
+          WHERE group_id = ${groupId}::uuid
+            AND user_id = (
+              SELECT user_id FROM group_memberships
+              WHERE group_id = ${groupId}::uuid AND user_id <> ${user.id}::uuid
+              ORDER BY joined_at ASC
+              LIMIT 1
+            )
+        `
+        await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
+      } else {
+        await sql`DELETE FROM habit_groups WHERE id = ${groupId}::uuid AND created_by = ${user.id}::uuid`
+      }
     } else {
       await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
     }

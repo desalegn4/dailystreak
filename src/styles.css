@@ -2068,3 +2068,290 @@ body, .app-shell {
   .challenge-grid-large { grid-template-columns:1fr; }
   .session-return-button span { display:none; }
 }
+
+
+/* Premium business visual system — charcoal + champagne. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #151715;
+  --ink: #F2F0E9;
+  --muted: #A5A397;
+  --border: #353831;
+  --lime: #C7AA72;
+  --orange: #C7AA72;
+  --gold: #D8BE8B;
+  --purple: #C7AA72;
+  --coral: #C7AA72;
+  --surface: #1E211E;
+  --surface-raised: #242722;
+  --text: #F2F0E9;
+  --btn-primary-bg: #C7AA72;
+  --btn-primary-hover: #D8BE8B;
+  --btn-primary-text: #191A17;
+  --card-border: #353831;
+  --card-shadow: 0 8px 24px rgba(0,0,0,.16);
+  --card-shadow-hover: 0 12px 30px rgba(0,0,0,.22);
+  background: var(--canvas);
+  color: var(--ink);
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-shell { color: var(--ink); background: var(--canvas); }
+:root[data-theme="dark"] .sidebar {
+  background: #191C19; border-right-color: #343831;
+}
+:root[data-theme="dark"] .topbar {
+  background: rgba(21,23,21,.96); border-bottom-color: #343831;
+  backdrop-filter: blur(12px);
+}
+:root[data-theme="dark"] .brand-mark {
+  background: #C7AA72; border-radius: 8px; transform: none;
+}
+:root[data-theme="dark"] .brand-mark span { border-color: #191A17; }
+:root[data-theme="dark"] .brand-lockup > .font-display span,
+:root[data-theme="dark"] .nav-active > svg { color: #D8BE8B; }
+:root[data-theme="dark"] .sidebar-section-label,
+:root[data-theme="dark"] .breadcrumbs,
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .date-line { color: #A5A397; }
+:root[data-theme="dark"] .nav-item { color: #B4B1A6; border-radius: 9px; }
+:root[data-theme="dark"] .nav-item:hover { color: #F2F0E9; background: #292D27; }
+:root[data-theme="dark"] .nav-item.nav-active {
+  color: #E4D2A9; background: #302D24; box-shadow: inset 2px 0 #C7AA72;
+}
+:root[data-theme="dark"] .sidebar-streak-card,
+:root[data-theme="dark"] .player-hud,
+:root[data-theme="dark"] .starter-quest-card,
+:root[data-theme="dark"] .focus-now-card {
+  color: #F2F0E9; border-color: #454236; background: #22241F;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .sidebar-streak-card .eyebrow,
+:root[data-theme="dark"] .sidebar-streak-card > button,
+:root[data-theme="dark"] .topbar-level,
+:root[data-theme="dark"] .topbar-level svg { color: #D8BE8B; }
+:root[data-theme="dark"] .sidebar-streak-card p,
+:root[data-theme="dark"] .welcome-copy,
+:root[data-theme="dark"] .starter-quest-card p,
+:root[data-theme="dark"] .player-hud-stat small { color: #B4B1A6; }
+:root[data-theme="dark"] .welcome-row h1,
+:root[data-theme="dark"] .page-intro-row h1,
+:root[data-theme="dark"] .section-title h2,
+:root[data-theme="dark"] .starter-quest-heading h2 { color: #F2F0E9; }
+:root[data-theme="dark"] .wave { color: #D8BE8B; }
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .topbar-signin {
+  color: #E6E1D5; border-color: #42453D; background: #222520;
+}
+:root[data-theme="dark"] .icon-btn:hover,
+:root[data-theme="dark"] .topbar-signin:hover { color: #F5E7C7; border-color: #8D7952; background: #2B2D26; }
+:root[data-theme="dark"] .app-shell :is(
+  .streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,
+  .group-card,.aside-card,.profile-card,.stat-card,.community-callout,
+  .achievement-card,.detail-card,.session-status-card,.checkin-top-button,
+  .create-banner,.empty-state-card,.challenge-detail-card
+) {
+  color: #F2F0E9; background: #20231F; border: 1px solid #393D35;
+  border-radius: 14px; box-shadow: none;
+}
+:root[data-theme="dark"] .app-shell :is(
+  .streak-card h2,.xp-card h2,.challenge-card h3,.feed-card h3,.group-card h3,
+  .aside-card h3,.profile-card h2,.stat-card strong,.leaderboard-card h2,
+  .starter-quest-card h3
+) { color: #F2F0E9; }
+:root[data-theme="dark"] .app-shell :is(p,small,.muted,.challenge-card p,.feed-card p) { color: #B4B1A6; }
+:root[data-theme="dark"] .streak-count,
+:root[data-theme="dark"] .xp-numbers strong,
+:root[data-theme="dark"] .level-icon,
+:root[data-theme="dark"] .reward-label,
+:root[data-theme="dark"] .starter-quest-difficulty,
+:root[data-theme="dark"] .starter-quest-meta strong { color: #D8BE8B; }
+:root[data-theme="dark"] .level-icon,
+:root[data-theme="dark"] .hud-icon,
+:root[data-theme="dark"] .challenge-symbol,
+:root[data-theme="dark"] .starter-quest-emblem {
+  color: #D8BE8B; border: 1px solid #5A4D34; background: #302C22;
+}
+:root[data-theme="dark"] .hud-streak .hud-icon,
+:root[data-theme="dark"] .hud-xp .hud-icon,
+:root[data-theme="dark"] .hud-level .hud-icon { color: #D8BE8B; background: #302C22; }
+:root[data-theme="dark"] .hud-divider,
+:root[data-theme="dark"] .starter-quest-meta { background: #3A3C34; border-color: #3A3C34; }
+:root[data-theme="dark"] .progress-track,
+:root[data-theme="dark"] .xp-bar-wrap,
+:root[data-theme="dark"] .xp-card .progress-track { background: #3A3D35; }
+:root[data-theme="dark"] .progress-track > span,
+:root[data-theme="dark"] .xp-bar > span,
+:root[data-theme="dark"] .xp-card .progress-track > span { background: #C7AA72; }
+:root[data-theme="dark"] .button-lime,
+:root[data-theme="dark"] .session-start-button,
+:root[data-theme="dark"] .button-dark,
+:root[data-theme="dark"] .dashboard-start-button,
+:root[data-theme="dark"] .starter-quest-action {
+  color: #1B1C18; background: #C7AA72; border: 1px solid #D8BE8B;
+  border-radius: 9px; box-shadow: none; font-weight: 800;
+}
+:root[data-theme="dark"] .button-lime:hover,
+:root[data-theme="dark"] .session-start-button:hover,
+:root[data-theme="dark"] .button-dark:hover,
+:root[data-theme="dark"] .dashboard-start-button:hover,
+:root[data-theme="dark"] .starter-quest-action:hover {
+  color: #171814; background: #D8BE8B; filter: none; box-shadow: none;
+}
+:root[data-theme="dark"] .dashboard-start-copy small { color: #3B3324; }
+:root[data-theme="dark"] .dashboard-start-icon,
+:root[data-theme="dark"] .dashboard-start-arrow { color: #282317; background: rgba(255,255,255,.22); }
+:root[data-theme="dark"] .button-outline,
+:root[data-theme="dark"] .session-return-button {
+  color: #E4D2A9; border: 1px solid #65583D; background: #24251F;
+}
+:root[data-theme="dark"] .button-outline:hover,
+:root[data-theme="dark"] .session-return-button:hover { color: #F5E7C7; border-color: #C7AA72; background: #302D24; }
+:root[data-theme="dark"] .text-button,
+:root[data-theme="dark"] .auth-switch,
+:root[data-theme="dark"] .path-bottom > button,
+:root[data-theme="dark"] .xp-bottom > button,
+:root[data-theme="dark"] .create-banner > button,
+:root[data-theme="dark"] .aside-card button,
+:root[data-theme="dark"] .empty-inline button { color: #D8BE8B; }
+:root[data-theme="dark"] .category-chip,
+:root[data-theme="dark"] .challenge-visibility.is-private {
+  color: #D8BE8B; background: #302D24; border: 1px solid #514832;
+}
+:root[data-theme="dark"] .search-field,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  color: #F2F0E9;
+}
+:root[data-theme="dark"] .search-field {
+  background: #20231F; border-color: #45483F; box-shadow: none;
+}
+:root[data-theme="dark"] .search-field input::placeholder,
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color: #918F84; }
+:root[data-theme="dark"] .search-field:focus-within,
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] textarea:focus,
+:root[data-theme="dark"] select:focus { border-color: #C7AA72; box-shadow: 0 0 0 2px rgba(199,170,114,.16); }
+:root[data-theme="dark"] .session-status-card {
+  color: #F2F0E9; border-color: #5B5039; background: #29271F;
+}
+:root[data-theme="dark"] .session-status-label,
+:root[data-theme="dark"] .session-countdown { color: #E2C991; }
+:root[data-theme="dark"] .focus-ring-progress { stroke: #C7AA72; }
+:root[data-theme="dark"] .focus-ring-track { stroke: #41443B; }
+:root[data-theme="dark"] .mobile-nav {
+  background: rgba(25,28,25,.97); border-top-color: #393D35;
+}
+:root[data-theme="dark"] .mobile-nav button { color: #AAA79B; }
+:root[data-theme="dark"] .mobile-nav button.mobile-active {
+  color: #E4D2A9; background: #302D24;
+}
+:root[data-theme="dark"] .leader-tabs button.selected,
+:root[data-theme="dark"] .challenge-scope-tabs button.is-active {
+  color: #E4D2A9; background: #302D24;
+}
+:root[data-theme="dark"] .challenge-library-toolbar {
+  border-color: #393D35; background: #1E211E; box-shadow: none;
+}
+:root[data-theme="dark"] .starter-quest-meta { border-top-color: #3A3D35; }
+:root[data-theme="dark"] .starter-quest-action { border-bottom: 1px solid #8C7449; }
+:root[data-theme="dark"] .toast {
+  color: #F2F0E9; border-color: #5B5039; background: #25271F;
+}
+:root[data-theme="dark"] .toast-icon { color: #1B1C18; background: #C7AA72; }
+:root[data-theme="dark"] :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.aside-card,.profile-card,.stat-card,.detail-card,.checkin-top-button,.create-banner,.empty-state-card) {
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
+}
+:root[data-theme="dark"] :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.aside-card,.profile-card,.stat-card,.detail-card,.checkin-top-button,.create-banner,.empty-state-card):hover {
+  border-color: #5A503A;
+  box-shadow: 0 10px 24px rgba(0,0,0,.17);
+}
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] a:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible,
+:root[data-theme="dark"] select:focus-visible { outline-color: #D8BE8B; }
+:root[data-theme="dark"] ::selection { color: #171814; background: #D8BE8B; }
+
+/* Light mode stays restrained: ivory, charcoal and the same champagne accent. */
+:root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --canvas: #F5F3ED;
+  --ink: #252722;
+  --muted: #77786F;
+  --border: #E3DFD3;
+  --lime: #A9874F;
+  --orange: #A9874F;
+  --gold: #A9874F;
+  --purple: #A9874F;
+  --coral: #A9874F;
+  --surface: #FFFFFF;
+  --text: #252722;
+  background: #F5F3ED;
+  color: #252722;
+}
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) .app-shell,
+:root:not([data-theme="dark"]) .main-shell { color: #252722; background: #F5F3ED; }
+:root:not([data-theme="dark"]) .sidebar { background: #F0EEE7; border-right-color: #E0DCCF; }
+:root:not([data-theme="dark"]) .topbar { background: rgba(245,243,237,.96); border-bottom-color: #E3DFD3; }
+:root:not([data-theme="dark"]) .brand-mark { background: #A9874F; transform: none; }
+:root:not([data-theme="dark"]) .brand-mark span { border-color: #fff; }
+:root:not([data-theme="dark"]) .brand-lockup > .font-display span,
+:root:not([data-theme="dark"]) .nav-active > svg,
+:root:not([data-theme="dark"]) .topbar-level,
+:root:not([data-theme="dark"]) .topbar-level svg { color: #92713F; }
+:root:not([data-theme="dark"]) .nav-item { color: #6F7068; }
+:root:not([data-theme="dark"]) .nav-item:hover { color: #252722; background: #E9E6DC; }
+:root:not([data-theme="dark"]) .nav-item.nav-active { color: #6F542D; background: #EAE2D1; box-shadow: inset 2px 0 #A9874F; }
+:root:not([data-theme="dark"]) .welcome-row h1,
+:root:not([data-theme="dark"]) .page-intro-row h1,
+:root:not([data-theme="dark"]) .section-title h2 { color: #252722; }
+:root:not([data-theme="dark"]) .app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.aside-card,.profile-card,.stat-card,.community-callout,.achievement-card,.detail-card,.session-status-card,.checkin-top-button,.create-banner,.empty-state-card,.challenge-detail-card) {
+  color: #252722; background: #FFFFFF; border-color: #E3DFD3; box-shadow: 0 5px 18px rgba(35,35,27,.045);
+}
+:root:not([data-theme="dark"]) .app-shell :is(.streak-card h2,.xp-card h2,.challenge-card h3,.feed-card h3,.group-card h3,.aside-card h3,.profile-card h2,.stat-card strong,.leaderboard-card h2) { color: #252722; }
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button,.button-dark,.dashboard-start-button,.starter-quest-action) {
+  color: #201D17; background: #B99A63; border-color: #A9874F; box-shadow: none;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button,.button-dark,.dashboard-start-button,.starter-quest-action):hover { color: #201D17; background: #C8AD7D; box-shadow: none; }
+:root:not([data-theme="dark"]) .dashboard-start-copy small { color: #3E3321; }
+:root:not([data-theme="dark"]) .app-shell .button-outline { color: #70552F; border-color: #D8C9AC; background: #fff; }
+:root:not([data-theme="dark"]) .app-shell .button-outline:hover { color: #4D3B20; border-color: #A9874F; background: #F7F3EA; }
+:root:not([data-theme="dark"]) .text-button,
+:root:not([data-theme="dark"]) .auth-switch,
+:root:not([data-theme="dark"]) .path-bottom > button,
+:root:not([data-theme="dark"]) .xp-bottom > button { color: #8B6A38; }
+:root:not([data-theme="dark"]) .challenge-symbol,
+:root:not([data-theme="dark"]) .level-icon,
+:root:not([data-theme="dark"]) .starter-quest-emblem { color: #8B6A38; background: #F1EBDD; border-color: #E2D5BC; }
+:root:not([data-theme="dark"]) .progress-track > span,
+:root:not([data-theme="dark"]) .xp-bar > span { background: #A9874F; }
+:root:not([data-theme="dark"]) .search-field { color: #252722; background: #fff; border-color: #E0DCCF; box-shadow: none; }
+:root:not([data-theme="dark"]) .search-field input { color: #252722; }
+:root:not([data-theme="dark"]) .mobile-nav { background: rgba(245,243,237,.97); border-top-color: #E3DFD3; }
+:root:not([data-theme="dark"]) .mobile-nav button.mobile-active,
+:root:not([data-theme="dark"]) .leader-tabs button.selected,
+:root:not([data-theme="dark"]) .challenge-scope-tabs button.is-active { color: #70552F; background: #EAE2D1; }
+:root:not([data-theme="dark"]) .challenge-library-toolbar { background: #fff; border-color: #E3DFD3; }
+:root:not([data-theme="dark"]) .session-status-card { background: #F3EEE3; border-color: #D8C9AC; }
+:root:not([data-theme="dark"]) .session-status-label,
+:root:not([data-theme="dark"]) .session-countdown { color: #70552F; }
+:root:not([data-theme="dark"]) button:focus-visible,
+:root:not([data-theme="dark"]) a:focus-visible,
+:root:not([data-theme="dark"]) input:focus-visible,
+:root:not([data-theme="dark"]) textarea:focus-visible,
+:root:not([data-theme="dark"]) select:focus-visible { outline-color: #A9874F; }
+
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .main-shell { margin-left: 0; }
+  .page-content { padding: 28px 18px 92px; }
+  .topbar { height: 58px; padding: 0 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] *,
+  :root:not([data-theme="dark"]) * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

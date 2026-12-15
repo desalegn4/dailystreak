@@ -155,6 +155,7 @@ export default function App() {
   const [pendingGroup, setPendingGroup] = useState(null)
   const [leaderboardTab, setLeaderboardTab] = useState('Weekly')
   const [commentInputs, setCommentInputs] = useState({})
+  const [postMenuId, setPostMenuId] = useState(null)
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
   const [search, setSearch] = useState('')
@@ -627,6 +628,27 @@ export default function App() {
       notify(error.message)
     }
   }
+  const reportPost = async (post) => {
+    setPostMenuId(null)
+    try {
+      await apiRequest('/api/community/actions', { method: 'POST', body: { action: 'report', postId: post.id, reason: 'community_guidelines' } })
+      notify('Thanks for looking out for the community. Your report was sent.')
+    } catch (error) {
+      notify(error.message)
+    }
+  }
+  const blockUser = async (post) => {
+    setPostMenuId(null)
+    try {
+      await apiRequest('/api/community/actions', { method: 'POST', body: { action: 'block', handle: post.handle } })
+      setPosts((current) => current.filter((item) => item.handle !== post.handle))
+      setFocusing((current) => current.filter((item) => item.handle !== post.handle))
+      setFollowing((current) => current.filter((item) => item !== post.handle))
+      notify(`You won't see posts from ${post.name} anymore.`)
+    } catch (error) {
+      notify(error.message)
+    }
+  }
   const filteredChallenges = challenges.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()))
   const handleSignOut = async () => {
     try {
@@ -789,7 +811,7 @@ export default function App() {
           <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
-          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={17} fill={post.liked ? 'currentColor' : 'none'} /> {post.likes}</button><button onClick={() => document.getElementById(`comment-${post.id}`)?.focus()}><MessageCircle size={17} /> {post.comments.length || 'Comment'}</button></div>
+          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={17} fill={post.liked ? 'currentColor' : 'none'} /> {post.likes}</button><button onClick={() => document.getElementById(`comment-${post.id}`)?.focus()}><MessageCircle size={17} /> {post.comments.length || 'Comment'}</button>{post.handle !== profile.username && <div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu"><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></div>}</div>}</div>
           {post.comments.length > 0 && <div className="comments-list">{post.comments.map((comment, index) => <p key={`${post.id}-${index}`}><strong>{comment.name}</strong> {comment.body}</p>)}</div>}
           <form className="comment-form" onSubmit={(event) => addComment(event, post)}><Avatar initials={profile.avatar} size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Add a kind comment..." aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
         </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>

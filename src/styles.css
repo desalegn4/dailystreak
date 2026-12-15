@@ -278,6 +278,10 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .feed-actions { display: flex; align-items: center; gap: 19px; margin-top: 11px; padding: 9px 0 7px; border-top: 1px solid #f0eee7; }
 .feed-actions button { display: inline-flex; align-items: center; gap: 5px; padding: 0; color: #818078; border: 0; background: none; font-size: 9px; cursor: pointer; }
 .feed-actions button.liked { color: #df5b73; }
+.post-options-wrap { position: relative; margin-left: auto; }
+.post-options-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; display: grid; min-width: 156px; gap: 2px; padding: 5px; border: 1px solid var(--border); border-radius: 10px; background: var(--canvas); box-shadow: 0 12px 28px rgba(0,0,0,.16); }
+.post-options-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); text-align: left; font-size: 10px; cursor: pointer; }
+.post-options-menu button:hover { background: rgba(120,130,100,.12); }
 .feed-actions button:last-child { margin-left: auto; }
 .comments-list { display: grid; gap: 5px; padding: 2px 0 9px; }
 .comments-list p { margin: 0; padding: 7px 9px; color: #737169; border-radius: 7px; background: #f7f5ef; font-size: 9px; }

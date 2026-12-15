@@ -2355,3 +2355,53 @@ body, .app-shell {
   :root[data-theme="dark"] *,
   :root:not([data-theme="dark"]) * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Compact, readable group member previews. */
+.group-people {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #393d35);
+}
+.group-people-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  color: var(--muted, #a5a397);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.group-people-toggle:hover { color: var(--gold, #c7aa72); }
+.group-people-list {
+  display: grid;
+  gap: 9px;
+  padding: 10px 0 2px;
+}
+.group-person {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.group-person > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+.group-person strong {
+  overflow: hidden;
+  color: var(--text, #f2f0e9);
+  font-size: .82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-person small,
+.group-people-empty {
+  color: var(--muted, #a5a397);
+  font-size: .74rem;
+}

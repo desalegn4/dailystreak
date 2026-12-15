@@ -124,7 +124,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
         <div className="challenge-progress-line"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{challenge.joined ? `${challenge.progress}/${challenge.duration.split(' ')[0]} days` : challenge.duration}</span></div>
       </button>
       {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
-      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session) || challenge.checkedInOn === getDateKey()}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Done for today' : 'Start session'}</button></div>
+      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session)}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Start another session' : 'Start session'}</button></div>
     </motion.article>
   )
 }
@@ -300,10 +300,8 @@ export default function App() {
     }
     const challenge = challenges.find((entry) => entry.id === item.id) || item
     if (challenge.completed) return
-    if (challenge.checkedInOn === todayKey) {
-      notify("You've already completed a session for this challenge today.")
-      return
-    }
+    // Multiple focus sessions are allowed for the same challenge each day.
+    // Challenge-day progress and daily XP are still awarded only once per calendar day.
     setPendingSessionChallenge(challenge)
     setSelectedSessionMinutes(60)
     setDialog('session-duration')

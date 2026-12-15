@@ -75,7 +75,6 @@ export default async function handler(req, res) {
       WHERE c.id = ${challengeId}
         AND (c.created_by IS NULL OR c.created_by = ${user.id})
         AND NOT uc.completed
-        AND uc.last_checkin_on IS DISTINCT FROM current_date
       RETURNING id, challenge_id AS "challengeId", started_at AS "startedAt", ends_at AS "endsAt", status
     `
     if (!session) throw new ApiError(400, 'Join an active challenge before starting a session.')

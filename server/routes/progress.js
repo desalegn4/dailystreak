@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       LEFT JOIN user_challenges uc
         ON uc.challenge_id = c.id
         AND uc.user_id = ${user.id}
-      WHERE c.created_by = ${user.id}
+      WHERE c.created_by IS NULL OR c.created_by = ${user.id}
       ORDER BY c.created_at DESC
     `
 

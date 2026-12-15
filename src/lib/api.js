@@ -12,10 +12,17 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
   }
 
   let payload = {}
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.toLowerCase().includes('application/json')) {
+    if (response.status === 404) {
+      throw new Error(`API route ${path} was not found (404). Check the deployed API router.`)
+    }
+    throw new Error(`The backend returned a non-JSON response (HTTP ${response.status}).`)
+  }
   try {
     payload = await response.json()
   } catch {
-    throw new Error('The backend is not available on this deployment yet.')
+    throw new Error(`The backend returned invalid JSON (HTTP ${response.status}).`)
   }
 
   if (!response.ok) throw new Error(payload.error || 'The request could not be completed.')

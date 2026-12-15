@@ -116,7 +116,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
           {menuOpen && <div className="challenge-menu-popover" role="menu" onClick={(event) => event.stopPropagation()}>
             <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
           </div>}
-        </div>
+        </div>}
       </div>
       <button className="challenge-main" onClick={() => onOpen(challenge)} aria-label={`View ${challenge.title} details`}>
         <h3 className="font-display">{challenge.title}</h3>

@@ -1,9 +1,9 @@
 export const initialAchievements = [
   { title: 'First Spark', icon: '✦', note: 'Your journey begins', unlocked: true, tone: 'gold' },
   { title: 'Week Warrior', icon: '🔥', note: '7-day streak', unlocked: true, tone: 'orange' },
-  { title: 'Early Bird', icon: '☀', note: '5 morning check-ins', unlocked: true, tone: 'coral' },
+  { title: 'Focus Keeper', icon: '☀', note: 'Complete 5 focus sessions', unlocked: false, tone: 'coral' },
   { title: 'Bookworm', icon: '▤', note: 'Read for 10 days', unlocked: true, tone: 'purple' },
-  { title: 'Good Company', icon: '♧', note: 'Join a community', unlocked: true, tone: 'lime' },
+  { title: 'Good Company', icon: '♧', note: 'Join the conversation', unlocked: false, tone: 'lime' },
   { title: '30-day legend', icon: '◈', note: 'Reach a 30-day streak', unlocked: false, tone: 'purple' },
   { title: 'Perfect month', icon: '✧', note: 'Check in every day', unlocked: false, tone: 'gold' },
   { title: 'Trailblazer', icon: '➶', note: 'Finish a challenge', unlocked: false, tone: 'orange' },

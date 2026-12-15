@@ -15,6 +15,7 @@ const routePaths = [
   '/api/health',
   '/api/groups',
   '/api/follows',
+  '/api/achievements',
   '/api/leaderboard',
   '/api/profile',
   '/api/progress',

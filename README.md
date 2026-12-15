@@ -12,7 +12,7 @@ A responsive habit tracker built with React, Vite, Framer Motion, and Lucide Rea
    - `SUPABASE_URL`: Supabase project URL.
    - `SUPABASE_ANON_KEY`: Supabase publishable/anon key.
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase secret service-role key. Keep it server-only; never add a `VITE_` prefix or commit its value.
-5. Apply both Neon migrations, in order. In the Neon Console, open **SQL Editor**, paste the contents of `db/migrations/001_initial.sql`, and run it; then repeat with `db/migrations/002_supabase_auth_sessions_and_community.sql`.
+5. Apply the Neon SQL migrations in this order. In the Neon Console, open **SQL Editor**, paste each file's contents, and run it before moving to the next file:\n   - `db/migrations/001_initial.sql`\n   - `db/migrations/002_challenge_duration_up_to_one_year.sql`\n   - `db/migrations/002_supabase_auth_sessions_and_community.sql`\n   - `db/migrations/003_groups_and_follows.sql` (adds shared groups and account-to-account following).
 
 Neon Auth does not provide the simple manual user-creation workflow needed here, so Supabase Auth handles login, logout, and password changes. Passwords are checked by Supabase, not by this app or Neon.
 
@@ -20,7 +20,7 @@ Neon Auth does not provide the simple manual user-creation workflow needed here,
 
 1. Push the updated project files to the GitHub branch you want Vercel to deploy.
 2. Sign in at **vercel.com**. Click **Add New → Project**, find `dailystreak` under your GitHub account, and click **Import**.
-3. Keep the detected framework/build settings. Vercel uses `npm run build` and the `dist` output folder from `vercel.json`. The API is served by one catch-all function in `api/[...path].js`; its 15 endpoint handlers live under `server/routes/` and are not deployed as separate functions. This keeps the API well below the Hobby plan's 12-function limit.
+3. Keep the detected framework/build settings. Vercel uses `npm run build` and the `dist` output folder from `vercel.json`. The API uses six Vercel function entrypoints: five small dedicated auth/health wrappers plus the catch-all `api/[...path].js`. Feature handlers—including groups and follows—live under `server/routes/` and are dispatched by the catch-all rather than deployed as separate functions. Keep the total at or below the Hobby plan's 12-function limit; do not add a new `api/` file for each feature.
 4. On the project setup page, expand **Environment Variables**. Add each name and value below without quotation marks. Select **Production**, **Preview**, and **Development** for each variable:
    - `DATABASE_URL` — paste the pooled Neon connection string from Neon **Connect**. This is the Neon string you asked about.
    - `SUPABASE_URL` — paste the Supabase project's URL.
@@ -48,8 +48,8 @@ The API uses Vercel serverless functions. Use `vercel dev` for local end-to-end 
 - Home, Challenges, Community, Leaderboard, Groups, and Profile screens
 - Server-timed four-hour sessions, completion-only check-ins and rewards, and saved challenge progress
 - Supabase login and password changes; account creation is handled manually in the Supabase dashboard
-- Neon-backed accounts, streaks, XP, challenges, sessions, community posts, comments, and likes
+- Neon-backed accounts, streaks, XP, challenges, sessions, community posts, comments, likes, shared groups, and following relationships
 - Supabase Storage session-photo highlights and live focus countdowns in Community and Groups
 - Responsive layout, keyboard focus outlines, and reduced-motion support
 
-Group cards and achievement badges retain their existing demo behavior. The leaderboard uses account XP and completed-session XP; account progress, sessions, and community content are server-backed.
+Achievement badges are still awaiting a complete server-awarded rules system. The leaderboard uses account XP and completed-session XP; account progress, sessions, community content, groups, and following relationships are server-backed.

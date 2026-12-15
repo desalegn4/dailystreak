@@ -1,0 +1,94 @@
+import { randomUUID } from 'node:crypto'
+import { requireUser } from '../auth.js'
+import { getDb } from '../db.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson, ApiError } from '../http.js'
+
+export default async function handler(req, res) {
+  if (!allowMethod(req, res, ['GET', 'POST', 'DELETE'])) return
+
+  try {
+    const user = await requireUser(req, res)
+    const sql = getDb()
+
+    if (req.method === 'GET') {
+      const rows = await sql`
+        SELECT g.id, g.name, g.topic, g.icon,
+          COUNT(m.user_id)::integer AS members,
+          BOOL_OR(m.user_id = ${user.id}::uuid) AS joined,
+          (g.created_by = ${user.id}::uuid) AS "createdByMe"
+        FROM habit_groups g
+        LEFT JOIN group_memberships m ON m.group_id = g.id
+        WHERE g.visibility = 'public'
+        GROUP BY g.id
+        ORDER BY g.created_at DESC
+        LIMIT 100
+      `
+      sendJson(res, 200, { groups: rows.map((row) => ({ ...row, members: Number(row.members), joined: Boolean(row.joined), createdByMe: Boolean(row.createdByMe) })) })
+      return
+    }
+
+    assertSameOrigin(req)
+    const body = await readJson(req)
+    const groupId = typeof body.groupId === 'string' ? body.groupId : ''
+
+    if (req.method === 'POST' && !groupId) {
+      const name = typeof body.name === 'string' ? body.name.trim() : ''
+      const topic = typeof body.topic === 'string' ? body.topic.trim() : ''
+      if (name.length < 2 || name.length > 36) throw new ApiError(400, 'Group name must be between 2 and 36 characters.')
+      if (topic.length > 60) throw new ApiError(400, 'Group description must be 60 characters or fewer.')
+      const id = randomUUID()
+      const [created] = await sql`
+        WITH new_group AS (
+          INSERT INTO habit_groups (id, created_by, name, topic)
+          VALUES (${id}::uuid, ${user.id}::uuid, ${name}, ${topic || 'Good habits, together'})
+          RETURNING id, name, topic, icon
+        ), owner_membership AS (
+          INSERT INTO group_memberships (group_id, user_id, role)
+          SELECT id, ${user.id}::uuid, 'owner' FROM new_group
+          RETURNING group_id
+        )
+        SELECT g.id, g.name, g.topic, g.icon, 1::integer AS members,
+          true AS joined, true AS "createdByMe"
+        FROM new_group g JOIN owner_membership m ON m.group_id = g.id
+      `
+      sendJson(res, 201, { group: { ...created, members: Number(created.members), joined: true, createdByMe: true } })
+      return
+    }
+
+    if (!groupId || groupId.length > 64) throw new ApiError(400, 'Group id is invalid.')
+
+    if (req.method === 'POST') {
+      await sql`
+        INSERT INTO group_memberships (group_id, user_id, role)
+        SELECT id, ${user.id}::uuid, 'member'
+        FROM habit_groups
+        WHERE id = ${groupId}::uuid AND visibility = 'public'
+        ON CONFLICT (group_id, user_id) DO NOTHING
+      `
+      const [exists] = await sql`SELECT id FROM habit_groups WHERE id = ${groupId}::uuid AND visibility = 'public'`
+      if (!exists) throw new ApiError(404, 'This group is no longer available.')
+      sendJson(res, 200, { joined: true, groupId })
+      return
+    }
+
+    const [membership] = await sql`
+      SELECT role FROM group_memberships
+      WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid
+    `
+    if (!membership) throw new ApiError(404, 'You are not a member of this group.')
+    if (membership.role === 'owner') {
+      const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${groupId}::uuid`
+      if (Number(count.members) > 1) throw new ApiError(409, 'Group owners cannot leave while other members remain.')
+      await sql`DELETE FROM habit_groups WHERE id = ${groupId}::uuid AND created_by = ${user.id}::uuid`
+    } else {
+      await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
+    }
+    sendJson(res, 200, { joined: false, groupId })
+  } catch (error) {
+    if (error.code === '42P01') {
+      sendJson(res, 503, { error: 'Groups are being set up. Please try again after the database update is applied.' })
+      return
+    }
+    handleApiError(res, error)
+  }
+}

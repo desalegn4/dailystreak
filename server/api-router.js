@@ -9,6 +9,8 @@ import community from './routes/community.js'
 import communityComments from './routes/community/comments.js'
 import communityLikes from './routes/community/likes.js'
 import health from './routes/health.js'
+import groups from './routes/groups.js'
+import follows from './routes/follows.js'
 import leaderboard from './routes/leaderboard.js'
 import profile from './routes/profile.js'
 import progress from './routes/progress.js'
@@ -27,6 +29,8 @@ const routeHandlers = new Map([
   ['community/comments', communityComments],
   ['community/likes', communityLikes],
   ['health', health],
+  ['groups', groups],
+  ['follows', follows],
   ['leaderboard', leaderboard],
   ['profile', profile],
   ['progress', progress],

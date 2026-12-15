@@ -100,20 +100,6 @@ function toClientSession(session) {
   }
 }
 
-function getAccountAchievements(profile, challenges) {
-  const hasCompletedChallenge = challenges.some((challenge) => challenge.completed)
-  const hasReadingProgress = challenges.some((challenge) => challenge.category === 'Reading' && challenge.progress >= 10)
-  return initialAchievements.map((badge) => {
-    const unlocked = badge.title === 'First Spark' && profile.checkinCount > 0
-      || badge.title === 'Week Warrior' && profile.streak >= 7
-      || badge.title === '30-day legend' && profile.streak >= 30
-      || badge.title === 'Perfect month' && profile.streak >= 30
-      || badge.title === 'Bookworm' && hasReadingProgress
-      || badge.title === 'Trailblazer' && hasCompletedChallenge
-    return { ...badge, unlocked }
-  })
-}
-
 function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete, session, remainingMs }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
@@ -226,7 +212,7 @@ export default function App() {
       date: item.checkedInOn,
       note: item.proofNote,
     })))
-    setAchievements(getAccountAchievements(data.profile, data.challenges))
+    
     setSignedIn(true)
     return data
   }
@@ -248,6 +234,11 @@ export default function App() {
     const { following: handles } = await apiRequest('/api/follows')
     setFollowing(handles)
     return handles
+  }
+  const refreshAchievements = async () => {
+    const { achievements: rows } = await apiRequest('/api/achievements')
+    setAchievements(rows)
+    return rows
   }
 
   useEffect(() => {
@@ -521,6 +512,15 @@ export default function App() {
   }, [signedIn, view])
 
   useEffect(() => {
+    if (!signedIn || view !== 'profile') return undefined
+    let active = true
+    refreshAchievements().catch((error) => {
+      if (active) notify(`Could not load achievements: ${error.message}`)
+    })
+    return () => { active = false }
+  }, [signedIn, view])
+
+  useEffect(() => {
     if (!signedIn || view !== 'leaderboard') return undefined
     let active = true
     refreshLeaderboard().catch((error) => {
@@ -638,6 +638,7 @@ export default function App() {
       setFocusing([])
       setGroups([])
       setFollowing([])
+      setAchievements(initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
       setLeaderboardRows([])
       setActiveSession(null)
       completedSessionRef.current = null
@@ -825,7 +826,7 @@ export default function App() {
 
   function renderProfile() {
     return <>    <div className="profile-hero"><div className="profile-avatar-wrap"><Avatar initials={profile.avatar} size="large" /><span className="profile-level">LVL {profile.level}</span></div><div className="profile-main"><span className="eyebrow">YOUR JOURNEY SO FAR</span><h1 className="font-display">{profile.name}</h1><p>{profile.username} <span>·</span> Making a little progress every day</p><button className="button-outline" onClick={() => setDialog('edit-profile')}><Settings2 size={15} /> Edit profile</button><button className="button-outline" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button></div><div className="profile-xp-total"><span><Sparkles size={16} /> TOTAL XP</span><strong>{profile.xp.toLocaleString()}</strong><small>Level {profile.level} explorer</small></div></div>
-      <div className="stats-grid"><div className="stat-card stat-orange"><span><Flame size={18} /> CURRENT STREAK</span><strong>{profile.streak}<small> days</small></strong><p>Best streak: {profile.bestStreak || profile.streak} days</p></div><div className="stat-card stat-gold"><span><Zap size={18} /> XP EARNED</span><strong>{profile.xp.toLocaleString()}</strong><p>Just keep showing up</p></div><div className="stat-card stat-purple"><span><Target size={18} /> CHALLENGES</span><strong>{challenges.filter((item) => item.completed).length}<small> complete</small></strong><p>{challenges.filter((item) => item.joined && !item.completed).length} in progress</p></div><div className="stat-card stat-lime"><span><CalendarDays size={18} /> CHECK-INS</span><strong>{profile.checkinCount ?? Math.max(12, profile.streak + 4)}<small> days</small></strong><p>Consistency looks good on you</p></div></div>
+      <div className="stats-grid"><div className="stat-card stat-orange"><span><Flame size={18} /> CURRENT STREAK</span><strong>{profile.streak}<small> days</small></strong><p>Best streak: {profile.bestStreak || profile.streak} days</p></div><div className="stat-card stat-gold"><span><Zap size={18} /> XP EARNED</span><strong>{profile.xp.toLocaleString()}</strong><p>Just keep showing up</p></div><div className="stat-card stat-purple"><span><Target size={18} /> CHALLENGES</span><strong>{challenges.filter((item) => item.completed).length}<small> complete</small></strong><p>{challenges.filter((item) => item.joined && !item.completed).length} in progress</p></div><div className="stat-card stat-lime"><span><CalendarDays size={18} /> CHECK-INS</span><strong>{profile.checkinCount ?? 0}<small> days</small></strong><p>Consistency looks good on you</p></div></div>
       <div className="section-block achievement-section"><SectionTitle eyebrow="COLLECTED ALONG THE WAY" title="Your achievements" /><div className="achievement-grid">{achievements.map((badge) => <div key={badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}><span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span><strong>{badge.title}</strong><span>{badge.note}</span>{badge.unlocked && <i><Check size={11} /> Earned</i>}</div>)}</div></div>
       <div className="section-block profile-challenges"><SectionTitle eyebrow="KEEP THE GOOD THING GOING" title="Your challenges" action="Explore more" onAction={() => setView('challenges')} /><div className="challenge-grid">{challenges.filter((item) => item.joined).map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>{!challenges.some((item) => item.joined) && <div className="empty-inline">No active challenges yet. <button onClick={() => setView('challenges')}>Find your first one <ArrowRight size={14} /></button></div>}</div>
     </>

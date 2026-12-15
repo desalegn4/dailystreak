@@ -14,7 +14,7 @@ export function createFamilyHandler(prefix) {
 
     if (nestedPath !== undefined && nestedPath !== null) {
       url.searchParams.delete('__route')
-      url.pathname = `/api/${prefix}${nestedPath ? `/${String(nestedPath).replace(/^\\/+|\\/+$/g, '')}` : ''}`
+      url.pathname = `/api/${prefix}${nestedPath ? `/${String(nestedPath).replace(/^\/+|\/+$/g, '')}` : ''}`
       req.url = `${url.pathname}${url.search}`
     }
 

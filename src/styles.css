@@ -3453,3 +3453,75 @@ body { color: var(--ink); }
   outline: 3px solid rgba(88,204,2,.20) !important;
   outline-offset: 1px;
 }
+
+
+/* Social feed interaction and Instagram/YouTube-style post detail */
+.feed-card-interactive { cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.feed-card-interactive:hover { border-color: #b7d89d; box-shadow: 0 10px 28px rgba(34,65,39,.09); }
+.feed-card-interactive:focus-visible { outline: 3px solid #58cc02; outline-offset: 3px; }
+.feed-engagement-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; padding:8px 0 9px; color:#777f76; border-bottom:1px solid var(--border); font-size:11px; cursor:pointer; }
+.feed-actions { gap:0; justify-content:stretch; margin-top:0; padding:5px 0; }
+.feed-actions > button { justify-content:center; flex:1; min-height:38px; gap:8px; border-radius:8px; font-size:12px; font-weight:700; transition:background .15s ease,color .15s ease; }
+.feed-actions > button:hover { background:#f0f5eb; color:#356d2c; }
+.feed-actions > button.liked { color:#df536d; }
+.feed-view-comments { display:block; margin:0 0 7px; padding:3px 0; color:#747d72; border:0; background:transparent; font-size:11px; font-weight:650; cursor:pointer; }
+.feed-view-comments:hover { color:#3f8b2a; }
+.post-detail-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:22px; background:rgba(7,15,11,.68); backdrop-filter:blur(7px); }
+.post-detail-panel { display:flex; flex-direction:column; width:min(100%,620px); max-height:min(88vh,850px); overflow:hidden; color:#202a22; border:1px solid #dce5d9; border-radius:20px; background:#fffefa; box-shadow:0 24px 80px rgba(0,0,0,.3); }
+.post-detail-header { display:flex; align-items:center; justify-content:space-between; padding:17px 20px; border-bottom:1px solid #e9eee6; }
+.post-detail-header h2 { margin:3px 0 0; font-size:20px; }
+.post-detail-scroll { min-height:0; overflow:auto; padding:18px 20px 12px; }
+.post-detail-copy { margin:15px 0 12px; color:#303b32; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.post-detail-image { display:block; width:100%; max-height:430px; margin:12px 0; border-radius:13px; object-fit:contain; background:#f0f2ed; }
+.post-detail-stats { display:flex; align-items:center; gap:18px; margin-top:14px; padding:12px 0; color:#68756a; border-bottom:1px solid #e9eee6; font-size:12px; }
+.post-detail-stats span { display:flex; align-items:center; gap:6px; }
+.post-detail-actions { display:flex; align-items:center; gap:18px; padding:9px 0; border-bottom:1px solid #e9eee6; }
+.post-detail-actions button { display:flex; align-items:center; gap:7px; padding:8px 12px; color:#526354; border:0; border-radius:8px; background:transparent; font-size:13px; font-weight:700; cursor:pointer; }
+.post-detail-actions button:hover { background:#f0f5eb; }
+.post-detail-actions button.liked { color:#df536d; }
+.post-detail-actions > span { color:#849087; font-size:11px; }
+.post-detail-comments { padding:17px 0 10px; }
+.post-detail-comments h3 { display:flex; align-items:center; gap:8px; margin:0 0 15px; color:#243329; font-size:15px; }
+.post-detail-comments h3 span { color:#849087; font-size:12px; font-weight:600; }
+.post-detail-comment { display:flex; align-items:flex-start; gap:10px; margin:0 0 15px; }
+.post-detail-comment p { display:grid; gap:4px; margin:0; padding:10px 13px; border-radius:0 12px 12px 12px; background:#f1f5ee; }
+.post-detail-comment p strong { color:#27372b; font-size:12px; }
+.post-detail-comment p span { color:#49574c; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.post-detail-empty { display:grid; justify-items:center; gap:7px; padding:30px 12px; color:#839083; text-align:center; }
+.post-detail-empty strong { color:#344337; font-size:13px; }
+.post-detail-empty span { font-size:12px; }
+.post-detail-composer { display:flex; align-items:center; gap:10px; padding:13px 18px; border-top:1px solid #e9eee6; background:#fffefa; }
+.post-detail-composer input { flex:1; min-width:0; padding:11px 13px; color:#26342a; border:1px solid #dce5d9; border-radius:22px; outline:none; background:#f7f9f5; font-size:13px; }
+.post-detail-composer input::placeholder { color:#879287; }
+.post-detail-composer input:focus { border-color:#78b75a; box-shadow:0 0 0 3px rgba(88,204,2,.12); }
+.post-detail-composer button { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; color:#fff; border:0; border-radius:50%; background:#438f2c; cursor:pointer; }
+.post-detail-composer button:hover { background:#347722; }
+:root[data-theme="dark"] .feed-card-interactive:hover { border-color:#547a55; box-shadow:0 10px 28px rgba(0,0,0,.2); }
+:root[data-theme="dark"] .feed-engagement-summary { color:#a8b8ab; border-color:#2b4037; }
+:root[data-theme="dark"] .feed-actions > button:hover,
+:root[data-theme="dark"] .post-detail-actions button:hover { color:#b8f29a; background:#254431; }
+:root[data-theme="dark"] .feed-view-comments { color:#a8b8ab; }
+:root[data-theme="dark"] .post-detail-panel { color:#edf5ec; border-color:#2b4037; background:#172721; }
+:root[data-theme="dark"] .post-detail-header,
+:root[data-theme="dark"] .post-detail-stats,
+:root[data-theme="dark"] .post-detail-actions,
+:root[data-theme="dark"] .post-detail-composer { border-color:#2b4037; }
+:root[data-theme="dark"] .post-detail-copy { color:#e1ebe1; }
+:root[data-theme="dark"] .post-detail-stats,
+:root[data-theme="dark"] .post-detail-actions > span { color:#a8b8ab; }
+:root[data-theme="dark"] .post-detail-comments h3,
+:root[data-theme="dark"] .post-detail-empty strong { color:#edf5ec; }
+:root[data-theme="dark"] .post-detail-comment p { background:#22382d; }
+:root[data-theme="dark"] .post-detail-comment p strong { color:#eaf4e9; }
+:root[data-theme="dark"] .post-detail-comment p span { color:#c5d4c7; }
+:root[data-theme="dark"] .post-detail-composer { background:#172721; }
+:root[data-theme="dark"] .post-detail-composer input { color:#edf5ec; border-color:#3a5143; background:#102019; }
+:root[data-theme="dark"] .post-detail-composer input::placeholder { color:#91a397; }
+:root[data-theme="dark"] .post-detail-composer button { color:#102817; background:#a8ee8b; }
+@media (max-width:650px) {
+  .post-detail-backdrop { align-items:end; padding:0; }
+  .post-detail-panel { width:100%; max-height:92dvh; border-radius:19px 19px 0 0; }
+  .post-detail-header { padding:14px 16px; }
+  .post-detail-scroll { padding:15px 16px 10px; }
+  .post-detail-composer { padding:11px 13px calc(11px + env(safe-area-inset-bottom)); }
+}

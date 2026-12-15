@@ -22,6 +22,7 @@ const routePaths = [
   '/api/progress',
   '/api/sessions',
   '/api/sessions/c5187ee2-4e51-46d4-8cda-1f781e562001',
+  '/api/challenges/c5187ee2-4e51-46d4-8cda-1f781e562001',
 ]
 
 test('catch-all router resolves all existing API paths', () => {
@@ -34,6 +35,7 @@ test('session item route passes the decoded session id to the existing handler',
   const route = resolveApiRoute('/api/sessions/session%2Did')
   assert.equal(route.params.id, 'session-id')
   assert.equal(resolveApiRoute('/api/sessions/id/extra'), null)
+  assert.equal(resolveApiRoute('/api/challenges/challenge-123')?.params.id, 'challenge-123')
   assert.equal(resolveApiRoute('/api/unknown'), null)
   assert.equal(resolveApiRoute('/apiary/health'), null)
 })

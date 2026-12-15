@@ -15,7 +15,18 @@ export default async function handler(req, res) {
         SELECT g.id, g.name, g.topic, g.icon,
           COUNT(m.user_id)::integer AS members,
           BOOL_OR(m.user_id = ${user.id}::uuid) AS joined,
-          (g.created_by = ${user.id}::uuid) AS "createdByMe"
+          (g.created_by = ${user.id}::uuid) AS "createdByMe",
+          COALESCE((
+            SELECT jsonb_agg(jsonb_build_object('name', member.name, 'username', member.username))
+            FROM (
+              SELECT u.name, u.username
+              FROM group_memberships gm
+              JOIN app_users u ON u.id = gm.user_id
+              WHERE gm.group_id = g.id
+              ORDER BY gm.joined_at ASC
+              LIMIT 8
+            ) member
+          ), '[]'::jsonb) AS people
         FROM habit_groups g
         LEFT JOIN group_memberships m ON m.group_id = g.id
         WHERE g.visibility = 'public'
@@ -23,7 +34,7 @@ export default async function handler(req, res) {
         ORDER BY g.created_at DESC
         LIMIT 100
       `
-      sendJson(res, 200, { groups: rows.map((row) => ({ ...row, members: Number(row.members), joined: Boolean(row.joined), createdByMe: Boolean(row.createdByMe) })) })
+      sendJson(res, 200, { groups: rows.map((row) => ({ ...row, members: Number(row.members), joined: Boolean(row.joined), createdByMe: Boolean(row.createdByMe), people: Array.isArray(row.people) ? row.people : [] })) })
       return
     }
 
@@ -48,10 +59,11 @@ export default async function handler(req, res) {
           RETURNING group_id
         )
         SELECT g.id, g.name, g.topic, g.icon, 1::integer AS members,
-          true AS joined, true AS "createdByMe"
+          true AS joined, true AS "createdByMe",
+          jsonb_build_array(jsonb_build_object('name', ${user.name}, 'username', ${user.username || ''})) AS people
         FROM new_group g JOIN owner_membership m ON m.group_id = g.id
       `
-      sendJson(res, 201, { group: { ...created, members: Number(created.members), joined: true, createdByMe: true } })
+      sendJson(res, 201, { group: { ...created, members: Number(created.members), joined: true, createdByMe: true, people: Array.isArray(created.people) ? created.people : [] } })
       return
     }
 

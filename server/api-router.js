@@ -8,6 +8,7 @@ import challengeJoin from './routes/challenges/join.js'
 import community from './routes/community.js'
 import communityComments from './routes/community/comments.js'
 import communityLikes from './routes/community/likes.js'
+import communityActions from './routes/community/actions.js'
 import health from './routes/health.js'
 import groups from './routes/groups.js'
 import follows from './routes/follows.js'
@@ -29,6 +30,7 @@ const routeHandlers = new Map([
   ['community', community],
   ['community/comments', communityComments],
   ['community/likes', communityLikes],
+  ['community/actions', communityActions],
   ['health', health],
   ['groups', groups],
   ['follows', follows],

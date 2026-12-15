@@ -12,6 +12,7 @@ const routePaths = [
   '/api/community',
   '/api/community/comments',
   '/api/community/likes',
+  '/api/community/actions',
   '/api/health',
   '/api/groups',
   '/api/follows',

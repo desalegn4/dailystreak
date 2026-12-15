@@ -11,30 +11,70 @@ export default async function handler(req, res) {
     const user = await requireUser(req, res)
     const sql = getDb()
     if (req.method === 'GET') {
-      const [posts, focusing] = await Promise.all([
-        sql`
-          SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
-            p.photo_url AS image, p.likes, p.created_at AS "createdAt",
-            EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
-            COALESCE((
-              SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
-              FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
-              WHERE c.post_id = p.id
-            ), '[]'::jsonb) AS comments
-          FROM community_posts p JOIN app_users u ON u.id = p.user_id
-          ORDER BY p.created_at DESC
-          LIMIT 50
-        `,
-        sql`
-          SELECT u.name, u.username AS handle, c.title AS challenge, s.ends_at AS "endsAt"
-          FROM focus_sessions s
-          JOIN app_users u ON u.id = s.user_id
-          JOIN challenges c ON c.id = s.challenge_id
-          WHERE s.status = 'active' AND s.ends_at > now()
-          ORDER BY s.started_at DESC
-          LIMIT 30
-        `,
-      ])
+      let posts, focusing
+      try {
+        [posts, focusing] = await Promise.all([
+          sql`
+            SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
+              p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+              EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
+              COALESCE((
+                SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
+                FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
+                WHERE c.post_id = p.id
+              ), '[]'::jsonb) AS comments
+            FROM community_posts p JOIN app_users u ON u.id = p.user_id
+            WHERE NOT EXISTS (
+              SELECT 1 FROM user_blocks b
+              WHERE (b.blocker_id = ${user.id} AND b.blocked_id = p.user_id)
+                 OR (b.blocker_id = p.user_id AND b.blocked_id = ${user.id})
+            )
+            ORDER BY p.created_at DESC
+            LIMIT 50
+          `,
+          sql`
+            SELECT u.name, u.username AS handle, c.title AS challenge, s.ends_at AS "endsAt"
+            FROM focus_sessions s
+            JOIN app_users u ON u.id = s.user_id
+            JOIN challenges c ON c.id = s.challenge_id
+            WHERE s.status = 'active' AND s.ends_at > now()
+              AND NOT EXISTS (
+                SELECT 1 FROM user_blocks b
+                WHERE (b.blocker_id = ${user.id} AND b.blocked_id = s.user_id)
+                   OR (b.blocker_id = s.user_id AND b.blocked_id = ${user.id})
+              )
+            ORDER BY s.started_at DESC
+            LIMIT 30
+          `,
+        ])
+      } catch (error) {
+        if (error.code !== '42P01') throw error
+        // Keep the existing community feed available until migration 006 is applied.
+        [posts, focusing] = await Promise.all([
+          sql`
+            SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
+              p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+              EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
+              COALESCE((
+                SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
+                FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
+                WHERE c.post_id = p.id
+              ), '[]'::jsonb) AS comments
+            FROM community_posts p JOIN app_users u ON u.id = p.user_id
+            ORDER BY p.created_at DESC
+            LIMIT 50
+          `,
+          sql`
+            SELECT u.name, u.username AS handle, c.title AS challenge, s.ends_at AS "endsAt"
+            FROM focus_sessions s
+            JOIN app_users u ON u.id = s.user_id
+            JOIN challenges c ON c.id = s.challenge_id
+            WHERE s.status = 'active' AND s.ends_at > now()
+            ORDER BY s.started_at DESC
+            LIMIT 30
+          `,
+        ])
+      }
       sendJson(res, 200, {
         posts: posts.map((post) => ({
           ...post,

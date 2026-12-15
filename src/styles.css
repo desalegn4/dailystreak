@@ -2608,3 +2608,149 @@ body, .app-shell {
   :root[data-theme="dark"] .path-bottom { flex-wrap: wrap; }
   :root[data-theme="dark"] .dashboard-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Light theme refinement — warm ivory and deep forest green. */
+:root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --canvas: #F5F6F0;
+  --ink: #18251D;
+  --text: #18251D;
+  --muted: #667268;
+  --border: #DCE4D9;
+  --lime: #2E8B57;
+  --gold: #DCE9D4;
+  --surface: #FFFFFF;
+  --surface-raised: #F8FAF6;
+  --btn-primary-bg: #247A49;
+  --btn-primary-hover: #1D683D;
+  --btn-primary-text: #FFFFFF;
+  --card-border: #DCE4D9;
+  --card-shadow: 0 8px 24px rgba(28, 54, 37, .06);
+}
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) #root,
+:root:not([data-theme="dark"]) .app-shell,
+:root:not([data-theme="dark"]) .main-shell,
+:root:not([data-theme="dark"]) .page-content {
+  color: #18251D;
+  background: #F5F6F0;
+}
+:root:not([data-theme="dark"]) .sidebar,
+:root:not([data-theme="dark"]) .topbar {
+  color: #18251D;
+  background: rgba(255,255,255,.96);
+  border-color: #DCE4D9;
+}
+:root:not([data-theme="dark"]) .topbar { backdrop-filter: blur(14px); }
+:root:not([data-theme="dark"]) .brand-mark { background: #DCE9D4; }
+:root:not([data-theme="dark"]) .brand-lockup > .font-display span { color: #247A49; }
+:root:not([data-theme="dark"]) .nav-item { color: #5D6C60; }
+:root:not([data-theme="dark"]) .nav-item:hover { color: #18251D; background: #EDF3EA; }
+:root:not([data-theme="dark"]) .nav-item.nav-active {
+  color: #174B2D; background: #E3EFE3; box-shadow: inset 3px 0 #2E8B57;
+}
+:root:not([data-theme="dark"]) .nav-active > svg { color: #247A49; }
+:root:not([data-theme="dark"]) .welcome-row h1,
+:root:not([data-theme="dark"]) .page-intro-row h1,
+:root:not([data-theme="dark"]) .section-title h2,
+:root:not([data-theme="dark"]) .app-shell :is(.streak-card h2,.xp-card h2,.challenge-card h3,.feed-card h3,.group-card h3,.aside-card h3,.profile-card h2,.stat-card strong,.leaderboard-card h2) {
+  color: #18251D;
+}
+:root:not([data-theme="dark"]) .app-shell :is(p,small,.muted,.challenge-card p,.feed-card p,.welcome-copy,.ranking-person small,.ranking-streak) {
+  color: #667268;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,.group-card,.aside-card,.profile-card,.stat-card,.detail-card,.checkin-top-button,.create-banner,.empty-state-card,.achievement-card,.session-status-card) {
+  color: #18251D;
+  background: #FFFFFF;
+  border: 1px solid #DCE4D9;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(28,54,37,.05);
+}
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button,.dashboard-start-button,.starter-quest-action,.group-join,.button-full[type="submit"]) {
+  color: #FFFFFF;
+  background: #247A49;
+  border: 1px solid #247A49;
+  border-radius: 11px;
+  box-shadow: none;
+  font-weight: 800;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.button-lime,.session-start-button,.dashboard-start-button,.starter-quest-action,.group-join,.button-full[type="submit"]):hover {
+  color: #FFFFFF;
+  background: #1D683D;
+  border-color: #1D683D;
+  box-shadow: none;
+}
+:root:not([data-theme="dark"]) .app-shell .button-dark {
+  color: #FFFFFF;
+  background: #263B2E;
+  border-color: #263B2E;
+}
+:root:not([data-theme="dark"]) .app-shell .button-dark:hover { background: #1D3024; }
+:root:not([data-theme="dark"]) .app-shell .button-outline,
+:root:not([data-theme="dark"]) .topbar-signin,
+:root:not([data-theme="dark"]) .icon-btn,
+:root:not([data-theme="dark"]) .theme-toggle {
+  color: #263B2E;
+  border: 1px solid #D5DED3;
+  background: #FFFFFF;
+}
+:root:not([data-theme="dark"]) .app-shell .button-outline:hover,
+:root:not([data-theme="dark"]) .topbar-signin:hover,
+:root:not([data-theme="dark"]) .icon-btn:hover,
+:root:not([data-theme="dark"]) .theme-toggle:hover {
+  color: #174B2D;
+  border-color: #9DBAA2;
+  background: #EDF3EA;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.text-button,.auth-switch,.path-bottom > button,.xp-bottom > button,.create-banner > button,.aside-card button,.empty-inline button,.group-people-toggle) {
+  color: #247A49;
+}
+:root:not([data-theme="dark"]) .app-shell :is(.progress-track,.xp-bar-wrap,.xp-card .progress-track) { background: #E5EBE2; }
+:root:not([data-theme="dark"]) .app-shell :is(.progress-track > span,.xp-bar > span,.xp-card .progress-track > span) { background: #2E8B57; }
+:root:not([data-theme="dark"]) .mobile-nav {
+  color: #526256;
+  background: rgba(255,255,255,.97);
+  border-top: 1px solid #DCE4D9;
+  box-shadow: 0 -8px 24px rgba(28,54,37,.06);
+}
+:root:not([data-theme="dark"]) .mobile-nav button { color: #667268; }
+:root:not([data-theme="dark"]) .mobile-nav button.mobile-active {
+  color: #174B2D;
+  background: #E3EFE3;
+  border-radius: 13px;
+}
+:root:not([data-theme="dark"]) .ranking-row { border-top-color: #E2E8DF; }
+:root:not([data-theme="dark"]) .ranking-you { color: #174B2D; background: #EAF2E8; }
+:root:not([data-theme="dark"]) .ranking-you .ranking-person strong,
+:root:not([data-theme="dark"]) .ranking-you .ranking-person small,
+:root:not([data-theme="dark"]) .ranking-you .ranking-xp { color: #174B2D; }
+:root:not([data-theme="dark"]) .search-field,
+:root:not([data-theme="dark"]) input,
+:root:not([data-theme="dark"]) textarea,
+:root:not([data-theme="dark"]) select {
+  color: #18251D;
+  background: #FFFFFF;
+  border-color: #CBD8CA;
+}
+:root:not([data-theme="dark"]) .search-field input { background: transparent; border: 0; }
+:root:not([data-theme="dark"]) .search-field input::placeholder,
+:root:not([data-theme="dark"]) input::placeholder,
+:root:not([data-theme="dark"]) textarea::placeholder { color: #77847A; opacity: 1; }
+:root:not([data-theme="dark"]) .dialog-panel {
+  color: #18251D;
+  background: #FFFFFF;
+  border-color: #DCE4D9;
+}
+:root:not([data-theme="dark"]) .dialog-description,
+:root:not([data-theme="dark"]) .detail-description,
+:root:not([data-theme="dark"]) .mock-note { color: #667268; }
+:root:not([data-theme="dark"]) .field-label { color: #263B2E; }
+:root:not([data-theme="dark"]) button:focus-visible,
+:root:not([data-theme="dark"]) a:focus-visible,
+:root:not([data-theme="dark"]) input:focus-visible,
+:root:not([data-theme="dark"]) textarea:focus-visible,
+:root:not([data-theme="dark"]) select:focus-visible {
+  outline: 3px solid #2E8B57;
+  outline-offset: 3px;
+}

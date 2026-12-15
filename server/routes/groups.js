@@ -79,7 +79,7 @@ export default async function handler(req, res) {
     if (membership.role === 'owner') {
       const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${groupId}::uuid`
       if (Number(count.members) > 1) {
-        await sql`
+        const [nextOwner] = await sql`
           UPDATE group_memberships
           SET role = 'owner'
           WHERE group_id = ${groupId}::uuid
@@ -89,7 +89,11 @@ export default async function handler(req, res) {
               ORDER BY joined_at ASC
               LIMIT 1
             )
+          RETURNING user_id
         `
+        if (nextOwner) {
+          await sql`UPDATE habit_groups SET created_by = ${nextOwner.user_id} WHERE id = ${groupId}::uuid`
+        }
         await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
       } else {
         await sql`DELETE FROM habit_groups WHERE id = ${groupId}::uuid AND created_by = ${user.id}::uuid`

@@ -15,7 +15,7 @@ import {
 import Dialog from './components/Dialog'
 import NotFound from './pages/NotFound'
 import {
-  initialAchievements, initialGroups,
+  initialAchievements,
 } from './data/mockData'
 
 const navigation = [
@@ -148,13 +148,13 @@ export default function App() {
   const [challenges, setChallenges] = useState([])
   const [activityDays, setActivityDays] = useState([])
   const [posts, setPosts] = useState([])
-  const [groups, setGroups] = usePersistedState('dailystreak-groups', initialGroups)
+  const [groups, setGroups] = useState([])
   const [achievements, setAchievements] = useState(() => initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
   const [activeSession, setActiveSession] = useState(null)
   const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
   const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
-  const [following, setFollowing] = usePersistedState('dailystreak-following', ['@mayamakes', '@aminareads'])
+  const [following, setFollowing] = useState([])
   const [signedIn, setSignedIn] = useState(false)
   const [authScreen, setAuthScreen] = useState('welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
@@ -242,6 +242,16 @@ export default function App() {
   const refreshLeaderboard = async (range = leaderboardTab) => {
     const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${range === 'Weekly' ? 'weekly' : 'all'}`)
     setLeaderboardRows(rows)
+  }
+  const refreshGroups = async () => {
+    const { groups: rows } = await apiRequest('/api/groups')
+    setGroups(rows)
+    return rows
+  }
+  const refreshFollowing = async () => {
+    const { following: handles } = await apiRequest('/api/follows')
+    setFollowing(handles)
+    return handles
   }
 
   useEffect(() => {
@@ -505,6 +515,16 @@ export default function App() {
   }, [signedIn, view])
 
   useEffect(() => {
+    if (!signedIn || !['community', 'groups'].includes(view)) return undefined
+    let active = true
+    const loadSocialState = view === 'groups' ? refreshGroups : refreshFollowing
+    loadSocialState().catch((error) => {
+      if (active) notify(`Could not load ${view === 'groups' ? 'groups' : 'following'}: ${error.message}`)
+    })
+    return () => { active = false }
+  }, [signedIn, view])
+
+  useEffect(() => {
     if (!signedIn || view !== 'leaderboard') return undefined
     let active = true
     refreshLeaderboard().catch((error) => {
@@ -568,13 +588,48 @@ export default function App() {
       setChallengeDeleting(false)
     }
   }
-  const addGroup = (event) => {
+  const addGroup = async (event) => {
     event.preventDefault()
     if (!newGroup.name.trim()) return
-    setGroups((current) => [...current, { id: Date.now(), name: newGroup.name.trim(), members: 1, topic: newGroup.topic.trim() || 'Good habits, together', icon: '✦', joined: true }])
-    setNewGroup({ name: '', topic: '' })
-    closeDialog()
-    notify('Your new group is ready to grow.')
+    try {
+      await apiRequest('/api/groups', { method: 'POST', body: { name: newGroup.name.trim(), topic: newGroup.topic.trim() } })
+      await refreshGroups()
+      setNewGroup({ name: '', topic: '' })
+      closeDialog()
+      notify('Your group is now shared with the community.')
+    } catch (error) {
+      setFormError(error.message)
+    }
+  }
+  const joinGroup = async (group) => {
+    try {
+      await apiRequest('/api/groups', { method: 'POST', body: { groupId: group.id } })
+      await refreshGroups()
+      notify(`Welcome to ${group.name}!`)
+    } catch (error) {
+      notify(error.message)
+    }
+  }
+  const leaveGroup = async (group) => {
+    if (!group) return
+    try {
+      await apiRequest('/api/groups', { method: 'DELETE', body: { groupId: group.id } })
+      await refreshGroups()
+      setPendingGroup(null)
+      closeDialog()
+      notify(`You left ${group.name}.`)
+    } catch (error) {
+      notify(error.message)
+    }
+  }
+  const toggleFollow = async (handle) => {
+    const isFollowing = following.includes(handle)
+    try {
+      await apiRequest('/api/follows', { method: isFollowing ? 'DELETE' : 'POST', body: { handle } })
+      setFollowing((current) => isFollowing ? current.filter((item) => item !== handle) : [...current, handle])
+    } catch (error) {
+      notify(error.message)
+    }
   }
   const filteredChallenges = challenges.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()))
   const handleSignOut = async () => {
@@ -585,6 +640,8 @@ export default function App() {
       setChallenges([])
       setPosts([])
       setFocusing([])
+      setGroups([])
+      setFollowing([])
       setLeaderboardRows([])
       setActiveSession(null)
       completedSessionRef.current = null
@@ -732,7 +789,7 @@ export default function App() {
       <div className="page-intro-row"><div><span className="eyebrow">LITTLE WINS, SHARED</span><h1 className="font-display">Community</h1><p>A good day gets even better when you share it.</p></div><button className="button-lime" onClick={() => setDialog('share-win')}><Plus size={17} /> Share a win</button></div>
       <div className="community-layout">
         <div className="feed-column">{posts.map((post) => <article className="feed-card" key={post.id}>
-          <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => setFollowing((current) => current.includes(post.handle) ? current.filter((handle) => handle !== post.handle) : [...current, post.handle])}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
+          <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={17} fill={post.liked ? 'currentColor' : 'none'} /> {post.likes}</button><button onClick={() => document.getElementById(`comment-${post.id}`)?.focus()}><MessageCircle size={17} /> {post.comments.length || 'Comment'}</button><button aria-label="More post options" onClick={() => notify('More community options coming soon.')}><MoreHorizontal size={18} /></button></div>
@@ -768,7 +825,7 @@ export default function App() {
     return <><div className="page-intro-row"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h1 className="font-display">Good things grow together</h1><p>Small, supportive circles to help your habits take root.</p></div><button className="button-lime" onClick={() => setDialog('create-group')}><Plus size={17} /> Start a group</button></div>
       <div className="group-summary"><span className="group-summary-mark"><Users size={20} /></span><div><strong>{joinedCount} groups in your corner</strong><span>A little accountability makes a big difference.</span></div><span className="group-summary-count">{joinedCount}<small> joined</small></span></div>
       {focusing.length > 0 && <div className="group-note focus-group-note"><Clock3 size={20} /><span><strong>Focusing now</strong> {focusing.map((person) => `${person.name} · ${formatCountdown(Math.max(0, person.endsAt - clockNow))}`).join('  ·  ')}</span></div>}
-      {groups.length ? <div className="groups-grid">{groups.map((group, index) => <article className={`group-card group-tone-${index % 4}`} key={group.id}><div className="group-card-head"><span className="group-emoji">{group.icon}</span><span className="group-members"><Users size={13} /> {group.members}</span></div><h3 className="font-display">{group.name}</h3><p>{group.topic}</p><div className="group-card-bottom"><div className="mini-member-stack"><Avatar initials="MC" size="tiny" tone="purple" /><Avatar initials="AY" size="tiny" tone="coral" /><Avatar initials="DW" size="tiny" /><span>+{Math.max(0, group.members - 3)}</span></div><button className={group.joined ? 'group-joined' : 'group-join'} onClick={() => { if (group.joined) { setPendingGroup(group); setDialog('leave-group'); return } setGroups((current) => current.map((item) => item.id === group.id ? { ...item, joined: true, members: item.members + 1 } : item)); notify(`Welcome to ${group.name}!`) }}>{group.joined ? <><Check size={14} /> Joined</> : <><Plus size={14} /> Join group</>}</button></div></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your circle starts here</h2><p>Create a group or browse to find your people.</p></div>}
+      {groups.length ? <div className="groups-grid">{groups.map((group, index) => <article className={`group-card group-tone-${index % 4}`} key={group.id}><div className="group-card-head"><span className="group-emoji">{group.icon}</span><span className="group-members"><Users size={13} /> {group.members} members</span></div><h3 className="font-display">{group.name}</h3><p>{group.topic}</p><div className="group-card-bottom"><span className="group-member-count">{group.members} {group.members === 1 ? 'member' : 'members'}</span><button className={group.joined ? 'group-joined' : 'group-join'} onClick={() => { if (group.joined) { setPendingGroup(group); setDialog('leave-group'); return } joinGroup(group) }}>{group.joined ? <><Check size={14} /> Joined</> : <><Plus size={14} /> Join group</>}</button></div></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your circle starts here</h2><p>Create a group or browse to find your people.</p></div>}
       <div className="group-note"><Flower2 size={20} /><span><strong>There’s room for every kind of growth.</strong> Whether you’re building, reading, moving, or simply finding your rhythm.</span></div>
     </>
   }
@@ -837,11 +894,11 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'create-group'} onClose={closeDialog} title="Start a good thing">
-        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Create a welcoming place for people to grow together.</p><label className="field-label">Group name<input required maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What brings you together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="A shared habit or intention" /></label><button className="button-dark button-full" type="submit"><Users size={17} /> Create your group</button><p className="mock-note">Groups are a local demo and aren't publicly shared.</p></form>
+        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Create a welcoming place for people to grow together.</p><label className="field-label">Group name<input required maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What brings you together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="A shared habit or intention" /></label><button className="button-dark button-full" type="submit"><Users size={17} /> Create your group</button><p className="mock-note">Your group will be visible to other DailyStreak members.</p></form>
       </Dialog>
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">
-        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? You can always join again when it feels right.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => { if (pendingGroup) setGroups((current) => current.map((item) => item.id === pendingGroup.id ? { ...item, joined: false, members: Math.max(0, item.members - 1) } : item)); closeDialog(); notify(`You left ${pendingGroup?.name || 'the group'}.`) }}>Leave group</button></div></div>
+        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? Group owners can leave only after everyone else has left.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
       </Dialog>
 
       <Dialog open={dialog === 'share-win'} onClose={closeDialog} title="Share a little win">

@@ -20,6 +20,8 @@ export default async function handler(req, res) {
           c.reward_xp AS reward,
           c.color,
           c.icon,
+          COALESCE(c.created_by = ${user.id}, false) AS "createdByMe",
+          CASE WHEN c.created_by IS NULL THEN 'public' ELSE 'private' END AS visibility,
           COALESCE(uc.progress, 0) AS progress,
           COALESCE(uc.joined, false) AS joined,
           COALESCE(uc.completed, false) AS completed,
@@ -39,6 +41,8 @@ export default async function handler(req, res) {
           reward: Number(challenge.reward),
           joined: Boolean(challenge.joined),
           completed: Boolean(challenge.completed),
+          createdByMe: Boolean(challenge.createdByMe),
+          visibility: challenge.visibility,
           checkedInOn: challenge.checked_in_on || null,
         })),
       })
@@ -73,6 +77,8 @@ export default async function handler(req, res) {
           progress: 0,
           joined: true,
           completed: false,
+          createdByMe: true,
+          visibility: 'private',
         },
       })
       return

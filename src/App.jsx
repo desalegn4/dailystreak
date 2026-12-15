@@ -110,7 +110,8 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
       <div className="challenge-card-top">
         <span className="challenge-symbol">{challenge.icon}</span>
         <span className="category-chip">{challenge.category}</span>
-        <div className={`challenge-menu-wrap${menuOpen ? " menu-open" : ""}`}>
+        <span className={`challenge-visibility ${challenge.createdByMe ? 'is-private' : 'is-public'}`}>{challenge.createdByMe ? 'PRIVATE' : 'PUBLIC'}</span>
+        {challenge.createdByMe && <div className={`challenge-menu-wrap${menuOpen ? " menu-open" : ""}`}>
           <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}><MoreHorizontal size={20} /></button>
           {menuOpen && <div className="challenge-menu-popover" role="menu" onClick={(event) => event.stopPropagation()}>
             <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
@@ -159,11 +160,14 @@ export default function App() {
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
   const [search, setSearch] = useState('')
+  const [challengeScope, setChallengeScope] = useState('all')
   const [newChallenge, setNewChallenge] = useState({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
   const [challengeSubmitting, setChallengeSubmitting] = useState(false)
   const [pendingDeleteChallenge, setPendingDeleteChallenge] = useState(null)
   const [challengeDeleting, setChallengeDeleting] = useState(false)
   const [newGroup, setNewGroup] = useState({ name: '', topic: '' })
+  const [groupSubmitting, setGroupSubmitting] = useState(false)
+  const [timerOpen, setTimerOpen] = useState(true)
   const [passwordError, setPasswordError] = useState('')
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
   const [clockNow, setClockNow] = useState(Date.now())
@@ -316,6 +320,7 @@ export default function App() {
       const { session } = await apiRequest('/api/sessions', { method: 'POST', body: { challengeId: challenge.id, durationMinutes: selectedSessionMinutes } })
       completedSessionRef.current = null
       setActiveSession(toClientSession(session))
+      setTimerOpen(true)
       setPendingSessionChallenge(null)
       setDialog('')
       notify(`Your ${selectedSessionMinutes}-minute session for ${challenge.title} has started.`)
@@ -330,6 +335,7 @@ export default function App() {
     try {
       await apiRequest(`/api/sessions/${session.id}`, { method: 'DELETE' })
       setActiveSession(null)
+      setTimerOpen(false)
       notify('Session ended early. No XP or challenge progress was added.')
     } catch (error) {
       notify(error.message)
@@ -346,6 +352,7 @@ export default function App() {
       }
     }
     setActiveSession(null)
+    setTimerOpen(false)
   }
   const selectSessionPhoto = (event) => {
     const file = event.target.files?.[0]
@@ -462,6 +469,7 @@ export default function App() {
           const streakBefore = profile.streak
           const data = await refreshAccount()
           if (!active) return
+          setTimerOpen(false)
           setActiveSession({
             ...toClientSession(session),
             status: 'completed',
@@ -587,15 +595,30 @@ export default function App() {
   }
   const addGroup = async (event) => {
     event.preventDefault()
-    if (!newGroup.name.trim()) return
+    if (groupSubmitting) return
+    const name = newGroup.name.trim()
+    if (name.length < 2) {
+      setFormError('Group name must be at least 2 characters.')
+      return
+    }
+    setFormError('')
+    setGroupSubmitting(true)
     try {
-      await apiRequest('/api/groups', { method: 'POST', body: { name: newGroup.name.trim(), topic: newGroup.topic.trim() } })
-      await refreshGroups()
+      const { group } = await apiRequest('/api/groups', {
+        method: 'POST',
+        body: { name, topic: newGroup.topic.trim() },
+      })
+      if (!group?.id) throw new Error('The group was created but the server did not return its details. Refresh Groups to check it.')
+      setGroups((current) => [group, ...current.filter((item) => item.id !== group.id)])
       setNewGroup({ name: '', topic: '' })
       closeDialog()
-      notify('Your group is now shared with the community.')
+      notify('Your group has been created and is now public.')
+      refreshGroups().catch((error) => notify(`Group created, but the list could not refresh: ${error.message}`))
     } catch (error) {
       setFormError(error.message)
+      notify(error.message)
+    } finally {
+      setGroupSubmitting(false)
     }
   }
   const joinGroup = async (group) => {
@@ -798,10 +821,26 @@ export default function App() {
   }
 
   function renderChallenges() {
-    return <><div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Find your next challenge</h1><p>Good habits are easier when you start small and show up together.</p></div><button className="button-lime" onClick={() => setDialog('create-challenge')}><Plus size={17} /> Create challenge</button></div>
-      <div className="filter-toolbar"><label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a challenge" aria-label="Search challenges" /></label></div>
-      {filteredChallenges.length ? <div className="challenge-grid challenge-grid-large">{filteredChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div> : !search.trim() ? <section className="starter-quest-section"><div className="starter-quest-heading"><span className="eyebrow">YOUR FIRST QUESTS</span><h2 className="font-display">Choose a starting point</h2><p>Small missions. Real momentum. Make one yours.</p></div><div className="starter-quest-grid">{[{title:'7-Day Deep Work Sprint',detail:'Build a daily block of distraction-free focus.',category:'Wellness',duration:'7 days',reward:175,difficulty:'★★★'},{title:'Morning Momentum',detail:'Start each day with one intentional habit.',category:'Wellness',duration:'7 days',reward:140,difficulty:'★★☆'}].map((quest) => <article className="starter-quest-card" key={quest.title}><div className="starter-quest-top"><span className="starter-quest-emblem"><Trophy size={19} /></span><span className="starter-quest-rarity">STARTER QUEST</span></div><span className="starter-quest-difficulty">{quest.difficulty} <small>DIFFICULTY</small></span><h3 className="font-display">{quest.title}</h3><p>{quest.detail}</p><div className="starter-quest-meta"><span><CalendarDays size={13} /> {quest.duration}</span><strong><Sparkles size={13} /> +{quest.reward} XP</strong></div><button className="starter-quest-action" onClick={() => { setNewChallenge({ title: quest.title, category: quest.category, detail: quest.detail, duration: quest.duration }); setDialog('create-challenge') }}>Create this quest <ArrowRight size={15} /></button></article>)}</div></section> : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">No quests match that search</h2><p>Try another name, or clear your search to see starter quests.</p><button className="button-outline" onClick={() => setSearch('')}>Clear search</button></div>}
-      <div className="create-banner"><div className="create-banner-icon"><Sparkles size={21} /></div><div><strong>Have a habit in mind?</strong><span>Make a challenge that feels like you.</span></div><button onClick={() => setDialog('create-challenge')}>Create one <ArrowRight size={15} /></button></div>
+    const scopedChallenges = filteredChallenges.filter((item) => (
+      challengeScope === 'mine' ? item.createdByMe
+        : challengeScope === 'public' ? !item.createdByMe
+          : true
+    ))
+    const ownCount = challenges.filter((item) => item.createdByMe).length
+    const publicCount = challenges.filter((item) => !item.createdByMe).length
+    return <>
+      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Keep your personal goals separate from the community catalogue.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={17} /> Create challenge</button></div>
+      <div className="challenge-library-toolbar">
+        <div className="challenge-scope-tabs" role="tablist" aria-label="Challenge visibility">
+          <button type="button" role="tab" aria-selected={challengeScope === 'all'} className={challengeScope === 'all' ? 'is-active' : ''} onClick={() => setChallengeScope('all')}>All <span>{challenges.length}</span></button>
+          <button type="button" role="tab" aria-selected={challengeScope === 'mine'} className={challengeScope === 'mine' ? 'is-active' : ''} onClick={() => setChallengeScope('mine')}>Yours <span>{ownCount}</span></button>
+          <button type="button" role="tab" aria-selected={challengeScope === 'public'} className={challengeScope === 'public' ? 'is-active' : ''} onClick={() => setChallengeScope('public')}>Public <span>{publicCount}</span></button>
+        </div>
+        <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search challenges" aria-label="Search challenges" /></label>
+      </div>
+      {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+        : challengeScope === 'all' && !search.trim() ? <section className="starter-quest-section"><div className="starter-quest-heading"><span className="eyebrow">YOUR FIRST QUESTS</span><h2 className="font-display">Choose a starting point</h2><p>Small missions. Real momentum. Make one yours.</p></div><div className="starter-quest-grid">{[{title:'7-Day Deep Work Sprint',detail:'Build a daily block of distraction-free focus.',category:'Wellness',duration:'7 days',reward:175,difficulty:'★★★'},{title:'Morning Momentum',detail:'Start each day with one intentional habit.',category:'Wellness',duration:'7 days',reward:140,difficulty:'★★☆'}].map((quest) => <article className="starter-quest-card" key={quest.title}><div className="starter-quest-top"><span className="starter-quest-emblem"><Trophy size={19} /></span><span className="starter-quest-rarity">STARTER QUEST</span></div><span className="starter-quest-difficulty">{quest.difficulty} <small>DIFFICULTY</small></span><h3 className="font-display">{quest.title}</h3><p>{quest.detail}</p><div className="starter-quest-meta"><span><CalendarDays size={13} /> {quest.duration}</span><strong><Sparkles size={13} /> +{quest.reward} XP</strong></div><button className="starter-quest-action" onClick={() => { setNewChallenge({ title: quest.title, category: quest.category, detail: quest.detail, duration: quest.duration }); setDialog('create-challenge') }}>Create this quest <ArrowRight size={15} /></button></article>)}</div></section>
+        : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : challengeScope === 'mine' ? 'No private challenges yet' : 'No public challenges available'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : challengeScope === 'mine' ? 'Create a challenge and it will appear here, visible only to you.' : 'Check back later for challenges shared with everyone.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
     </>
   }
 
@@ -840,7 +879,7 @@ export default function App() {
 
   function renderGroups() {
     const joinedCount = groups.filter((group) => group.joined).length
-    return <><div className="page-intro-row"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h1 className="font-display">Good things grow together</h1><p>Small, supportive circles to help your habits take root.</p></div><button className="button-lime" onClick={() => setDialog('create-group')}><Plus size={17} /> Start a group</button></div>
+    return <><div className="page-intro-row"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h1 className="font-display">Good things grow together</h1><p>Small, supportive circles to help your habits take root.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-group') }}><Plus size={17} /> Start a group</button></div>
       <div className="group-summary"><span className="group-summary-mark"><Users size={20} /></span><div><strong>{joinedCount} groups in your corner</strong><span>A little accountability makes a big difference.</span></div><span className="group-summary-count">{joinedCount}<small> joined</small></span></div>
       {focusing.length > 0 && <div className="group-note focus-group-note"><Clock3 size={20} /><span><strong>Focusing now</strong> {focusing.map((person) => `${person.name} · ${formatCountdown(Math.max(0, person.endsAt - clockNow))}`).join('  ·  ')}</span></div>}
       {groups.length ? <div className="groups-grid">{groups.map((group, index) => <article className={`group-card group-tone-${index % 4}`} key={group.id}><div className="group-card-head"><span className="group-emoji">{group.icon}</span><span className="group-members"><Users size={13} /> {group.members} members</span></div><h3 className="font-display">{group.name}</h3><p>{group.topic}</p><div className="group-card-bottom"><span className="group-member-count">{group.members} {group.members === 1 ? 'member' : 'members'}</span><button className={group.joined ? 'group-joined' : 'group-join'} onClick={() => { if (group.joined) { setPendingGroup(group); setDialog('leave-group'); return } joinGroup(group) }}>{group.joined ? <><Check size={14} /> Joined</> : <><Plus size={14} /> Join group</>}</button></div></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your circle starts here</h2><p>Create a group or browse to find your people.</p></div>}
@@ -879,7 +918,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{activeSession?.status === 'running' && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>
@@ -887,7 +926,7 @@ export default function App() {
 
       <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time"><div className="form-dialog focus-duration-dialog"><p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p><label className="field-label">Session length<select value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Number(event.target.value))}>{[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`}</option>)}</select></label><button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button></div></Dialog>
 
-      <Dialog open={activeSession?.status === 'running'} onClose={() => {}} title="You're in focus mode" fullscreen>{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}</Dialog>
+      <Dialog open={activeSession?.status === 'running' && timerOpen} onClose={() => setTimerOpen(false)} title="You're in focus mode" fullscreen>{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}</Dialog>
 
       <Dialog open={dialog === 'challenge'} onClose={closeDialog} title={openedChallenge?.title || 'Challenge details'}>
         {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Choose focus time'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Choose a focus duration that works for you. Your session is saved to your account.</p></div>}
@@ -911,8 +950,8 @@ export default function App() {
         </div>
       </Dialog>
 
-      <Dialog open={dialog === 'create-group'} onClose={closeDialog} title="Start a good thing">
-        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Create a welcoming place for people to grow together.</p><label className="field-label">Group name<input required maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What brings you together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="A shared habit or intention" /></label><button className="button-dark button-full" type="submit"><Users size={17} /> Create your group</button><p className="mock-note">Your group will be visible to other DailyStreak members.</p></form>
+      <Dialog open={dialog === 'create-group'} onClose={() => { if (!groupSubmitting) closeDialog() }} title="Create a group">
+        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Bring people together around one shared habit.</p><label className="field-label">Group name<input required minLength="2" maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What brings you together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="A shared habit or intention" /></label>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={groupSubmitting}><Users size={17} /> {groupSubmitting ? 'Creating group…' : 'Create group'}</button></form>
       </Dialog>
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">

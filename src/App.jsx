@@ -146,6 +146,7 @@ export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
   const [theme, setTheme] = usePersistedState('dailystreak-theme-v2', 'dark')
   const [challenges, setChallenges] = useState([])
+  const [activityDays, setActivityDays] = useState([])
   const [posts, setPosts] = useState([])
   const [groups, setGroups] = usePersistedState('dailystreak-groups', initialGroups)
   const [achievements, setAchievements] = useState(() => initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
@@ -222,6 +223,7 @@ export default function App() {
     const data = await apiRequest('/api/progress')
     setProfile(data.profile)
     setChallenges(data.challenges)
+    setActivityDays(Array.isArray(data.activityDays) ? data.activityDays : [])
     setProofNotes(data.challenges.filter((item) => item.proofNote).map((item) => ({
       id: `${item.id}-${item.checkedInOn || 'previous'}`,
       challengeId: item.id,
@@ -655,7 +657,14 @@ export default function App() {
   function renderDashboard() {
     const joined = challenges.filter((item) => item.joined)
     const featured = joined[0]
-    const todayIndex = (new Date().getDay() + 6) % 7
+    const weekStart = new Date()
+    weekStart.setHours(0, 0, 0, 0)
+    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
+    const weekDates = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(weekStart)
+      date.setDate(weekStart.getDate() + index)
+      return date
+    })
     return <>
       <div className="welcome-row">
         <div><p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p><h1 className="font-display">{new Date(clockNow).getHours() < 12 ? 'Good morning' : new Date(clockNow).getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {profile.name.split(' ')[0]} <span className="wave">✦</span></h1><p className="welcome-copy">Small steps, big energy. Let's make today count.</p></div>
@@ -673,7 +682,7 @@ export default function App() {
         <section className="streak-card">
           <div className="streak-head"><div><span className="eyebrow">YOUR MOMENTUM</span><h2 className="font-display">On a roll <span>🔥</span></h2></div><button className="icon-btn subtle" aria-label="Streak details" onClick={() => setView('profile')}><ArrowUpRight size={17} /></button></div>
           <div className="streak-value-row"><div className="streak-count">{profile.streak}<span>days</span></div><div className="streak-caption"><strong>Your longest is {profile.bestStreak || profile.streak} days</strong><span>{profile.bestStreak > profile.streak ? `Just ${profile.bestStreak - profile.streak} more days to match it!` : 'You’re setting a new best!'}</span></div></div>
-          <div className="week-strip">{['M','T','W','T','F','S','S'].map((day, i) => { const complete = i < todayIndex || (i === todayIndex && checkedInToday); const today = i === todayIndex && !complete; return <div className={`week-day ${complete ? 'week-done' : ''} ${today ? 'week-today' : ''}`} key={`${day}-${i}`}><span>{day}</span><b>{complete ? <Check size={14} /> : today ? <Flame size={14} /> : '·'}</b></div> })}</div>
+          <div className="week-strip">{['M','T','W','T','F','S','S'].map((day, i) => { const dateKey = getDateKey(weekDates[i]); const complete = activityDays.includes(dateKey); const today = dateKey === todayKey; return <div className={`week-day ${complete ? 'week-done' : ''} ${today && !complete ? 'week-today' : ''}`} key={`${day}-${i}`} aria-label={`${day} ${dateKey}: ${complete ? 'checked in' : 'no check-in'}`} title={dateKey}><span>{day}</span><b>{complete ? <Check size={14} /> : today ? <Flame size={14} /> : '·'}</b></div> })}</div>
           <div className="streak-foot"><span><span className="legend-dot done-dot" /> Checked in</span><span><span className="legend-dot today-dot" /> Today</span><span><span className="legend-dot next-dot" /> Up next</span></div>
         </section>
         <section className="xp-card">
@@ -713,7 +722,7 @@ export default function App() {
   function renderChallenges() {
     return <><div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Find your next challenge</h1><p>Good habits are easier when you start small and show up together.</p></div><button className="button-lime" onClick={() => setDialog('create-challenge')}><Plus size={17} /> Create challenge</button></div>
       <div className="filter-toolbar"><label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a challenge" aria-label="Search challenges" /></label></div>
-      {filteredChallenges.length ? <div className="challenge-grid challenge-grid-large">{filteredChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div> : !search.trim() ? <section className="starter-quest-section"><div className="starter-quest-heading"><span className="eyebrow">YOUR FIRST QUESTS</span><h2 className="font-display">Choose a starting point</h2><p>Small missions. Real momentum. Make one yours.</p></div><div className="starter-quest-grid">{[{title:'7-Day Deep Work Sprint',detail:'Build a daily block of distraction-free focus.',category:'Focus',duration:'7 days',reward:175,difficulty:'★★★'},{title:'Morning Momentum',detail:'Start each day with one intentional habit.',category:'Wellness',duration:'7 days',reward:140,difficulty:'★★☆'}].map((quest) => <article className="starter-quest-card" key={quest.title}><div className="starter-quest-top"><span className="starter-quest-emblem"><Trophy size={19} /></span><span className="starter-quest-rarity">STARTER QUEST</span></div><span className="starter-quest-difficulty">{quest.difficulty} <small>DIFFICULTY</small></span><h3 className="font-display">{quest.title}</h3><p>{quest.detail}</p><div className="starter-quest-meta"><span><CalendarDays size={13} /> {quest.duration}</span><strong><Sparkles size={13} /> +{quest.reward} XP</strong></div><button className="starter-quest-action" onClick={() => { setNewChallenge({ title: quest.title, category: quest.category, detail: quest.detail, duration: quest.duration }); setDialog('create-challenge') }}>Create this quest <ArrowRight size={15} /></button></article>)}</div></section> : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">No quests match that search</h2><p>Try another name, or clear your search to see starter quests.</p><button className="button-outline" onClick={() => setSearch('')}>Clear search</button></div>}
+      {filteredChallenges.length ? <div className="challenge-grid challenge-grid-large">{filteredChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div> : !search.trim() ? <section className="starter-quest-section"><div className="starter-quest-heading"><span className="eyebrow">YOUR FIRST QUESTS</span><h2 className="font-display">Choose a starting point</h2><p>Small missions. Real momentum. Make one yours.</p></div><div className="starter-quest-grid">{[{title:'7-Day Deep Work Sprint',detail:'Build a daily block of distraction-free focus.',category:'Wellness',duration:'7 days',reward:175,difficulty:'★★★'},{title:'Morning Momentum',detail:'Start each day with one intentional habit.',category:'Wellness',duration:'7 days',reward:140,difficulty:'★★☆'}].map((quest) => <article className="starter-quest-card" key={quest.title}><div className="starter-quest-top"><span className="starter-quest-emblem"><Trophy size={19} /></span><span className="starter-quest-rarity">STARTER QUEST</span></div><span className="starter-quest-difficulty">{quest.difficulty} <small>DIFFICULTY</small></span><h3 className="font-display">{quest.title}</h3><p>{quest.detail}</p><div className="starter-quest-meta"><span><CalendarDays size={13} /> {quest.duration}</span><strong><Sparkles size={13} /> +{quest.reward} XP</strong></div><button className="starter-quest-action" onClick={() => { setNewChallenge({ title: quest.title, category: quest.category, detail: quest.detail, duration: quest.duration }); setDialog('create-challenge') }}>Create this quest <ArrowRight size={15} /></button></article>)}</div></section> : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">No quests match that search</h2><p>Try another name, or clear your search to see starter quests.</p><button className="button-outline" onClick={() => setSearch('')}>Clear search</button></div>}
       <div className="create-banner"><div className="create-banner-icon"><Sparkles size={21} /></div><div><strong>Have a habit in mind?</strong><span>Make a challenge that feels like you.</span></div><button onClick={() => setDialog('create-challenge')}>Create one <ArrowRight size={15} /></button></div>
     </>
   }
@@ -733,7 +742,7 @@ export default function App() {
         <aside className="community-aside">
           {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
           <div className="aside-card"><span className="aside-icon"><Heart size={17} /></span><h3 className="font-display">A little encouragement goes a long way</h3><p>Celebrate the effort, not just the outcome. That's how we grow together.</p><button onClick={() => setDialog('share-win')}>Share your progress <ArrowRight size={14} /></button></div>
-          <div className="aside-card people-card"><span className="eyebrow">YOUR PEOPLE</span><div className="avatar-stack"><Avatar initials="MC" tone="purple" /><Avatar initials="AY" tone="coral" /><Avatar initials="EB" tone="gold" /><Avatar initials="+8" tone="plain" /></div><strong>12 friends on the journey</strong><span>Good habits love good company.</span></div>
+          <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{new Set(posts.map((post) => post.handle)).size} people sharing</strong><span>Unique people in the latest community posts.</span></div>
         </aside>
       </div>
     </>

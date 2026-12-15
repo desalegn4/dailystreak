@@ -38,8 +38,17 @@ export default async function handler(req, res) {
       ORDER BY c.created_at DESC
     `
 
+    const activity = await sql`
+      SELECT checkin_date::text AS activity_date
+      FROM daily_checkins
+      WHERE user_id = ${user.id}
+        AND checkin_date >= current_date - 6
+      ORDER BY checkin_date
+    `
+
     sendJson(res, 200, {
       profile: accountProfile(user),
+      activityDays: activity.map((row) => row.activity_date),
       challenges: challenges.map((challenge) => ({
         ...challenge,
         duration: String(challenge.duration),

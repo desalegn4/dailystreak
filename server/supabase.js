@@ -99,14 +99,14 @@ export async function uploadProfileAvatar({ userId, data }) {
     throw new ApiError(400, 'Choose a profile picture smaller than 2 MB.')
   }
   const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].slice(6)
-  const path = \`\${userId}/profile-avatar.\${extension}\`
+  const path = `${userId}/profile-avatar.${extension}`
   let response
   try {
-    response = await fetch(\`\${url}/storage/v1/object/session-highlights/\${path}\`, {
+    response = await fetch(`${url}/storage/v1/object/session-highlights/${path}`, {
       method: 'POST',
       headers: {
         apikey: serviceRoleKey,
-        Authorization: \`Bearer \${serviceRoleKey}\`,
+        Authorization: `Bearer ${serviceRoleKey}`,
         'Content-Type': match[1],
         'x-upsert': 'true',
       },
@@ -119,5 +119,5 @@ export async function uploadProfileAvatar({ userId, data }) {
     const error = await response.json().catch(() => ({}))
     throw new ApiError(503, error.message || 'Supabase Storage could not save this profile picture.')
   }
-  return \`\${url}/storage/v1/object/public/session-highlights/\${path}\`
+  return `${url}/storage/v1/object/public/session-highlights/${path}`
 }

@@ -17,9 +17,9 @@ export default async function handler(req, res) {
           BOOL_OR(m.user_id = ${user.id}::uuid) AS joined,
           (g.created_by = ${user.id}::uuid) AS "createdByMe",
           COALESCE((
-            SELECT jsonb_agg(jsonb_build_object('name', member.name, 'username', member.username))
+            SELECT jsonb_agg(jsonb_build_object('name', member.name, 'username', member.username, 'avatarUrl', member.avatar_url))
             FROM (
-              SELECT u.name, u.username
+              SELECT u.name, u.username, u.avatar_url
               FROM group_memberships gm
               JOIN app_users u ON u.id = gm.user_id
               WHERE gm.group_id = g.id

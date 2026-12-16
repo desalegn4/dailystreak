@@ -1,6 +1,6 @@
 import { requireUser } from '../../auth.js'
 import { getDb } from '../../db.js'
-import { allowMethod, assertSameOrigin, handleApiError, sendJson, ApiError } from '../../http.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson, ApiError } from '../../http.js'
 
 export default async function handler(req, res) {
   if (!allowMethod(req, res, ['DELETE', 'POST', 'PATCH'])) return
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     }
     const sql = getDb()
     if (req.method === 'PATCH') {
-      const body = await (await import('../../http.js')).readJson(req)
+      const body = await readJson(req)
       if (!['pause', 'resume'].includes(body.action)) throw new ApiError(400, 'Choose pause or resume.')
       if (body.action === 'pause') {
         const [paused] = await sql`

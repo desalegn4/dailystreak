@@ -4264,3 +4264,27 @@ body { color: var(--ink); }
   height: auto !important;
   aspect-ratio: 1 / 1;
 }
+
+/* Shared motion system */
+
+:root {
+  --motion-micro: 120ms;
+  --motion-component: 160ms;
+  --motion-screen: 200ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+.app-shell :is(button, a, .nav-item, .feed-card-interactive, .challenge-card, .home-stat-card, .home-featured-challenge, .node-circle, .category-choice) {
+  transition-duration: var(--motion-component) !important;
+  transition-timing-function: var(--motion-ease) !important;
+}
+.app-shell :is(button, a):active {
+  transition-duration: var(--motion-micro) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

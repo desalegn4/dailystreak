@@ -94,6 +94,10 @@ export async function syncAuthUser(authUser) {
       u.name,
       u.username,
       u.email,
+      u.created_at,
+      u.profile_bio,
+      u.profile_visibility,
+      u.avatar_url,
       p.total_xp AS xp,
       p.streak,
       p.best_streak,
@@ -175,5 +179,9 @@ export function accountProfile(user) {
     checkedInToday: Boolean(user.checked_in_today),
     checkedInOn: user.last_checkin_on || null,
     avatar: user.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+    bio: user.profile_bio || '',
+    visibility: user.profile_visibility || 'private',
+    avatarUrl: user.avatar_url || '',
+    createdAt: user.created_at || null,
   }
 }

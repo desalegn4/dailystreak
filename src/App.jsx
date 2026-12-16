@@ -1195,7 +1195,10 @@ export default function App() {
     const mobileCalendarOffset = (mobileCalendarDays[0]?.date.getDay() + 6) % 7
     const mobileCalendarCells = [...Array(mobileCalendarOffset).fill(null), ...mobileCalendarDays]
     const visibleMobileCalendarCells = showFullMobileCalendar ? calendarCells : mobileCalendarCells
-    const sessionsThisYear = calendarDays.reduce((total, day) => total + day.sessionCount, 0)
+    const sessionsThisYear = calendarDays.reduce(
+      (total, day) => total + (day.date.getFullYear() === today.getFullYear() ? day.sessionCount : 0),
+      0,
+    )
     const getMonthLabels = (days, offset) => {
       const seenMonths = new Set()
       return days.reduce((labels, day, index) => {

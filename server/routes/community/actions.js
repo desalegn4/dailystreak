@@ -15,6 +15,44 @@ export default async function handler(req, res) {
     const body = await readJson(req)
     const sql = getDb()
 
+    if (body.action === 'kudos') {
+      const activityId = typeof body.activityId === 'string' ? body.activityId : ''
+      if (!/^[0-9a-f-]{36}$/i.test(activityId)) throw new ApiError(400, 'Activity id is invalid.')
+      const [activity] = await sql`
+        SELECT a.id
+        FROM community_activities a
+        JOIN app_users target ON target.id = a.user_id
+        WHERE a.id = ${activityId}::uuid
+          AND (target.profile_visibility = 'public' OR target.id = ${user.id})
+          AND NOT EXISTS (
+            SELECT 1 FROM user_blocks b
+            WHERE (b.blocker_id = ${user.id} AND b.blocked_id = a.user_id)
+               OR (b.blocker_id = a.user_id AND b.blocked_id = ${user.id})
+          )
+      `
+      if (!activity) throw new ApiError(404, 'This activity is no longer available.')
+      const [removed] = await sql`
+        DELETE FROM community_activity_kudos
+        WHERE activity_id = ${activityId}::uuid AND user_id = ${user.id}::uuid
+        RETURNING activity_id
+      `
+      const kudosByMe = !removed
+      if (kudosByMe) {
+        await sql`
+          INSERT INTO community_activity_kudos (activity_id, user_id)
+          VALUES (${activityId}::uuid, ${user.id}::uuid)
+          ON CONFLICT (activity_id, user_id) DO NOTHING
+        `
+      }
+      const [count] = await sql`
+        SELECT COUNT(*)::integer AS kudos
+        FROM community_activity_kudos
+        WHERE activity_id = ${activityId}::uuid
+      `
+      sendJson(res, 200, { kudosByMe, kudos: Number(count.kudos || 0) })
+      return
+    }
+
     if (body.action === 'report') {
       const postId = typeof body.postId === 'string' ? body.postId : ''
       const reason = typeof body.reason === 'string' ? body.reason.trim() : 'community_guidelines'

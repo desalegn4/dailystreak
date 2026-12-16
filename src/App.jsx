@@ -113,16 +113,6 @@ function formatStudyTime(totalSeconds = 0) {
   return hours + 'h ' + remainingMinutes + 'm'
 }
 
-function formatActivityTime(value) {
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000))
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  return days < 7 ? `${days}d ago` : new Date(value).toLocaleDateString()
-}
-
 function getChallengeStreaks(dateKeys = []) {
   const sorted = [...new Set(dateKeys)].sort()
   if (!sorted.length) return { current: 0, longest: 0 }
@@ -188,12 +178,6 @@ export default function App() {
   const [challenges, setChallenges] = useState([])
   const [activityDays, setActivityDays] = useState([])
   const [posts, setPosts] = useState([])
-  const [activities, setActivities] = useState([])
-  const [activitiesPage, setActivitiesPage] = useState(0)
-  const [activitiesHasMore, setActivitiesHasMore] = useState(false)
-  const [activitiesLoading, setActivitiesLoading] = useState(false)
-  const [memberPreview, setMemberPreview] = useState(null)
-  const [memberPreviewLoading, setMemberPreviewLoading] = useState(false)
   const [groups, setGroups] = useState([])
   const [expandedGroupId, setExpandedGroupId] = useState(null)
   const [achievements, setAchievements] = useState(() => initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
@@ -290,17 +274,9 @@ export default function App() {
     return data
   }
   const refreshCommunity = async () => {
-    setActivitiesLoading(true)
-    try {
-      const data = await apiRequest('/api/community?page=0')
-      setPosts(data.posts || [])
-      setActivities(data.activities || [])
-      setActivitiesPage(Number(data.activitiesPage || 0))
-      setActivitiesHasMore(Boolean(data.hasMoreActivities))
-      setFocusing((data.focusing || []).map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
-    } finally {
-      setActivitiesLoading(false)
-    }
+    const data = await apiRequest('/api/community')
+    setPosts(data.posts)
+    setFocusing(data.focusing.map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
   }
   const refreshLeaderboard = async (range = leaderboardTab) => {
     const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${range === 'Weekly' ? 'weekly' : 'all'}`)
@@ -494,7 +470,7 @@ export default function App() {
         method: 'POST',
         body: {
           sessionId: activeSession.id,
-          text: 'Session complete! I showed up for my goal.',
+          text: `Session complete! I showed up for ${challenge?.title || activeSession.challengeTitle}.`,
           photoData: activeSession.photo,
         },
       })
@@ -506,50 +482,6 @@ export default function App() {
       notify(error.message)
     }
   }
-  const loadMoreActivities = async () => {
-    if (activitiesLoading || !activitiesHasMore) return
-    setActivitiesLoading(true)
-    try {
-      const nextPage = activitiesPage + 1
-      const data = await apiRequest(`/api/community?page=${nextPage}`)
-      setActivities((current) => {
-        const known = new Set(current.map((item) => item.id))
-        return [...current, ...(data.activities || []).filter((item) => !known.has(item.id))]
-      })
-      setActivitiesPage(Number(data.activitiesPage ?? nextPage))
-      setActivitiesHasMore(Boolean(data.hasMoreActivities))
-    } catch (error) {
-      notify(error.message || 'Could not load more community activity.')
-    } finally {
-      setActivitiesLoading(false)
-    }
-  }
-  const toggleKudos = async (activity) => {
-    try {
-      const result = await apiRequest('/api/community/actions', {
-        method: 'POST',
-        body: { action: 'kudos', activityId: activity.id },
-      })
-      setActivities((current) => current.map((item) => item.id === activity.id
-        ? { ...item, kudos: result.kudos, kudosByMe: result.kudosByMe }
-        : item))
-    } catch (error) {
-      notify(error.message || 'Kudos could not be saved.')
-    }
-  }
-  const openMemberPreview = async (handle) => {
-    setMemberPreview(null)
-    setMemberPreviewLoading(true)
-    try {
-      const data = await apiRequest(`/api/community?member=${encodeURIComponent(handle)}`)
-      setMemberPreview(data.member)
-    } catch (error) {
-      notify(error.message || 'This public profile is unavailable.')
-    } finally {
-      setMemberPreviewLoading(false)
-    }
-  }
-
   const toggleLike = async (post) => {
     try {
       const { liked, likes } = await apiRequest('/api/community/likes', {
@@ -1070,11 +1002,6 @@ export default function App() {
 
   function renderCommunity() {
     const selectedPost = posts.find((post) => post.id === selectedPostId)
-    const communityPeople = new Set([...activities.map((activity) => activity.handle), ...posts.map((post) => post.handle)])
-    const communityFeed = [
-      ...activities.map((activity) => ({ ...activity, feedKind: 'activity', feedTimestamp: activity.createdAt })),
-      ...posts.map((post) => ({ ...post, feedKind: 'post', feedTimestamp: post.createdAt })),
-    ].sort((a, b) => new Date(b.feedTimestamp).getTime() - new Date(a.feedTimestamp).getTime())
     const openPost = (post) => setSelectedPostId(post.id)
     const handlePostCardKeyDown = (event, post) => {
       if (event.target !== event.currentTarget) return
@@ -1086,66 +1013,26 @@ export default function App() {
     return <>
       <div className="page-intro-row"><div><span className="eyebrow">LITTLE WINS, SHARED</span><h1 className="font-display">Community</h1><p>A good day gets even better when you share it.</p></div><button className="button-lime" onClick={() => setDialog('share-win')}><Plus size={17} /> Share a win</button></div>
       <div className="community-layout">
-        <div className="feed-column">
-          {communityFeed.map((entry) => {
-            if (entry.feedKind === 'activity') {
-              const activity = entry
-            const activityText = activity.type === 'focus_session'
-              ? 'completed a focus session'
-              : activity.type === 'streak_milestone'
-                ? `reached a ${activity.referenceId}-day streak`
-                : activity.type === 'challenge_completed'
-                  ? 'completed a personal challenge'
-                  : 'unlocked an achievement'
-            return <article className="activity-card" key={activity.id}>
-              <div className="activity-card-head">
-                <button className="activity-member" onClick={() => openMemberPreview(activity.handle)} aria-label={`View ${activity.name}'s public profile`}>
-                  {activity.avatarUrl ? <img className="activity-avatar-image" src={activity.avatarUrl} alt="" /> : <Avatar initials={activity.avatar} />}
-                  <span><strong>{activity.name}</strong><small>{activity.handle}</small></span>
-                </button>
-                <span className="activity-time">{formatActivityTime(activity.createdAt)}</span>
-              </div>
-              <div className="activity-card-body">
-                <p><strong>{activity.name}</strong> {activityText}.</p>
-                {activity.type === 'focus_session' && <div className="activity-metric"><Clock3 size={17} /><strong>{activity.durationMinutes} minutes</strong><span>focused</span></div>}
-                {activity.type === 'streak_milestone' && <div className="activity-metric"><Flame size={17} /><strong>{activity.referenceId} days</strong><span>of consistency</span></div>}
-                {activity.type === 'challenge_completed' && <div className="activity-metric"><CheckCircle2 size={17} /><strong>Goal completed</strong><span>one step at a time</span></div>}
-                {activity.type === 'achievement_unlocked' && <div className="activity-metric"><Award size={17} /><strong>Achievement unlocked</strong><span>milestone earned</span></div>}
-                {activity.xpAwarded > 0 && <span className="activity-xp">+{activity.xpAwarded} XP</span>}
-              </div>
-              <div className="activity-card-footer">
-                <span>{activity.kudos} Kudos</span>
-                <button className={activity.kudosByMe ? 'kudos-button is-active' : 'kudos-button'} onClick={() => toggleKudos(activity)} aria-pressed={activity.kudosByMe}>
-                  <span aria-hidden="true">👏</span> {activity.kudosByMe ? 'You gave Kudos' : 'Give Kudos'}
-                </button>
-              </div>
-            </article>
-            }
-            const post = entry
-            return <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
-          <div className="feed-post-head"><button className="activity-member" onClick={() => openMemberPreview(post.handle)} aria-label={`View ${post.name}'s public profile`}><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><span className="feed-person"><strong>{post.name}</strong><small>{post.handle} · {post.time}</small></span></button>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
+        <div className="feed-column">{posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
+          <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} onClick={() => openPost(post)} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-engagement-summary" onClick={() => openPost(post)}><span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span><span>{post.comments.length ? `${post.comments.length} comments` : 'Be the first to comment'}</span></div>
           <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button>{post.handle !== profile.username && <div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu"><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></div>}</div>}</div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
           <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
-        </article>
-          })}
-          {activitiesLoading && activities.length === 0 && posts.length === 0 && <div className="community-loading" role="status">Loading community activity…</div>}
-          {activitiesHasMore && <button className="activity-load-more" onClick={loadMoreActivities} disabled={activitiesLoading}>{activitiesLoading ? 'Loading…' : 'Load more activity'}</button>}
-          {posts.length === 0 && activities.length === 0 && !activitiesLoading && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
+        </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
         <aside className="community-aside">
           {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
           <div className="aside-card"><span className="aside-icon"><Heart size={17} /></span><h3 className="font-display">A little encouragement goes a long way</h3><p>Celebrate the effort, not just the outcome. That's how we grow together.</p><button onClick={() => setDialog('share-win')}>Share your progress <ArrowRight size={14} /></button></div>
-          <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{communityPeople.size} people active recently</strong><span>Unique people in the latest community posts.</span></div>
+          <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{new Set(posts.map((post) => post.handle)).size} people sharing</strong><span>Unique people in the latest community posts.</span></div>
         </aside>
       </div>
       {selectedPost && <div className="post-detail-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPostId(null) }}>
         <section className="post-detail-panel" role="dialog" aria-modal="true" aria-label="Post and comments">
           <header className="post-detail-header"><div><span className="eyebrow">COMMUNITY CONVERSATION</span><h2 className="font-display">Post</h2></div><button className="icon-btn" aria-label="Close post" onClick={() => setSelectedPostId(null)}><X size={19} /></button></header>
           <div className="post-detail-scroll">
-            <div className="feed-post-head"><button className="activity-member" onClick={() => openMemberPreview(selectedPost.handle)}><Avatar initials={selectedPost.avatar} /><span className="feed-person"><strong>{selectedPost.name}</strong><small>{selectedPost.handle} · {selectedPost.time}</small></span></button></div>
+            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} /><div className="feed-person"><strong>{selectedPost.name}</strong><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
             <p className="post-detail-copy">{selectedPost.text}</p>
             {selectedPost.image && <img className="post-detail-image" src={selectedPost.image} alt={`${selectedPost.name}'s session highlight`} />}
             {selectedPost.challenge && <span className="feed-challenge"><Target size={13} /> {selectedPost.challenge}</span>}
@@ -1156,25 +1043,6 @@ export default function App() {
             </div>
           </div>
           <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>
-        </section>
-      </div>}
-      {memberPreviewLoading && <div className="community-loading" role="status">Loading public profile…</div>}
-      {memberPreview && <div className="member-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMemberPreview(null) }}>
-        <section className="member-preview-panel" role="dialog" aria-modal="true" aria-label="Public member profile">
-          <button className="icon-btn member-preview-close" onClick={() => setMemberPreview(null)} aria-label="Close profile preview"><X size={18} /></button>
-          <div className="member-preview-identity">
-            {memberPreview.avatarUrl ? <img src={memberPreview.avatarUrl} alt="" /> : <Avatar initials={memberPreview.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="large" />}
-            <h2 className="font-display">{memberPreview.name}</h2><span>{memberPreview.handle}</span>
-            {memberPreview.bio && <p>{memberPreview.bio}</p>}
-          </div>
-          <div className="member-preview-stats">
-            <div><strong>{memberPreview.xp.toLocaleString()}</strong><span>XP</span></div>
-            <div><strong>{memberPreview.streak}</strong><span>Current streak</span></div>
-            <div><strong>{memberPreview.bestStreak}</strong><span>Best streak</span></div>
-            <div><strong>{memberPreview.sessions}</strong><span>Sessions</span></div>
-            <div><strong>{memberPreview.completedChallenges}</strong><span>Challenges</span></div>
-            <div><strong>{memberPreview.achievements}</strong><span>Achievements</span></div>
-          </div>
         </section>
       </div>}
     </>

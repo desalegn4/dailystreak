@@ -39,17 +39,13 @@ export default async function handler(req, res) {
     `
 
     const activity = await sql`
-      SELECT activity_date::text AS activity_date
-      FROM (
-        SELECT checkin_date AS activity_date
-        FROM daily_checkins
-        WHERE user_id = ${user.id} AND checkin_date >= current_date - 6
-        UNION
-        SELECT activity_date
-        FROM login_activity
-        WHERE user_id = ${user.id} AND activity_date >= current_date - 6
-      ) recorded_days
-      ORDER BY activity_date
+      SELECT started_at::date::text AS activity_date
+      FROM focus_sessions
+      WHERE user_id = ${user.id}
+        AND status = 'completed'
+        AND started_at >= current_date - 6
+      GROUP BY started_at::date
+      ORDER BY started_at::date
     `
 
     sendJson(res, 200, {

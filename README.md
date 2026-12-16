@@ -20,7 +20,7 @@ A responsive habit tracker built with React, Vite, Framer Motion, and Lucide Rea
    - `db/migrations/004_persisted_achievements.sql` (stores server-awarded achievements).
    - `db/migrations/005_public_challenge_catalog.sql` (adds shared starter challenges).
    - `db/migrations/006_community_safety.sql` (adds post reports and user blocking).
-   - `db/migrations/007_profiles_and_lifetime_progress.sql` (adds profile bio, visibility, avatar URL, and lifetime milestone support).
+   - `db/migrations/007_profiles_and_lifetime_progress.sql` (adds profile bio, visibility, avatar URL, and lifetime milestone support).\n   - `db/migrations/008_community_v1.sql` (adds privacy-aware activity history and Kudos; backfills genuine completed sessions, challenges, and achievement awards).
 
 Neon Auth does not provide the simple manual user-creation workflow needed here, so Supabase Auth handles login, logout, and password changes. Passwords are checked by Supabase, not by this app or Neon.
 
@@ -56,7 +56,7 @@ The API uses Vercel serverless functions. Use `vercel dev` for local end-to-end 
 - Home, Challenges, Community, Leaderboard, Groups, and Profile screens
 - Server-timed four-hour sessions, completion-only check-ins and rewards, and saved challenge progress
 - Supabase login and password changes; account creation is handled manually in the Supabase dashboard
-- Neon-backed accounts, streaks, XP, challenges, sessions, community posts, comments, likes, reports, user blocks, shared groups, and following relationships
+- Neon-backed accounts, streaks, XP, challenges, sessions, community posts, comments, likes, Kudos, privacy-aware activity history, reports, user blocks, shared groups, and following relationships
 - Supabase Storage session-photo highlights and live focus countdowns in Community and Groups
 - Responsive layout, keyboard focus outlines, and reduced-motion support
 

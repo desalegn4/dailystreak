@@ -4110,3 +4110,83 @@ body { color: var(--ink); }
     height: 11px;
   }
 }
+
+
+/* Profile header controls — compact, aligned account actions and privacy status. */
+.profile-control-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+  margin-top: 15px;
+}
+.profile-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0;
+}
+.profile-header-actions .profile-control-button,
+.profile-hero-expanded .profile-main .profile-control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.profile-header-actions .profile-control-button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+.profile-control-row .profile-visibility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+}
+.profile-control-row .profile-visibility-pill svg {
+  width: 13px;
+  height: 13px;
+}
+:root[data-theme="dark"] .profile-control-row .profile-visibility-pill {
+  color: #c4d0c1;
+  border-color: #435244;
+  background: #263127;
+}
+:root[data-theme="light"] .profile-control-row .profile-visibility-pill {
+  color: #59664f;
+  border-color: #d8dfcf;
+  background: #f3f6ee;
+}
+@media (max-width: 650px) {
+  .profile-control-row {
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 13px;
+  }
+  .profile-header-actions {
+    gap: 7px;
+  }
+  .profile-header-actions .profile-control-button,
+  .profile-hero-expanded .profile-main .profile-control-button {
+    min-height: 35px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .profile-control-row .profile-visibility-pill {
+    min-height: 29px;
+  }
+}

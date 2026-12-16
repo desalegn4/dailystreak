@@ -1241,7 +1241,7 @@ export default function App() {
           ? <div className="profile-error" role="alert">{calendarError}<button className="text-button" onClick={() => refreshProfileCalendar().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>
           : calendarLoading && !profileCalendar
             ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div>
-            : <div className="profile-calendar-wrap">
+            : <div className={`profile-calendar-wrap ${showFullMobileCalendar ? 'profile-calendar-mobile-full-year' : ''}`}>
               <div className="profile-calendar-months"><span className="calendar-range-desktop">12 months ago</span><span className="calendar-range-mobile">{showFullMobileCalendar ? '12 months ago' : '6 months ago'}</span><span>Today</span></div>
               <div className="profile-calendar-grid profile-calendar-grid-desktop" aria-label="Completed focus session activity for the last 12 months">
                 {calendarCells.map((day, index) => day

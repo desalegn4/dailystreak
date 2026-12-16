@@ -49,7 +49,7 @@ export default async function handler(req, res) {
           p.streak AS current_streak,
           p.best_streak AS longest_streak,
           (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
-          (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (s.ends_at - s.started_at))), 0)::bigint
+          (SELECT COALESCE(SUM((EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds)), 0)::bigint
              FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,
           (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND uc.completed) AS completed_challenges,
           (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND NOT uc.completed) AS active_challenges,
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
           c.duration_days,
           uc.completed,
           COUNT(s.id)::integer AS session_count,
-          COALESCE(SUM(EXTRACT(EPOCH FROM (s.ends_at - s.started_at))), 0)::bigint AS total_seconds,
+          COALESCE(SUM((EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds)), 0)::bigint AS total_seconds,
           COALESCE(SUM(s.xp_awarded), 0)::integer AS session_xp
         FROM user_challenges uc
         JOIN challenges c ON c.id = uc.challenge_id

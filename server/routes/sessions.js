@@ -20,16 +20,21 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const [session] = await sql`
         SELECT s.id, s.challenge_id AS "challengeId", c.title AS "challengeTitle",
-          s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status
+          s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status,
+          s.paused_seconds AS "pausedSeconds", s.paused_remaining_seconds AS "remainingSeconds",
+          GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "focusedSeconds",
+          GREATEST(1, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "durationSeconds"
         FROM focus_sessions s
         JOIN challenges c ON c.id = s.challenge_id
-        WHERE s.user_id = ${user.id} AND s.status = 'active'
+        WHERE s.user_id = ${user.id} AND s.status IN ('active', 'paused')
         LIMIT 1
       `
       if (!session) {
         const [completed] = await sql`
           SELECT s.id, s.challenge_id AS "challengeId", c.title AS "challengeTitle",
             s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status,
+            s.paused_seconds AS "pausedSeconds",
+            GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "focusedSeconds",
             s.completion_result AS completion
           FROM focus_sessions s
           JOIN challenges c ON c.id = s.challenge_id
@@ -48,7 +53,7 @@ export default async function handler(req, res) {
         return
       }
 
-      if (new Date(session.endsAt).getTime() <= Date.now()) {
+      if (session.status === 'active' && new Date(session.endsAt).getTime() <= Date.now()) {
         const completion = await completeSession(sql, session.id, user.id)
         sendJson(res, 200, { session: { ...session, status: 'completed', ...completion } })
         return

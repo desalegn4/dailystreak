@@ -45,7 +45,7 @@ export default async function handler(req, res) {
       `
       const [totals] = await sql`
         SELECT COUNT(*)::integer AS "sessionCount",
-          COALESCE(SUM(EXTRACT(EPOCH FROM (ends_at - started_at))), 0)::bigint AS "totalSeconds",
+          COALESCE(SUM((EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds)), 0)::bigint AS "totalSeconds",
           COALESCE(SUM(xp_awarded), 0)::integer AS "totalXp"
         FROM focus_sessions
         WHERE user_id = ${user.id} AND challenge_id = ${challengeId}

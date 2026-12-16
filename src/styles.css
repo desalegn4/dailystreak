@@ -4675,3 +4675,15 @@ body { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .session-fireworks { display: none; }
 }
+
+/* Full-screen Green Wave welcome after successful authentication. */
+.welcome-wave { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #07130d; color: #f5ffe9; pointer-events: none; }
+.welcome-wave-fill { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 110%, #a4e66b 0%, #58bd42 35%, #18833d 72%, #07552f 100%); }
+.welcome-wave-ripple { position: absolute; left: -15%; top: -8%; width: 130%; height: 180px; border-radius: 50%; background: rgba(206,255,151,.34); filter: blur(14px); animation: welcome-ripple 2.8s ease-in-out infinite alternate; }
+.welcome-wave-icon { position: absolute; display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid rgba(239,255,218,.35); border-radius: 19px; color: #f5ffe9; background: rgba(5,68,34,.23); box-shadow: 0 8px 28px rgba(0,42,19,.12); }
+.welcome-wave-copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+.welcome-wave-kicker { font-size: 11px; font-weight: 800; letter-spacing: .24em; opacity: .8; }
+.welcome-wave-copy h1 { margin: 12px 0 4px; font-size: clamp(46px, 9vw, 82px); line-height: 1; letter-spacing: -.055em; }
+.welcome-wave-copy p { margin: 10px 0 0; font-size: clamp(16px, 2.5vw, 21px); color: rgba(245,255,233,.88); }
+@keyframes welcome-ripple { from { transform: translate3d(-2%,0,0) scaleX(.96); } to { transform: translate3d(2%,13px,0) scaleX(1.04); } }
+@media (prefers-reduced-motion: reduce) { .welcome-wave-ripple { animation: none; } }

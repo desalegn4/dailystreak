@@ -3859,3 +3859,5 @@ body { color: var(--ink); }
   .activity-metric { padding:9px 10px; }
   .member-preview-panel { padding:20px 15px; }
 }
+
+.community-loading { padding:22px 14px; color:var(--muted); text-align:center; font-size:12px; }

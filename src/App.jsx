@@ -309,9 +309,35 @@ export default function App() {
     setCalendarError('')
     try {
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const data = await apiRequest(`/api/profile?calendarOnly=true&timeZone=${encodeURIComponent(timeZone)}`)
-      setProfileCalendar(data)
-      return data
+      // Use the dedicated calendar section, whose query parsing is URL-based
+      // and independent of platform-specific req.query behavior.
+      const data = await apiRequest(`/api/profile-data?section=calendar&timeZone=${encodeURIComponent(timeZone)}`)
+      const activity = Array.isArray(data.activity) ? data.activity : []
+      const activityDates = Array.isArray(data.activityDates) ? data.activityDates : []
+      const normalizedActivity = activity
+        .map((item) => ({
+          date: String(item.date || '').slice(0, 10),
+          sessionCount: Math.max(0, Number(item.sessionCount) || 0),
+        }))
+        .filter((item) => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date))
+      const normalizedDates = [...new Set([
+        ...activityDates.map((date) => String(date || '').slice(0, 10)),
+        ...normalizedActivity.map((item) => item.date),
+      ])].filter((date) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date))
+      const normalizedCounts = new Map(normalizedActivity.map((item) => [item.date, item.sessionCount]))
+      const normalized = {
+        ...data,
+        activity: normalizedDates.map((date) => ({
+          date,
+          // A date returned by the server is an activity day even if an
+          // older API response omitted its sessionCount field.
+          sessionCount: Math.max(1, normalizedCounts.get(date) || 0),
+        })),
+        activityDates: normalizedDates,
+        stats: { ...(data.stats || {}), activeDays: normalizedDates.length },
+      }
+      setProfileCalendar(normalized)
+      return normalized
     } catch (error) {
       setCalendarError(error.message || 'Could not load your activity calendar.')
       throw error
@@ -1146,14 +1172,19 @@ export default function App() {
     const stats = profileProgress?.stats
     const activityByDate = new Map((profileCalendar?.activity || []).map((item) => [
       String(item.date || '').slice(0, 10),
-      item,
+      Math.max(1, Number(item.sessionCount) || 0),
     ]))
+    // Also accept the server's canonical date list. This makes a completed
+    // day visible even if a response is missing per-day count metadata.
+    for (const date of profileCalendar?.activityDates || []) {
+      const key = String(date || '').slice(0, 10)
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(key) && !activityByDate.has(key)) activityByDate.set(key, 1)
+    }
+    const today = new Date()
     const calendarDays = Array.from({ length: 365 }, (_, index) => {
-      const date = new Date()
-      date.setHours(0, 0, 0, 0)
-      date.setDate(date.getDate() - (364 - index))
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (364 - index))
       const key = getDateKey(date)
-      const sessionCount = Number(activityByDate.get(key)?.sessionCount || 0)
+      const sessionCount = activityByDate.get(key) || 0
       return { key, sessionCount, level: sessionCount ? Math.min(4, sessionCount) : 0, date }
     })
     const calendarOffset = (calendarDays[0].date.getDay() + 6) % 7
@@ -1208,7 +1239,15 @@ export default function App() {
               <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
               <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
                 {calendarCells.map((day, index) => day
-                  ? <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.sessionCount ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' no activity')} />
+                  ? <span
+                      key={day.key}
+                      className={day.level ? `activity-level-${day.level}` : ''}
+                      style={day.level ? { backgroundColor: (theme === 'light'
+                        ? ['#e9ede5', '#9be9a8', '#40c463', '#30a14e', '#216e39']
+                        : ['#26352b', '#0e4429', '#006d32', '#26a641', '#39d353'])[day.level] } : undefined}
+                      title={day.key + (day.sessionCount ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')}
+                      aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' no activity')}
+                    />
                   : <span key={`calendar-spacer-${index}`} className="activity-calendar-spacer" aria-hidden="true" />)}
               </div>
               <div className="profile-calendar-legend">

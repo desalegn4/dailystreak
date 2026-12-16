@@ -309,7 +309,7 @@ export default function App() {
     setCalendarError('')
     try {
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const data = await apiRequest(`/api/profile?calendarOnly=true&timeZone=${encodeURIComponent(timeZone)}`)
+      const data = await apiRequest(`/api/profile-data?section=calendar&timeZone=${encodeURIComponent(timeZone)}`)
       setProfileCalendar(data)
       return data
     } catch (error) {
@@ -326,11 +326,12 @@ export default function App() {
     setProfileError('')
     try {
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const data = await apiRequest(`/api/profile?sessionsPage=${page}&timeZone=${encodeURIComponent(timeZone)}`)
+      const data = await apiRequest(`/api/profile-data?section=progress&sessionsPage=${page}&timeZone=${encodeURIComponent(timeZone)}`)
       setProfile((current) => ({ ...current, ...data.profile }))
       setProfileProgress((current) => append && current
         ? { ...data, sessions: [...current.sessions, ...data.sessions] }
         : data)
+      setProfileError(data.sectionErrors?.length ? data.sectionErrors.join(' ') : '')
       return data
     } catch (error) {
       setProfileError(error.message || 'Could not load your lifetime progress.')

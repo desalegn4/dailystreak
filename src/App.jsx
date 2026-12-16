@@ -83,7 +83,7 @@ function FocusTimer({ session, remainingMs, onGiveUp }) {
   const progress = Math.max(0, Math.min(1, remainingMs / durationMs))
   const radius = 104
   const circumference = 2 * Math.PI * radius
-  return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: reducedMotion ? 0 : motionDuration.micro, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>TIME LEFT</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>One thing at a time. You’ve got this.</p><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
+  return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: reducedMotion ? 0 : 1.05, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>{remainingMs <= 0 ? 'SAVING SESSION' : 'TIME LEFT'}</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>One thing at a time. You’ve got this.</p><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
 }
 
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
@@ -186,6 +186,8 @@ export default function App() {
   const [profileError, setProfileError] = useState('')
   const [profileAvatarData, setProfileAvatarData] = useState('')
   const [activeSession, setActiveSession] = useState(null)
+  const [sharingSessionId, setSharingSessionId] = useState(null)
+  const [sessionShareError, setSessionShareError] = useState('')
   const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
   const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
@@ -223,6 +225,7 @@ export default function App() {
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
   const [clockNow, setClockNow] = useState(Date.now())
   const completedSessionRef = useRef(null)
+  const sharingSessionRef = useRef(null)
   const startingSessionRef = useRef(false)
 
   useEffect(() => {
@@ -462,23 +465,35 @@ export default function App() {
     reader.readAsDataURL(file)
   }
   const shareSessionPhoto = async () => {
-    if (!activeSession?.photo) return
-    const challenge = challenges.find((item) => item.id === activeSession.challengeId)
+    const session = activeSession
+    if (!session?.photo || session.status !== 'completed' || sharingSessionRef.current === session.id) return
+    sharingSessionRef.current = session.id
+    setSharingSessionId(session.id)
+    setSessionShareError('')
+    const challenge = challenges.find((item) => item.id === session.challengeId)
     try {
       await apiRequest('/api/community', {
         method: 'POST',
         body: {
-          sessionId: activeSession.id,
-          text: `Session complete! I showed up for ${challenge?.title || activeSession.challengeTitle}.`,
-          photoData: activeSession.photo,
+          sessionId: session.id,
+          text: `Session complete! I showed up for ${challenge?.title || session.challengeTitle}.`,
+          photoData: session.photo,
         },
       })
-      await refreshCommunity()
+      // The post is committed. A feed refresh failure must not turn success into a retry.
       setActiveSession(null)
       setView('community')
-      notify('Your session photo is now a Community highlight.')
+      try {
+        await refreshCommunity()
+        notify('Posted! Your session highlight is now in Community.')
+      } catch {
+        notify('Your post was shared. The Community feed could not refresh just yet.')
+      }
     } catch (error) {
-      notify(error.message)
+      setSessionShareError(error.message || 'Your post could not be shared. Please try again.')
+    } finally {
+      sharingSessionRef.current = null
+      setSharingSessionId(null)
     }
   }
   const toggleLike = async (post) => {
@@ -1210,7 +1225,29 @@ export default function App() {
       </Dialog>
 
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>
-        <div className="session-celebration"><div className="session-celebration-mark"><CheckCircle2 size={34} /></div><p className="dialog-lead">You showed up. That counts.</p><div className="checkin-reward"><span><Flame size={17} /> {activeSession?.streakAfter > activeSession?.streakBefore ? `Streak increased: ${activeSession?.streakBefore} → ${activeSession?.streakAfter} days` : `Streak held at ${activeSession?.streakAfter} days`}</span><span><Sparkles size={16} /> +{activeSession?.xpEarned || 0} XP</span></div><p className="dialog-description">Your challenge progress and today’s check-in are saved.</p>{activeSession?.photo ? <img className="proof-preview" src={activeSession.photo} alt="Your session highlight" /> : <label className="proof-upload"><ImagePlus size={17} /><span>Add one photo to your Community highlight <small>Image up to 2 MB</small></span><input type="file" accept="image/*" onChange={selectSessionPhoto} /></label>}{activeSession?.photo && <button className="button-lime button-full" onClick={shareSessionPhoto}><ImagePlus size={17} /> Post photo to Community</button>}<button className="button-lime button-full" onClick={continueSession}>{activeSession?.photo ? 'Continue without sharing' : 'Continue'} <ArrowRight size={16} /></button></div>
+        <div className="session-celebration">
+          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
+          <p className="dialog-lead">You showed up. That counts.</p>
+          <p className="session-completed-duration">{formatStudyTime(Math.max(0, Math.round((activeSession?.endsAt - activeSession?.startedAt) / 1000)))} of focused work</p>
+          <div className="checkin-reward">
+            <span><Flame size={17} /> {activeSession?.streakAfter > activeSession?.streakBefore ? `Streak increased: ${activeSession?.streakBefore} → ${activeSession?.streakAfter} days` : `Streak held at ${activeSession?.streakAfter} days`}</span>
+            <span><Sparkles size={16} /> +{activeSession?.xpEarned || 0} XP</span>
+          </div>
+          <p className="dialog-description">Your session, rewards and challenge progress are saved.</p>
+          <div className="session-share-panel">
+            <div className="session-share-heading"><strong>Share your moment</strong><span>Optional</span></div>
+            <p className="dialog-description">Add a photo to create a highlight in the Community.</p>
+            {activeSession?.photo
+              ? <div className="session-photo-preview-wrap"><img className="proof-preview" src={activeSession.photo} alt="Preview of your session highlight" /><button type="button" className="button-outline session-photo-remove" onClick={() => { setActiveSession((current) => current?.status === 'completed' ? { ...current, photo: '' } : current); setSessionShareError('') }} disabled={sharingSessionId === activeSession?.id}>Remove photo</button></div>
+              : <label className="proof-upload"><ImagePlus size={19} /><span>Add a photo <small>JPEG, PNG or WebP · up to 2 MB</small></span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectSessionPhoto} /></label>}
+            {sessionShareError && <p className="session-share-error" role="alert">{sessionShareError}</p>}
+            <button className="button-lime button-full session-share-button" type="button" onClick={shareSessionPhoto} disabled={!activeSession?.photo || sharingSessionId === activeSession?.id}>
+              {sharingSessionId === activeSession?.id ? <><span className="progress-spinner" /> Posting…</> : <><ImagePlus size={17} /> Share to Community</>}
+            </button>
+            {!activeSession?.photo && <p className="session-share-hint">Choose a photo to enable sharing. Your session is already saved.</p>}
+          </div>
+          <button className="button-outline button-full" type="button" onClick={continueSession} disabled={sharingSessionId === activeSession?.id}>Continue without sharing <ArrowRight size={16} /></button>
+        </div>
       </Dialog>
 
       <Dialog open={dialog === 'create-challenge'} onClose={closeDialog} title="Make a little promise">

@@ -238,67 +238,31 @@ function playCelebrationSound(audioContext) {
 
 function WelcomeWave({ onComplete }) {
   useEffect(() => {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext
-    let context
-    let source
-    try {
-      if (AudioContextClass) {
-        context = new AudioContextClass()
-        const buffer = context.createBuffer(1, Math.floor(context.sampleRate * 2.7), context.sampleRate)
-        const samples = buffer.getChannelData(0)
-        for (let i = 0; i < samples.length; i += 1) {
-          const fadeIn = Math.min(1, i / (context.sampleRate * 0.25))
-          const fadeOut = Math.min(1, (samples.length - i) / (context.sampleRate * 0.55))
-          samples[i] = (Math.random() * 2 - 1) * fadeIn * fadeOut
-        }
-        source = context.createBufferSource()
-        const filter = context.createBiquadFilter()
-        const gain = context.createGain()
-        source.buffer = buffer
-        filter.type = 'lowpass'
-        filter.frequency.setValueAtTime(1500, context.currentTime)
-        filter.frequency.exponentialRampToValueAtTime(650, context.currentTime + 2.5)
-        gain.gain.setValueAtTime(0.0001, context.currentTime)
-        gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.3)
-        gain.gain.setValueAtTime(0.09, context.currentTime + 1.8)
-        gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 2.7)
-        source.connect(filter)
-        filter.connect(gain)
-        gain.connect(context.destination)
-        source.start()
-      }
-    } catch {
-      // Keep the welcome animation available when browser audio is unavailable.
-    }
-    const timer = window.setTimeout(onComplete, 3400)
-    return () => {
-      window.clearTimeout(timer)
-      try { source?.stop() } catch {}
-      context?.close().catch(() => {})
-    }
+    const timer = window.setTimeout(onComplete, 3000)
+    return () => window.clearTimeout(timer)
   }, [onComplete])
 
-  const symbols = [
-    { Icon: Flame, x: '13%', y: '39%', delay: 0.8, rotate: -13 },
-    { Icon: Trophy, x: '84%', y: '34%', delay: 1.05, rotate: 12 },
-    { Icon: Clock3, x: '22%', y: '76%', delay: 1.2, rotate: 9 },
-    { Icon: Target, x: '77%', y: '75%', delay: 0.9, rotate: -10 },
-    { Icon: CheckCircle2, x: '50%', y: '82%', delay: 1.35, rotate: 8 },
-  ]
   const letters = 'dailystreak'.split('')
-  return <motion.div className="welcome-wave" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }} role="status" aria-label="DailyStreak welcome animation">
-    <motion.div className="welcome-wave-fill" initial={{ y: '110%' }} animate={{ y: '0%' }} transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="welcome-wave-ripple" />
-      <div className="welcome-wave-brand" aria-label="DailyStreak">
-        <motion.span className="welcome-wave-brand-mark" initial={{ scale: 0, rotate: -35, y: -24 }} animate={{ scale: [0, 1.3, 0.88, 1.08, 1], rotate: [-35, 12, -7, 3, 0], y: [-24, 5, -3, 0, 0] }} transition={{ delay: 0.55, duration: 0.9, times: [0, 0.35, 0.58, 0.78, 1], ease: 'easeOut' }}>
-          <span />
-        </motion.span>
+  return <motion.div className="welcome-wave" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.55 }} role="status" aria-label="DailyStreak welcome animation">
+    <div className="welcome-wave-stage">
+      <motion.div className="welcome-wave-brand" aria-label="DailyStreak">
+        <motion.span
+          className="welcome-wave-brand-mark"
+          initial={{ opacity: 0, scale: 0.25, rotateY: -100, rotateX: 35, y: -90 }}
+          animate={{ opacity: 1, scale: [0.25, 1.18, 0.88, 1.04, 1], rotateY: [-100, 18, -8, 3, 0], rotateX: [35, -8, 4, 0, 0], y: [-90, 12, -8, 3, 0] }}
+          transition={{ duration: 1.25, times: [0, 0.48, 0.68, 0.84, 1], ease: [0.22, 1, 0.36, 1] }}
+        ><span /></motion.span>
         <span className="welcome-wave-wordmark">
-          {letters.map((letter, index) => <motion.span key={index} initial={{ opacity: 0, y: 34, rotate: index % 2 ? 12 : -12, scale: 0.55 }} animate={{ opacity: 1, y: [34, -9, 3, 0], rotate: [index % 2 ? 12 : -12, 0, 0, 0], scale: [0.55, 1.12, 0.94, 1] }} transition={{ delay: 0.72 + index * 0.055, duration: 0.62, ease: 'easeOut' }}>{letter}</motion.span>)}
+          {letters.map((letter, index) => <motion.span
+            key={index}
+            initial={{ opacity: 0, y: 50, rotateX: -95, scale: 0.65 }}
+            animate={{ opacity: 1, y: [50, -8, 2, 0], rotateX: [-95, 12, -3, 0], scale: [0.65, 1.12, 0.96, 1] }}
+            transition={{ delay: 0.52 + index * 0.065, duration: 0.72, ease: [0.2, 0.9, 0.25, 1] }}
+          >{letter}</motion.span>)}
         </span>
-      </div>
-      {symbols.map(({ Icon, x, y, delay, rotate }, index) => <motion.span key={index} className="welcome-wave-icon" style={{ left: x, top: y }} initial={{ opacity: 0, scale: 0.25, rotate: rotate * 2 }} animate={{ opacity: [0, 0.95, 0.72], scale: [0.25, 1.16, 1], rotate: [rotate * 2, rotate, rotate], y: [18, -7, 0] }} transition={{ delay, duration: 0.8, ease: 'easeOut' }}><Icon size={24} strokeWidth={2.3} /></motion.span>)}
-    </motion.div>
+      </motion.div>
+      <motion.div className="welcome-wave-ground" initial={{ opacity: 0, scaleX: 0.2 }} animate={{ opacity: [0, 0.65, 0.35], scaleX: [0.2, 1, 1.12] }} transition={{ delay: 0.8, duration: 1.2 }} />
+    </div>
   </motion.div>
 }
 function SessionFireworks() {

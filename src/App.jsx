@@ -198,6 +198,22 @@ function playCelebrationSound(audioContext) {
   else audioContext.resume().then(play).catch(() => {})
 }
 
+function SessionFireworks() {
+  const bursts = [
+    { id: 'left', x: '28%', y: '48%', color: 'green' },
+    { id: 'right', x: '72%', y: '38%', color: 'gold' },
+  ]
+  return <div className="session-fireworks" aria-hidden="true">
+    {bursts.map((burst) => <span className={`session-fireworks-burst session-fireworks-${burst.color}`} key={burst.id} style={{ left: burst.x, top: burst.y }}>
+      {Array.from({ length: 12 }, (_, index) => {
+        const angle = (Math.PI * 2 * index) / 12
+        const distance = 34 + (index % 3) * 9
+        return <i key={index} style={{ '--dx': `${Math.cos(angle) * distance}px`, '--dy': `${Math.sin(angle) * distance}px`, '--delay': `${(index % 4) * 35}ms` }} />
+      })}
+    </span>)}
+  </div>
+}
+
 export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
   const [theme, setTheme] = usePersistedState('dailystreak-theme-v2', 'dark')
@@ -1433,7 +1449,7 @@ export default function App() {
 
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>
         <div className="session-celebration">
-          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
+          <div <SessionFireworks />\n          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
           <p className="dialog-lead">You showed up. That counts.</p>
           <p className="session-completed-duration">{formatStudyTime(Math.max(0, Number(activeSession?.focusedSeconds) || Math.round((activeSession?.endsAt - activeSession?.startedAt) / 1000)))} of focused work</p>
           <div className="checkin-reward">

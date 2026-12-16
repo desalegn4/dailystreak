@@ -1133,7 +1133,7 @@ export default function App() {
         </section>
 
         <section className="profile-section profile-activity-section">
-          <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{stats.activeDays} active days all time</span></div>
+          <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{stats.activeDays} active days in the last 12 months</span></div>
           <div className="profile-calendar-wrap">
             <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
             <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">

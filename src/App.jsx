@@ -88,8 +88,8 @@ function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = fals
 
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
   return <div className={`session-status-card ${compact ? 'session-status-compact' : ''}`} role="status">
-    <div><span className="session-status-label"><Clock3 size={14} /> {session.status === 'completing' ? 'Saving session' : 'Session in progress'}</span><strong className="session-countdown">{session.status === 'completing' ? 'Finishing…' : formatCountdown(remainingMs)}</strong></div>
-    {onGiveUp && session.status === 'running' && <button className="button-outline" onClick={() => onGiveUp(session)}>Give up</button>}
+    <div><span className="session-status-label"><Clock3 size={14} /> {session.status === 'completing' ? 'Saving session' : session.status === 'paused' ? 'Session paused' : 'Session in progress'}</span><strong className="session-countdown">{session.status === 'completing' ? 'Finishing…' : formatCountdown(remainingMs)}</strong></div>
+    {onGiveUp && ['running', 'paused'].includes(session.status) && <button className="button-outline" onClick={() => onGiveUp(session)}>Give up</button>}
   </div>
 }
 
@@ -487,7 +487,7 @@ export default function App() {
     }
   }
   const giveUpSession = async (session) => {
-    if (session?.id !== activeSession?.id || session.status !== 'running') return
+    if (session?.id !== activeSession?.id || !['running', 'paused'].includes(session.status)) return
     try {
       await apiRequest(`/api/sessions/${session.id}`, { method: 'DELETE' })
       setActiveSession(null)

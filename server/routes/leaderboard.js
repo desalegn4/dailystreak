@@ -25,6 +25,7 @@ export default async function handler(req, res) {
               row_number() OVER (ORDER BY COALESCE(w.xp, 0) DESC, p.total_xp DESC, u.name) AS rank_num
             FROM app_users u
             JOIN user_progress p ON p.user_id = u.id
+            WHERE u.profile_visibility = 'public' OR u.id = ${user.id}::uuid
             LEFT JOIN weekly_xp w ON w.user_id = u.id
           ) ranked
           WHERE rank_num <= 50 OR you

@@ -31,11 +31,18 @@ export default async function handler(req, res) {
         WHERE p.user_id = ${user.id}
       `
       const activity = await sql`
-        SELECT checkin_date::text AS activity_date
-        FROM daily_checkins
-        WHERE user_id = ${user.id}
-          AND checkin_date >= current_date - 364
-        ORDER BY checkin_date
+        SELECT
+          dc.checkin_date::text AS activity_date,
+          COUNT(fs.id)::integer AS session_count
+        FROM daily_checkins dc
+        LEFT JOIN focus_sessions fs
+          ON fs.user_id = dc.user_id
+          AND fs.status = 'completed'
+          AND fs.started_at::date = dc.checkin_date
+        WHERE dc.user_id = ${user.id}
+          AND dc.checkin_date >= current_date - 364
+        GROUP BY dc.checkin_date
+        ORDER BY dc.checkin_date
       `
       const challengeRows = await sql`
         SELECT
@@ -90,6 +97,7 @@ export default async function handler(req, res) {
           createdChallenges: Number(stats?.created_challenges || 0),
         },
         activityDates: activity.map((row) => row.activity_date),
+        activity: activity.map((row) => ({ date: row.activity_date, sessionCount: Number(row.session_count || 0) })),
         challenges: challengeRows.map((challenge) => ({
           id: challenge.id,
           title: challenge.title,

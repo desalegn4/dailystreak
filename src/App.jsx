@@ -1121,7 +1121,7 @@ export default function App() {
           <div className="profile-lifetime-grid">
             <div className="profile-lifetime-card profile-time-card"><span><Clock3 size={17} /> TOTAL STUDY TIME</span><strong>{formatStudyTime(stats.totalSeconds)}</strong><small>{stats.sessionCount} completed sessions</small></div>
             <div className="profile-lifetime-card profile-xp-card"><span><Zap size={17} /> XP EARNED</span><strong>{stats.totalXp.toLocaleString()}</strong><small>Lifetime account XP</small></div>
-            <div className="profile-lifetime-card profile-days-card"><span><CalendarDays size={17} /> ACTIVE DAYS</span><strong>{stats.activeDays.toLocaleString()}</strong><small>Days with a saved check-in</small></div>
+            <div className="profile-lifetime-card profile-days-card"><span><CalendarDays size={17} /> ACTIVE DAYS</span><strong>{stats.activeDays.toLocaleString()}</strong><small>Days with completed focus sessions</small></div>
             <div className="profile-lifetime-card profile-challenges-card"><span><Trophy size={17} /> CHALLENGES COMPLETED</span><strong>{stats.completedChallenges}</strong><small>{stats.activeChallenges} active · {stats.createdChallenges} created</small></div>
           </div>
           <div className="profile-secondary-stats">

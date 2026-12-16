@@ -15,11 +15,11 @@ export default async function handler(req, res) {
       let focusing = []
       try {
         posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
+          SELECT p.id, u.name, u.username AS handle, u.avatar_url AS "avatarUrl", p.body AS text, p.challenge_title AS challenge,
             p.photo_url AS image, p.likes, p.created_at AS "createdAt",
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((
-              SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
+              SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'avatarUrl', cu.avatar_url, 'body', c.body) ORDER BY c.created_at)
               FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
               WHERE c.post_id = p.id
                 AND NOT EXISTS (
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
           LIMIT 50
         `
         focusing = await sql`
-          SELECT u.name, u.username AS handle, c.title AS challenge, s.ends_at AS "endsAt"
+          SELECT u.name, u.username AS handle, u.avatar_url AS "avatarUrl", c.title AS challenge, s.ends_at AS "endsAt"
           FROM focus_sessions s
           JOIN app_users u ON u.id = s.user_id
           JOIN challenges c ON c.id = s.challenge_id
@@ -84,6 +84,7 @@ export default async function handler(req, res) {
           ...post,
           handle: post.handle.startsWith('@') ? post.handle : `@${post.handle}`,
           avatar: post.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+          avatarUrl: post.avatarUrl || '',
           time: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(
             -Math.max(0, Math.floor((Date.now() - new Date(post.createdAt).getTime()) / 60_000)),
             'minute',

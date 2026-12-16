@@ -15,6 +15,14 @@ export default async function handler(req, res) {
       const pageValue = Number.parseInt(req.query?.sessionsPage, 10)
       const sessionsPage = Number.isInteger(pageValue) && pageValue >= 0 ? Math.min(pageValue, 1000) : 0
       const offset = sessionsPage * 10
+      const requestedTimeZone = typeof req.query?.timeZone === 'string' ? req.query.timeZone : 'UTC'
+      let timeZone = 'UTC'
+      try {
+        new Intl.DateTimeFormat('en-US', { timeZone: requestedTimeZone }).format(new Date())
+        timeZone = requestedTimeZone
+      } catch {
+        // Ignore invalid browser time zones and use UTC as a safe fallback.
+      }
       const [stats] = await sql`
         SELECT
           p.total_xp AS total_xp,
@@ -31,14 +39,14 @@ export default async function handler(req, res) {
       `
       const activity = await sql`
         SELECT
-          started_at::date::text AS activity_date,
+          (started_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
           COUNT(*)::integer AS session_count
         FROM focus_sessions
         WHERE user_id = ${user.id}
           AND status = 'completed'
-          AND started_at >= current_date - 364
-        GROUP BY started_at::date
-        ORDER BY started_at::date
+          AND started_at >= now() - interval '366 days'
+        GROUP BY (started_at AT TIME ZONE ${timeZone})::date
+        ORDER BY (started_at AT TIME ZONE ${timeZone})::date
       `
       const challengeRows = await sql`
         SELECT

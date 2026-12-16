@@ -4635,3 +4635,43 @@ body { color: var(--ink); }
 .focus-timer-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; width:100%; }
 .focus-pause-resume { min-width:160px; min-height:48px; }
 .focus-pause-resume:disabled { opacity:.65; cursor:wait; }
+
+
+/* Short, decorative fireworks for a confirmed completed focus session. */
+.session-celebration { position: relative; isolation: isolate; }
+.session-fireworks {
+  position: absolute;
+  z-index: -1;
+  inset: -8px 0 auto;
+  height: 150px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.session-fireworks-burst {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+.session-fireworks-burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.2);
+  animation: session-firework-pop 950ms cubic-bezier(.16,.72,.25,1) both;
+  animation-delay: var(--delay);
+}
+.session-fireworks-green i { background: #62d889; }
+.session-fireworks-gold i { background: #f2c65c; }
+@keyframes session-firework-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  12% { opacity: 1; }
+  72% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(110deg) scale(.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-fireworks { display: none; }
+}

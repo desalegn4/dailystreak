@@ -1072,14 +1072,20 @@ export default function App() {
 
   function renderProfile() {
     const stats = profileProgress?.stats
-    const activityDates = new Set(profileProgress?.activityDates || [])
+    // Normalize API date values to YYYY-MM-DD so PostgreSQL date strings and
+    // timestamp-shaped values match the browser's local calendar keys.
+    const activityByDate = new Map((profileProgress?.activity || []).map((item) => [
+      String(item.date || '').slice(0, 10),
+      item,
+    ]))
     const calendarDays = Array.from({ length: 365 }, (_, index) => {
       const date = new Date()
       date.setHours(0, 0, 0, 0)
       date.setDate(date.getDate() - (364 - index))
       const key = getDateKey(date)
-      const activity = (profileProgress?.activity || []).find((item) => item.date === key)
-      return { key, active: activityDates.has(key), level: activity ? Math.min(4, Number(activity.sessionCount || 0) + 1) : 0, date }
+      const activity = activityByDate.get(key)
+      const sessionCount = Number(activity?.sessionCount || 0)
+      return { key, active: sessionCount > 0, level: sessionCount > 0 ? Math.min(4, sessionCount) : 0, date }
     })
     const joinedChallenges = profileProgress?.challenges || []
     const memberSince = profile.createdAt

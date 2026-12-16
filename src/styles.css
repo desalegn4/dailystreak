@@ -4374,3 +4374,23 @@ body { color: var(--ink); }
 .session-share-hint { color: var(--muted); }
 .session-share-error { color: #d66b5e; }
 [data-theme="dark"] .session-share-panel { --surface: #20251e; }
+
+
+/* Community post deletion confirmation */
+.delete-post-preview {
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fffefa);
+}
+.delete-post-preview strong { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.delete-post-preview p { margin: 7px 0 0; color: var(--ink); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 17px; }
+.button-danger {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 0 16px; border: 1px solid #b94b3e;
+  border-radius: 11px; background: #b94b3e; color: #fff;
+  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.button-danger:hover { background: #a63e33; border-color: #a63e33; }
+.button-danger:disabled { opacity: .55; cursor: wait; }

@@ -5,7 +5,7 @@ import { uploadSessionPhoto } from '../supabase.js'
 import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson, ApiError } from '../http.js'
 
 export default async function handler(req, res) {
-  if (!allowMethod(req, res, ['GET', 'POST'])) return
+  if (!allowMethod(req, res, ['GET', 'POST', 'DELETE'])) return
 
   try {
     const user = await requireUser(req, res)
@@ -94,6 +94,21 @@ export default async function handler(req, res) {
         })),
         focusing,
       })
+      return
+    }
+
+    if (req.method === 'DELETE') {
+      assertSameOrigin(req)
+      const body = await readJson(req, 16 * 1024)
+      const postId = typeof body.postId === 'string' ? body.postId : ''
+      if (!/^[0-9a-f-]{36}$/i.test(postId)) throw new ApiError(400, 'Post id is invalid.')
+      const [deleted] = await sql`
+        DELETE FROM community_posts
+        WHERE id = ${postId}::uuid AND user_id = ${user.id}
+        RETURNING id
+      `
+      if (!deleted) throw new ApiError(404, 'Post not found or you do not have permission to delete it.')
+      sendJson(res, 200, { id: deleted.id, deleted: true })
       return
     }
 

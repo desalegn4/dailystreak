@@ -1144,7 +1144,6 @@ export default function App() {
 
   function renderProfile() {
     const stats = profileProgress?.stats
-    // Calendar data is loaded independently so other profile queries cannot hide it.
     const activityByDate = new Map((profileCalendar?.activity || []).map((item) => [
       String(item.date || '').slice(0, 10),
       item,
@@ -1154,97 +1153,102 @@ export default function App() {
       date.setHours(0, 0, 0, 0)
       date.setDate(date.getDate() - (364 - index))
       const key = getDateKey(date)
-      const activity = activityByDate.get(key)
-      const sessionCount = Number(activity?.sessionCount || 0)
-      return { key, active: sessionCount > 0, sessionCount, level: sessionCount > 0 ? Math.min(4, sessionCount) : 0, date }
+      const sessionCount = Number(activityByDate.get(key)?.sessionCount || 0)
+      return { key, sessionCount, level: sessionCount ? Math.min(4, sessionCount) : 0, date }
     })
-    // GitHub's contribution graph starts each column on Monday.
     const calendarOffset = (calendarDays[0].date.getDay() + 6) % 7
     const calendarCells = [...Array(calendarOffset).fill(null), ...calendarDays]
-    const joinedChallenges = profileProgress?.challenges || []
     const memberSince = profile.createdAt
       ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
       : 'DailyStreak member'
+    const totalStudySeconds = Number(stats?.totalSeconds || 0)
+    const totalHours = Math.floor(totalStudySeconds / 3600)
+    const remainingMinutes = Math.floor((totalStudySeconds % 3600) / 60)
     return <>
-      <div className="profile-hero profile-hero-expanded">
-        <div className="profile-avatar-wrap">
-          {profile.avatarUrl
-            ? <img className="profile-avatar-image" src={profile.avatarUrl} alt={profile.name + ' profile'} />
-            : <Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="large" />}
-          <span className="profile-level">LVL {profile.level}</span>
-        </div>
-        <div className="profile-main">
-          <span className="eyebrow">YOUR JOURNEY SO FAR</span>
-          <h1 className="font-display">{profile.name}</h1>
-          <p>{profile.username} <span>·</span> {memberSince}</p>
-          {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-          <div className="profile-control-row">
-            <div className="profile-header-actions">
-              <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
-              <button className="button-outline profile-control-button" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
-            </div>
-            <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
-              {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
-              {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}
-            </span>
+      <section className="profile-overview">
+        <div className="profile-overview-identity">
+          <div className="profile-avatar-wrap">
+            {profile.avatarUrl
+              ? <img className="profile-avatar-image" src={profile.avatarUrl} alt={profile.name + ' profile'} />
+              : <Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="large" />}
+            <span className="profile-level">LVL {profile.level}</span>
+          </div>
+          <div className="profile-main">
+            <span className="eyebrow">YOUR DAILY JOURNEY</span>
+            <h1 className="font-display">{profile.name}</h1>
+            <p>{profile.username} <span>·</span> {memberSince}</p>
+            {profile.bio && <p className="profile-bio">{profile.bio}</p>}
           </div>
         </div>
-        <div className="profile-xp-total"><span><Sparkles size={16} /> TOTAL XP</span><strong>{(stats?.totalXp ?? profile.xp).toLocaleString()}</strong><small>Level {profile.level} explorer</small></div>
-      </div>
-
-      {profileLoading && !profileProgress && <div className="profile-loading"><span className="progress-spinner" /> Loading your saved progress…</div>}
-      {profileError && <div className="profile-error" role="alert">{profileError}<button className="text-button" onClick={() => refreshProfileProgress().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>}
-
-      {profileProgress && <>
-        <section className="profile-section">
-          <div className="profile-section-heading"><div><span className="eyebrow">THE WORK YOU'VE PUT IN</span><h2 className="font-display">Lifetime progress</h2></div><span className="profile-section-note">Real activity from your account</span></div>
-          <div className="profile-lifetime-grid">
-            <div className="profile-lifetime-card profile-time-card"><span><Clock3 size={17} /> TOTAL STUDY TIME</span><strong>{formatStudyTime(stats.totalSeconds)}</strong><small>{stats.sessionCount} completed sessions</small></div>
-            <div className="profile-lifetime-card profile-xp-card"><span><Zap size={17} /> XP EARNED</span><strong>{stats.totalXp.toLocaleString()}</strong><small>Lifetime account XP</small></div>
-            <div className="profile-lifetime-card profile-days-card"><span><CalendarDays size={17} /> ACTIVE DAYS</span><strong>{(profileCalendar?.stats?.activeDays ?? stats.activeDays).toLocaleString()}</strong><small>Days with completed focus sessions</small></div>
-            <div className="profile-lifetime-card profile-challenges-card"><span><Trophy size={17} /> CHALLENGES COMPLETED</span><strong>{stats.completedChallenges}</strong><small>{stats.activeChallenges} active · {stats.createdChallenges} created</small></div>
+        <div className="profile-control-row">
+          <div className="profile-header-actions">
+            <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
+            <button className="button-outline profile-control-button" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
           </div>
-          <div className="profile-secondary-stats">
-            <div><Flame size={16} /><strong>{stats.currentStreak} days</strong><span>Current streak</span></div>
-            <div><Award size={16} /><strong>{stats.longestStreak} days</strong><span>Longest streak</span></div>
-            <div><Target size={16} /><strong>{stats.sessionCount}</strong><span>Focus sessions</span></div>
-            <div><Clock3 size={16} /><strong>{formatStudyTime(stats.averageSeconds)}</strong><span>Average session</span></div>
-          </div>
-        </section>
-
-
-        <section className="profile-section">
-          <div className="profile-section-heading"><div><span className="eyebrow">THE GOALS YOU'RE WORKING ON</span><h2 className="font-display">Challenge progress</h2></div><button className="text-button" onClick={() => setView('challenges')}>View challenges <ArrowRight size={14} /></button></div>
-          <div className="profile-challenge-summary">
-            <div><strong>{stats.completedChallenges}</strong><span>Completed</span></div>
-            <div><strong>{stats.activeChallenges}</strong><span>In progress</span></div>
-            <div><strong>{stats.createdChallenges}</strong><span>Created</span></div>
-          </div>
-          {joinedChallenges.length ? <div className="profile-progress-challenges">{joinedChallenges.map((challenge) => <article className="profile-progress-challenge" key={challenge.id}>
-            <div className="profile-progress-challenge-top"><div><strong>{challenge.title}</strong><span>{challenge.category} · {challenge.sessionCount} sessions · {formatStudyTime(challenge.totalSeconds)}</span></div><span className={challenge.completed ? 'challenge-status-complete' : 'challenge-status-active'}>{challenge.completed ? 'Completed' : 'In progress'}</span></div>
-            <div className="profile-progress-bar"><span style={{ width: `${Math.min(100, Math.round(challenge.progress / Math.max(1, challenge.durationDays) * 100))}%` }} /></div>
-            <div className="profile-progress-challenge-foot"><span>{challenge.progress}/{challenge.durationDays} challenge days</span><span>{challenge.sessionXp.toLocaleString()} session XP</span></div>
-          </article>)}</div> : <p className="profile-empty">Your joined challenge progress will appear here once you begin.</p>}
-        </section>
-
-      </>}
-
-      <section className="profile-section profile-activity-section">
-        <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{profileCalendar?.stats?.activeDays ?? 0} active days in the last 12 months</span></div>
-        {calendarError ? <div className="profile-error" role="alert">{calendarError}<button className="text-button" onClick={() => refreshProfileCalendar().catch(() => {})}>Try again <ArrowRight size={14} /></button></div> : calendarLoading && !profileCalendar ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div> : <div className="profile-calendar-wrap">
-          <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
-          <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
-            {calendarCells.map((day, index) => day
-              ? <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` ${day.sessionCount} completed focus sessions` : ' no activity')} />
-              : <span key={`calendar-spacer-${index}`} className="activity-calendar-spacer" aria-hidden="true" />)}
-          </div>
-          <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-1" /> 1 session</span><span><i className="calendar-legend-level-2" /> 2 sessions</span><span><i className="calendar-legend-level-3" /> 3 sessions</span><span><i className="calendar-legend-level-4" /> 4+ sessions</span></div>
-        </div>}
+          <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
+            {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
+            {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}
+          </span>
+        </div>
       </section>
 
-      <section className="section-block achievement-section">
-        <SectionTitle eyebrow="COLLECTED ALONG THE WAY" title="Your achievements" />
-        <div className="achievement-grid">{achievements.map((badge) => <div key={badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}><span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span><strong>{badge.title}</strong><span>{badge.note}</span>{badge.unlocked && <i><Check size={11} /> Earned</i>}</div>)}</div>
+      {profileLoading && !profileProgress && <div className="profile-loading"><span className="progress-spinner" /> Loading your progress…</div>}
+      {profileError && <div className="profile-error" role="alert">{profileError}<button className="text-button" onClick={() => refreshProfileProgress().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>}
+
+      <section className="profile-section profile-activity-section">
+        <div className="profile-section-heading">
+          <div><span className="eyebrow">SHOW UP, DAY AFTER DAY</span><h2 className="font-display">Your activity</h2></div>
+          <span className="profile-section-note">{(profileCalendar?.stats?.activeDays ?? 0).toLocaleString()} active days · last 12 months</span>
+        </div>
+        {calendarError
+          ? <div className="profile-error" role="alert">{calendarError}<button className="text-button" onClick={() => refreshProfileCalendar().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>
+          : calendarLoading && !profileCalendar
+            ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div>
+            : <div className="profile-calendar-wrap">
+              <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
+              <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
+                {calendarCells.map((day, index) => day
+                  ? <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.sessionCount ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' no activity')} />
+                  : <span key={`calendar-spacer-${index}`} className="activity-calendar-spacer" aria-hidden="true" />)}
+              </div>
+              <div className="profile-calendar-legend">
+                <span><i className="calendar-legend-empty" /> No activity</span>
+                <span><i className="calendar-legend-level-1" /> 1 session</span>
+                <span><i className="calendar-legend-level-2" /> 2 sessions</span>
+                <span><i className="calendar-legend-level-3" /> 3 sessions</span>
+                <span><i className="calendar-legend-level-4" /> 4+ sessions</span>
+              </div>
+            </div>}
+      </section>
+
+      <section className="profile-section">
+        <div className="profile-section-heading"><div><span className="eyebrow">THE TIME YOU'VE INVESTED</span><h2 className="font-display">Your progress</h2></div></div>
+        <div className="profile-summary-grid">
+          <article className="profile-summary-card">
+            <span className="profile-summary-icon"><Clock3 size={19} /></span>
+            <span className="profile-summary-label">TOTAL STUDY TIME</span>
+            <strong>{totalHours.toLocaleString()}<small>h</small> {remainingMinutes}<small>m</small></strong>
+            <span className="profile-summary-caption">Across all completed focus sessions</span>
+          </article>
+          <article className="profile-summary-card">
+            <span className="profile-summary-icon"><CheckCircle2 size={19} /></span>
+            <span className="profile-summary-label">COMPLETED TASKS</span>
+            <strong>{Number(stats?.completedTasks || 0).toLocaleString()}</strong>
+            <span className="profile-summary-caption">Challenge check-ins completed</span>
+          </article>
+        </div>
+      </section>
+
+      <section className="profile-section profile-achievements-section">
+        <div className="profile-section-heading">
+          <div><span className="eyebrow">MILESTONES YOU'VE REACHED</span><h2 className="font-display">Achievements</h2></div>
+          <span className="profile-section-note">{achievements.filter((badge) => badge.unlocked).length} of {achievements.length} earned</span>
+        </div>
+        <div className="achievement-grid">{achievements.map((badge) => <div key={badge.key || badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}>
+          <span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span>
+          <strong>{badge.title}</strong><span>{badge.note}</span>
+          {badge.unlocked && <i><Check size={11} /> Earned</i>}
+        </div>)}</div>
       </section>
     </>
   }

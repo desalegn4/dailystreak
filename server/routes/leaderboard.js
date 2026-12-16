@@ -18,9 +18,9 @@ export default async function handler(req, res) {
               AND completed_at >= date_trunc('week', now())
             GROUP BY user_id
           )
-          SELECT name, handle, xp, streak, you
+          SELECT name, handle, avatar_url AS "avatarUrl", xp, streak, you
           FROM (
-            SELECT u.name, '@' || u.username AS handle, COALESCE(w.xp, 0) AS xp,
+            SELECT u.name, '@' || u.username AS handle, u.avatar_url, COALESCE(w.xp, 0) AS xp,
               p.streak, u.id = ${user.id}::uuid AS you,
               row_number() OVER (ORDER BY COALESCE(w.xp, 0) DESC, p.total_xp DESC, u.name) AS rank_num
             FROM app_users u
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       : await sql`
           SELECT name, handle, xp, streak, you
           FROM (
-            SELECT u.name, '@' || u.username AS handle, p.total_xp AS xp,
+            SELECT u.name, '@' || u.username AS handle, u.avatar_url, p.total_xp AS xp,
               p.streak, u.id = ${user.id}::uuid AS you,
               row_number() OVER (ORDER BY p.total_xp DESC, p.streak DESC, u.name) AS rank_num
             FROM app_users u
@@ -49,6 +49,7 @@ export default async function handler(req, res) {
         xp: Number(row.xp),
         streak: Number(row.streak),
         avatar: row.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+        avatarUrl: row.avatarUrl || '',
         you: Boolean(row.you),
       })),
     })

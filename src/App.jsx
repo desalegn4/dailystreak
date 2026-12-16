@@ -46,8 +46,8 @@ const emptyProfile = {
   createdAt: null,
 }
 
-function Avatar({ initials, size = 'normal', tone = 'lime' }) {
-  return <span className={`avatar avatar-${tone} avatar-${size}`} aria-hidden="true">{initials}</span>
+function Avatar({ initials, src = '', size = 'normal', tone = 'lime', alt = 'User avatar' }) {
+  return <span className={`avatar avatar-${tone} avatar-${size}`} aria-hidden="true">{src ? <img src={src} alt={alt} /> : initials}</span>
 }
 function ProgressRing({ value = 75, size = 58, stroke = 5, color = '#F97316' }) {
   const radius = (size - stroke) / 2
@@ -1014,16 +1014,16 @@ export default function App() {
       <div className="page-intro-row"><div><span className="eyebrow">LITTLE WINS, SHARED</span><h1 className="font-display">Community</h1><p>A good day gets even better when you share it.</p></div><button className="button-lime" onClick={() => setDialog('share-win')}><Plus size={17} /> Share a win</button></div>
       <div className="community-layout">
         <div className="feed-column">{posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
-          <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
+          <div className="feed-post-head"><Avatar initials={post.avatar} src={post.avatarUrl} alt={`${post.name}'s profile photo`} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} onClick={() => openPost(post)} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-engagement-summary" onClick={() => openPost(post)}><span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span><span>{post.comments.length ? `${post.comments.length} comments` : 'Be the first to comment'}</span></div>
           <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button>{post.handle !== profile.username && <div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu"><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></div>}</div>}</div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
-          <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
+          <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
         </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
         <aside className="community-aside">
-          {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
+          {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
           <div className="aside-card"><span className="aside-icon"><Heart size={17} /></span><h3 className="font-display">A little encouragement goes a long way</h3><p>Celebrate the effort, not just the outcome. That's how we grow together.</p><button onClick={() => setDialog('share-win')}>Share your progress <ArrowRight size={14} /></button></div>
           <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{new Set(posts.map((post) => post.handle)).size} people sharing</strong><span>Unique people in the latest community posts.</span></div>
         </aside>
@@ -1032,17 +1032,17 @@ export default function App() {
         <section className="post-detail-panel" role="dialog" aria-modal="true" aria-label="Post and comments">
           <header className="post-detail-header"><div><span className="eyebrow">COMMUNITY CONVERSATION</span><h2 className="font-display">Post</h2></div><button className="icon-btn" aria-label="Close post" onClick={() => setSelectedPostId(null)}><X size={19} /></button></header>
           <div className="post-detail-scroll">
-            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} /><div className="feed-person"><strong>{selectedPost.name}</strong><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
+            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} src={selectedPost.avatarUrl} alt={`${selectedPost.name}'s profile photo`} /><div className="feed-person"><strong>{selectedPost.name}</strong><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
             <p className="post-detail-copy">{selectedPost.text}</p>
             {selectedPost.image && <img className="post-detail-image" src={selectedPost.image} alt={`${selectedPost.name}'s session highlight`} />}
             {selectedPost.challenge && <span className="feed-challenge"><Target size={13} /> {selectedPost.challenge}</span>}
             <div className="post-detail-stats"><span><Heart size={15} fill={selectedPost.liked ? 'currentColor' : 'none'} /> {selectedPost.likes} likes</span><span><MessageCircle size={15} /> {selectedPost.comments.length} comments</span></div>
             <div className="post-detail-actions"><button className={selectedPost.liked ? 'liked' : ''} onClick={() => toggleLike(selectedPost)}><Heart size={19} fill={selectedPost.liked ? 'currentColor' : 'none'} /> {selectedPost.liked ? 'Liked' : 'Like'}</button><span>Join the conversation</span></div>
             <div className="post-detail-comments"><h3>Comments <span>{selectedPost.comments.length}</span></h3>
-              {selectedPost.comments.length ? selectedPost.comments.map((comment, index) => <div className="post-detail-comment" key={`${selectedPost.id}-detail-${index}`}><Avatar initials={comment.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="small" /><p><strong>{comment.name}</strong><span>{comment.body}</span></p></div>) : <div className="post-detail-empty"><MessageCircle size={23} /><strong>No comments yet</strong><span>Start the conversation with a kind comment.</span></div>}
+              {selectedPost.comments.length ? selectedPost.comments.map((comment, index) => <div className="post-detail-comment" key={`${selectedPost.id}-detail-${index}`}><Avatar initials={comment.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={comment.avatarUrl} alt={`${comment.name}'s profile photo`} size="small" /><p><strong>{comment.name}</strong><span>{comment.body}</span></p></div>) : <div className="post-detail-empty"><MessageCircle size={23} /><strong>No comments yet</strong><span>Start the conversation with a kind comment.</span></div>}
             </div>
           </div>
-          <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>
+          <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>
         </section>
       </div>}
     </>
@@ -1053,7 +1053,7 @@ export default function App() {
       <div className="page-intro-row"><div><span className="eyebrow">REAL PROGRESS, SHARED</span><h1 className="font-display">Community leaderboard</h1><p>See how the community is showing up. Choose weekly or all-time XP.</p></div></div>
       <div className="leaderboard-card">
         <div className="leaderboard-head"><div><h2 className="font-display">Standings</h2><p>Ranked by recorded focus-session XP.</p></div><div className="leader-tabs">{['Weekly', 'All time'].map((tab) => <button className={leaderboardTab === tab ? 'selected' : ''} key={tab} onClick={() => setLeaderboardTab(tab)}>{tab}</button>)}</div></div>
-        <div className="ranking-list">{leaderboardRows.map((person, index) => <div className={`ranking-row ${person.you ? 'ranking-you' : ''}`} key={person.handle}><span className={`rank-number ${index < 3 ? `rank-${index + 1}` : ''}`}>{index + 1}</span><Avatar initials={person.avatar} /><span className="ranking-person"><strong>{person.name}{person.you && <i>YOU</i>}</strong><small>{person.handle}</small></span><span className="ranking-streak"><Flame size={14} /> {person.streak} days</span><strong className="ranking-xp">{person.xp.toLocaleString()} <small>XP</small></strong></div>)}
+        <div className="ranking-list">{leaderboardRows.map((person, index) => <div className={`ranking-row ${person.you ? 'ranking-you' : ''}`} key={person.handle}><span className={`rank-number ${index < 3 ? `rank-${index + 1}` : ''}`}>{index + 1}</span><Avatar initials={person.avatar} src={person.avatarUrl} alt={`${person.name}'s profile photo`} /><span className="ranking-person"><strong>{person.name}{person.you && <i>YOU</i>}</strong><small>{person.handle}</small></span><span className="ranking-streak"><Flame size={14} /> {person.streak} days</span><strong className="ranking-xp">{person.xp.toLocaleString()} <small>XP</small></strong></div>)}
           {leaderboardRows.length === 0 && <div className="empty-inline">No standings are available yet. Complete a focus session to start building your score.</div>}
         </div>
       </div>
@@ -1096,7 +1096,7 @@ export default function App() {
         <div className="profile-avatar-wrap">
           {profile.avatarUrl
             ? <img className="profile-avatar-image" src={profile.avatarUrl} alt={profile.name + ' profile'} />
-            : <Avatar initials={profile.avatar} size="large" />}
+            : <Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="large" />}
           <span className="profile-level">LVL {profile.level}</span>
         </div>
         <div className="profile-main">
@@ -1192,7 +1192,7 @@ export default function App() {
         <div className="sidebar-section-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'nav-active' : ''}`} onClick={() => setView(id)}><Icon size={18} strokeWidth={view === id ? 2.4 : 1.9} /><span>{label}</span>{id === 'community' && <i className="nav-indicator" />}</button>)}</nav>
         <div className="sidebar-bottom">
-          <button className="sidebar-profile" onClick={() => setView('profile')}><Avatar initials={profile.avatar} /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
+          <button className="sidebar-profile" onClick={() => setView('profile')}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
         </div>
       </aside>
       <main className="main-shell">

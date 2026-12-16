@@ -4590,3 +4590,42 @@ body { color: var(--ink); }
     font-size: 12px;
   }
 }
+
+/* Calendar month markers and annual session count. */
+.profile-calendar-month-labels {
+  display: grid;
+  grid-template-columns: repeat(53, 14px);
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
+  gap: 4px;
+  width: max-content;
+  min-height: 16px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+.profile-calendar-month-labels span {
+  white-space: nowrap;
+  font-weight: 600;
+}
+.profile-calendar-month-labels-mobile { display: none; }
+.profile-activity-section .profile-section-note strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+}
+@media (max-width: 650px) {
+  .profile-calendar-month-labels-desktop { display: none; }
+  .profile-calendar-month-labels-mobile {
+    display: grid;
+    grid-template-columns: repeat(27, 10px);
+    grid-auto-columns: 10px;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .profile-calendar-mobile-full-year .profile-calendar-month-labels-mobile {
+    grid-template-columns: repeat(53, 10px);
+    grid-auto-columns: 10px;
+  }
+  .profile-activity-section .profile-section-note strong { font-size: 12px; }
+}

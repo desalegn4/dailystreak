@@ -1098,14 +1098,16 @@ export default function App() {
           <h1 className="font-display">{profile.name}</h1>
           <p>{profile.username} <span>·</span> {memberSince}</p>
           {profile.bio && <p className="profile-bio">{profile.bio}</p>}
-          <div className="profile-header-actions">
-            <button className="button-outline" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
-            <button className="button-outline" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
+          <div className="profile-control-row">
+            <div className="profile-header-actions">
+              <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
+              <button className="button-outline profile-control-button" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
+            </div>
+            <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
+              {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
+              {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}
+            </span>
           </div>
-          <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
-            {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
-            {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}
-          </span>
         </div>
         <div className="profile-xp-total"><span><Sparkles size={16} /> TOTAL XP</span><strong>{(stats?.totalXp ?? profile.xp).toLocaleString()}</strong><small>Level {profile.level} explorer</small></div>
       </div>

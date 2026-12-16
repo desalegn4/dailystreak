@@ -184,6 +184,9 @@ export default function App() {
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileLoadingMore, setProfileLoadingMore] = useState(false)
   const [profileError, setProfileError] = useState('')
+  const [profileCalendar, setProfileCalendar] = useState(null)
+  const [calendarError, setCalendarError] = useState('')
+  const [calendarLoading, setCalendarLoading] = useState(false)
   const [profileAvatarData, setProfileAvatarData] = useState('')
   const [activeSession, setActiveSession] = useState(null)
   const [sharingSessionId, setSharingSessionId] = useState(null)
@@ -301,6 +304,22 @@ export default function App() {
     setAchievements(rows)
     return rows
   }
+  const refreshProfileCalendar = async () => {
+    setCalendarLoading(true)
+    setCalendarError('')
+    try {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const data = await apiRequest(`/api/profile?calendarOnly=true&timeZone=${encodeURIComponent(timeZone)}`)
+      setProfileCalendar(data)
+      return data
+    } catch (error) {
+      setCalendarError(error.message || 'Could not load your activity calendar.')
+      throw error
+    } finally {
+      setCalendarLoading(false)
+    }
+  }
+
   const refreshProfileProgress = async (page = 0, append = false) => {
     if (append) setProfileLoadingMore(true)
     else setProfileLoading(true)
@@ -447,7 +466,7 @@ export default function App() {
         notify('Session saved, but challenge stats could not refresh: ' + error.message)
       }
     }
-    if (view === 'profile') refreshProfileProgress().catch(() => {})
+    if (view === 'profile') { refreshProfileProgress().catch(() => {}); refreshProfileCalendar().catch(() => {}) }
     setActiveSession(null)
     setTimerOpen(false)
   }
@@ -1121,9 +1140,8 @@ export default function App() {
 
   function renderProfile() {
     const stats = profileProgress?.stats
-    // Normalize API date values to YYYY-MM-DD so PostgreSQL date strings and
-    // timestamp-shaped values match the browser's local calendar keys.
-    const activityByDate = new Map((profileProgress?.activity || []).map((item) => [
+    // Calendar data is loaded independently so other profile queries cannot hide it.
+    const activityByDate = new Map((profileCalendar?.activity || []).map((item) => [
       String(item.date || '').slice(0, 10),
       item,
     ]))
@@ -1176,7 +1194,7 @@ export default function App() {
           <div className="profile-lifetime-grid">
             <div className="profile-lifetime-card profile-time-card"><span><Clock3 size={17} /> TOTAL STUDY TIME</span><strong>{formatStudyTime(stats.totalSeconds)}</strong><small>{stats.sessionCount} completed sessions</small></div>
             <div className="profile-lifetime-card profile-xp-card"><span><Zap size={17} /> XP EARNED</span><strong>{stats.totalXp.toLocaleString()}</strong><small>Lifetime account XP</small></div>
-            <div className="profile-lifetime-card profile-days-card"><span><CalendarDays size={17} /> ACTIVE DAYS</span><strong>{stats.activeDays.toLocaleString()}</strong><small>Days with completed focus sessions</small></div>
+            <div className="profile-lifetime-card profile-days-card"><span><CalendarDays size={17} /> ACTIVE DAYS</span><strong>{(profileCalendar?.stats?.activeDays ?? stats.activeDays).toLocaleString()}</strong><small>Days with completed focus sessions</small></div>
             <div className="profile-lifetime-card profile-challenges-card"><span><Trophy size={17} /> CHALLENGES COMPLETED</span><strong>{stats.completedChallenges}</strong><small>{stats.activeChallenges} active · {stats.createdChallenges} created</small></div>
           </div>
           <div className="profile-secondary-stats">
@@ -1187,16 +1205,6 @@ export default function App() {
           </div>
         </section>
 
-        <section className="profile-section profile-activity-section">
-          <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{stats.activeDays} active days in the last 12 months</span></div>
-          <div className="profile-calendar-wrap">
-            <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
-            <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
-              {calendarDays.map((day) => <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · ${day.level - 1} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` ${day.level - 1} completed focus sessions` : ' no activity')} />)}
-            </div>
-            <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-2" /> 1 session</span><span><i className="calendar-legend-level-3" /> 2 sessions</span><span><i className="calendar-legend-level-4" /> 3+ sessions</span></div>
-          </div>
-        </section>
 
         <section className="profile-section">
           <div className="profile-section-heading"><div><span className="eyebrow">THE GOALS YOU'RE WORKING ON</span><h2 className="font-display">Challenge progress</h2></div><button className="text-button" onClick={() => setView('challenges')}>View challenges <ArrowRight size={14} /></button></div>
@@ -1213,6 +1221,17 @@ export default function App() {
         </section>
 
       </>}
+
+      <section className="profile-section profile-activity-section">
+        <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{profileCalendar?.stats?.activeDays ?? 0} active days in the last 12 months</span></div>
+        {calendarError ? <div className="profile-error" role="alert">{calendarError}<button className="text-button" onClick={() => refreshProfileCalendar().catch(() => {})}>Try again <ArrowRight size={14} /></button></div> : calendarLoading && !profileCalendar ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div> : <div className="profile-calendar-wrap">
+          <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
+          <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
+            {calendarDays.map((day) => <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · ${day.level} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` ${day.level} completed focus sessions` : ' no activity')} />)}
+          </div>
+          <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-2" /> 1 session</span><span><i className="calendar-legend-level-3" /> 2 sessions</span><span><i className="calendar-legend-level-4" /> 3+ sessions</span></div>
+        </div>}
+      </section>
 
       <section className="section-block achievement-section">
         <SectionTitle eyebrow="COLLECTED ALONG THE WAY" title="Your achievements" />

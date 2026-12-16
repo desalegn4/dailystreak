@@ -3661,3 +3661,14 @@ body { color: var(--ink); }
   .profile-session-xp { grid-column:2 / 4; justify-self:end; margin-top:-5px; }
   .profile-error { align-items:flex-start; flex-direction:column; }
 }
+
+.profile-hero-expanded { background:var(--card,#f8faf5); border-color:var(--border); }
+.profile-hero-expanded .profile-main h1 { font-size:clamp(25px,3vw,32px); }
+.profile-hero-expanded .profile-main p { margin:5px 0 8px; font-size:12px; }
+.profile-hero-expanded .profile-main .button-outline { min-height:34px; padding:0 11px; font-size:11px; }
+.profile-xp-total strong { color:var(--text,#343b31); }
+.profile-xp-total span { color:var(--muted,#8b8f83); }
+:root[data-theme="dark"] .profile-hero-expanded { background:#1b2a21; border-color:#344638; }
+:root[data-theme="dark"] .profile-xp-total { border-color:#344638; }
+:root[data-theme="dark"] .profile-xp-total strong { color:#edf5ec; }
+:root[data-theme="dark"] .profile-xp-total span { color:#b5c5b5; }

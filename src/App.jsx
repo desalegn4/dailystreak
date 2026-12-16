@@ -174,6 +174,30 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
   )
 }
 
+function playCelebrationSound(audioContext) {
+  if (!audioContext) return
+  const play = () => {
+    const notes = [659.25, 783.99, 987.77]
+    const startAt = audioContext.currentTime
+    notes.forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator()
+      const gain = audioContext.createGain()
+      const noteStart = startAt + index * 0.12
+      oscillator.type = 'sine'
+      oscillator.frequency.setValueAtTime(frequency, noteStart)
+      gain.gain.setValueAtTime(0.0001, noteStart)
+      gain.gain.exponentialRampToValueAtTime(0.12, noteStart + 0.025)
+      gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.34)
+      oscillator.connect(gain)
+      gain.connect(audioContext.destination)
+      oscillator.start(noteStart)
+      oscillator.stop(noteStart + 0.36)
+    })
+  }
+  if (audioContext.state === 'running') play()
+  else audioContext.resume().then(play).catch(() => {})
+}
+
 export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
   const [theme, setTheme] = usePersistedState('dailystreak-theme-v2', 'dark')
@@ -237,6 +261,7 @@ export default function App() {
   const completedSessionRef = useRef(null)
   const sharingSessionRef = useRef(null)
   const startingSessionRef = useRef(false)
+  const audioContextRef = useRef(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -447,6 +472,11 @@ export default function App() {
     setDialog('session-duration')
   }
   const beginSession = async () => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!audioContextRef.current && AudioContextClass) {
+      try { audioContextRef.current = new AudioContextClass() } catch { /* Sound is a progressive enhancement. */ }
+    }
+    if (audioContextRef.current?.state === 'suspended') audioContextRef.current.resume().catch(() => {})
     const challenge = pendingSessionChallenge
     if (!challenge || startingSessionRef.current) return
     startingSessionRef.current = true
@@ -644,6 +674,7 @@ export default function App() {
         if (session.status === 'completed') {
           if (completedSessionRef.current === session.id) return
           completedSessionRef.current = session.id
+          playCelebrationSound(audioContextRef.current)
           const streakBefore = profile.streak
           const data = await refreshAccount()
           // Keep the profile's activity calendar in sync as soon as a session completes.

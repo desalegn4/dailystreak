@@ -22,21 +22,21 @@ export default async function handler(req, res) {
     const user = await requireUser(req, res)
     const sql = getDb()
 
-    await sql\`
+    await sql`
       WITH eligible(achievement_key) AS (
         SELECT 'first-spark'
         WHERE EXISTS (
           SELECT 1 FROM focus_sessions
-          WHERE user_id = \${user.id}::uuid AND status = 'completed'
+          WHERE user_id = ${user.id}::uuid AND status = 'completed'
         )
 
         UNION ALL
         SELECT 'week-warrior'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = \${user.id}::uuid AND streak >= 7)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 7)
 
         UNION ALL
         SELECT 'focus-keeper'
-        WHERE (SELECT COUNT(*) FROM focus_sessions WHERE user_id = \${user.id}::uuid AND status = 'completed') >= 5
+        WHERE (SELECT COUNT(*) FROM focus_sessions WHERE user_id = ${user.id}::uuid AND status = 'completed') >= 5
 
         UNION ALL
         SELECT 'bookworm'
@@ -44,25 +44,25 @@ export default async function handler(req, res) {
           SELECT COUNT(DISTINCT cc.checkin_date)
           FROM challenge_checkins cc
           JOIN challenges c ON c.id = cc.challenge_id
-          WHERE cc.user_id = \${user.id}::uuid AND c.category = 'Reading'
+          WHERE cc.user_id = ${user.id}::uuid AND c.category = 'Reading'
         ) >= 10
 
         UNION ALL
         SELECT 'good-company'
-        WHERE EXISTS (SELECT 1 FROM community_posts WHERE user_id = \${user.id}::uuid)
-          OR EXISTS (SELECT 1 FROM post_likes WHERE user_id = \${user.id}::uuid)
-          OR EXISTS (SELECT 1 FROM post_comments WHERE user_id = \${user.id}::uuid)
+        WHERE EXISTS (SELECT 1 FROM community_posts WHERE user_id = ${user.id}::uuid)
+          OR EXISTS (SELECT 1 FROM post_likes WHERE user_id = ${user.id}::uuid)
+          OR EXISTS (SELECT 1 FROM post_comments WHERE user_id = ${user.id}::uuid)
 
         UNION ALL
         SELECT 'thirty-day-legend'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = \${user.id}::uuid AND streak >= 30)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 30)
 
         UNION ALL
         SELECT 'perfect-month'
         WHERE (
           SELECT COUNT(*)
           FROM daily_checkins
-          WHERE user_id = \${user.id}::uuid
+          WHERE user_id = ${user.id}::uuid
             AND checkin_date >= date_trunc('month', current_date - interval '1 month')::date
             AND checkin_date < date_trunc('month', current_date)::date
         ) = EXTRACT(day FROM date_trunc('month', current_date) - interval '1 day')::integer
@@ -71,7 +71,7 @@ export default async function handler(req, res) {
         SELECT 'trailblazer'
         WHERE EXISTS (
           SELECT 1 FROM user_challenges
-          WHERE user_id = \${user.id}::uuid AND completed = true
+          WHERE user_id = ${user.id}::uuid AND completed = true
         )
 
         UNION ALL
@@ -79,26 +79,26 @@ export default async function handler(req, res) {
         WHERE (
           SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (ends_at - started_at))), 0)
           FROM focus_sessions
-          WHERE user_id = \${user.id}::uuid AND status = 'completed'
+          WHERE user_id = ${user.id}::uuid AND status = 'completed'
         ) >= 360000
 
         UNION ALL
         SELECT 'xp-hunter'
         WHERE EXISTS (
           SELECT 1 FROM user_progress
-          WHERE user_id = \${user.id}::uuid AND total_xp >= 1000
+          WHERE user_id = ${user.id}::uuid AND total_xp >= 1000
         )
       )
       INSERT INTO achievement_awards (user_id, achievement_key)
-      SELECT \${user.id}::uuid, achievement_key FROM eligible
+      SELECT ${user.id}::uuid, achievement_key FROM eligible
       ON CONFLICT (user_id, achievement_key) DO NOTHING
-    \`
+    `
 
-    const awards = await sql\`
+    const awards = await sql`
       SELECT achievement_key, awarded_at
       FROM achievement_awards
-      WHERE user_id = \${user.id}::uuid
-    \`
+      WHERE user_id = ${user.id}::uuid
+    `
     const awardMap = new Map(awards.map((award) => [award.achievement_key, award.awarded_at]))
     sendJson(res, 200, {
       achievements: definitions.map((definition) => ({

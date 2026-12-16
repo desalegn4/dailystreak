@@ -251,7 +251,19 @@ function WelcomeWave({ onComplete }) {
           initial={{ opacity: 0, scale: 0.25, rotateY: -100, rotateX: 35, y: -90 }}
           animate={{ opacity: 1, scale: [0.25, 1.18, 0.88, 1.04, 1], rotateY: [-100, 18, -8, 3, 0], rotateX: [35, -8, 4, 0, 0], y: [-90, 12, -8, 3, 0] }}
           transition={{ duration: 1.25, times: [0, 0.48, 0.68, 0.84, 1], ease: [0.22, 1, 0.36, 1] }}
-        ><span /></motion.span>
+        >
+          <span className="welcome-mascot-body">
+            <span className="welcome-mascot-eye welcome-mascot-eye-left" />
+            <span className="welcome-mascot-eye welcome-mascot-eye-right" />
+            <span className="welcome-mascot-cheek welcome-mascot-cheek-left" />
+            <span className="welcome-mascot-cheek welcome-mascot-cheek-right" />
+            <span className="welcome-mascot-mouth" />
+          </span>
+          <span className="welcome-mascot-arm welcome-mascot-arm-left" />
+          <span className="welcome-mascot-arm welcome-mascot-arm-right" />
+          <span className="welcome-mascot-foot welcome-mascot-foot-left" />
+          <span className="welcome-mascot-foot welcome-mascot-foot-right" />
+        </motion.span>
         <span className="welcome-wave-wordmark">
           {letters.map((letter, index) => <motion.span
             key={index}

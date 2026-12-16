@@ -117,8 +117,20 @@ export default async function handler(req, res) {
         WHERE s.id = ${sessionId}::uuid AND s.user_id = ${user.id} AND s.status = 'completed'
       `
       if (!session) throw new ApiError(404, 'Completed session not found.')
+      if (session.photo_path) {
+        // Treat a retry after a lost response as success when the original post exists.
+        const [existingPost] = await sql`
+          SELECT id FROM community_posts
+          WHERE session_id = ${sessionId}::uuid AND user_id = ${user.id}
+          LIMIT 1
+        `
+        if (existingPost) {
+          sendJson(res, 200, { id: existingPost.id, alreadyPosted: true })
+          return
+        }
+        throw new ApiError(409, 'This session photo is already attached to a highlight.')
+      }
       if (photoData) {
-        if (session.photo_path) throw new ApiError(409, 'This session already has a photo highlight.')
         const uploaded = await uploadSessionPhoto({ userId: user.id, sessionId, data: photoData })
         photoPath = uploaded.path
         photoUrl = uploaded.url

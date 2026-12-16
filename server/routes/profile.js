@@ -53,7 +53,7 @@ export default async function handler(req, res) {
           ON fs.user_id = ${user.id}
           AND fs.status = 'completed'
           AND fs.started_at::date = activity_days.activity_date
-        GROUP BY activity_days.activity_date
+        GROUP BY activity_days.activity_date, activity_days.has_xp
         ORDER BY activity_days.activity_date
       `
       const challengeRows = await sql`

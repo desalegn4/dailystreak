@@ -1449,7 +1449,8 @@ export default function App() {
 
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>
         <div className="session-celebration">
-          <div <SessionFireworks />\n          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
+          <SessionFireworks />
+          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
           <p className="dialog-lead">You showed up. That counts.</p>
           <p className="session-completed-duration">{formatStudyTime(Math.max(0, Number(activeSession?.focusedSeconds) || Math.round((activeSession?.endsAt - activeSession?.startedAt) / 1000)))} of focused work</p>
           <div className="checkin-reward">

@@ -75,9 +75,7 @@ export default async function handler(req, res) {
           (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
           (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (s.ends_at - s.started_at))), 0)::bigint
              FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,
-          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND uc.completed) AS completed_challenges,
-          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND NOT uc.completed) AS active_challenges,
-          (SELECT COUNT(*)::integer FROM challenges c WHERE c.created_by = ${user.id}) AS created_challenges
+          (SELECT COUNT(*)::integer FROM challenge_checkins cc WHERE cc.user_id = ${user.id}) AS completed_tasks
         FROM user_progress p WHERE p.user_id = ${user.id}
       `),
       runSection('challenge progress', () => sql`
@@ -117,9 +115,7 @@ export default async function handler(req, res) {
         sessionCount,
         totalSeconds,
         averageSeconds: sessionCount ? Math.round(totalSeconds / sessionCount) : 0,
-        completedChallenges: Number(stats?.completed_challenges || 0),
-        activeChallenges: Number(stats?.active_challenges || 0),
-        createdChallenges: Number(stats?.created_challenges || 0),
+        completedTasks: Number(stats?.completed_tasks || 0),
       },
       challenges: challengeRows.map((challenge) => ({
         id: challenge.id, title: challenge.title, category: challenge.category,

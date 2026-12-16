@@ -442,6 +442,7 @@ export default function App() {
         notify('Session saved, but challenge stats could not refresh: ' + error.message)
       }
     }
+    if (view === 'profile') refreshProfileProgress().catch(() => {})
     setActiveSession(null)
     setTimerOpen(false)
   }
@@ -770,6 +771,8 @@ export default function App() {
       await apiRequest('/api/auth/logout', { method: 'POST' })
       setSignedIn(false)
       setProfile(emptyProfile)
+      setProfileProgress(null)
+      setProfileAvatarData('')
       setChallenges([])
       setActivityDays([])
       setPosts([])
@@ -1133,7 +1136,7 @@ export default function App() {
         <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{activeSession?.status === 'running' && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}</nav>
+      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}<button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={20} /><span>Profile</span></button></nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
       <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time"><div className="form-dialog focus-duration-dialog"><p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p><label className="field-label">Session length<select value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Number(event.target.value))}>{[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`}</option>)}</select></label><button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button></div></Dialog>

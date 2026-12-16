@@ -110,22 +110,74 @@ export default async function handler(req, res) {
         `
       } catch (error) {
         if (error.code !== '42P01') throw error
-        posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
-            CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
-            p.photo_url AS image, p.likes, p.created_at AS "createdAt",
-            EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
-            COALESCE((
-              SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
-              FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
-              WHERE c.post_id = p.id AND (cu.profile_visibility = 'public' OR cu.id = ${user.id})
-            ), '[]'::jsonb) AS comments
-          FROM community_posts p JOIN app_users u ON u.id = p.user_id
-          LEFT JOIN challenges c ON c.id = p.challenge_id
-          WHERE u.profile_visibility = 'public' OR p.user_id = ${user.id}
-          ORDER BY p.created_at DESC LIMIT 50
-        `
-        focusing = []
+        // If the activity migration is not installed yet, preserve the existing feed.
+        // Keep block enforcement whenever migration 006 is present.
+        try {
+          posts = await sql`
+            SELECT p.id, u.name, u.username AS handle,
+              CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
+              CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
+              p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+              EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
+              COALESCE((
+                SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', cm.body) ORDER BY cm.created_at)
+                FROM post_comments cm JOIN app_users cu ON cu.id = cm.user_id
+                WHERE cm.post_id = p.id
+                  AND (cu.profile_visibility = 'public' OR cu.id = ${user.id})
+                  AND NOT EXISTS (
+                    SELECT 1 FROM user_blocks b
+                    WHERE (b.blocker_id = ${user.id} AND b.blocked_id = cm.user_id)
+                       OR (b.blocker_id = cm.user_id AND b.blocked_id = ${user.id})
+                  )
+              ), '[]'::jsonb) AS comments
+            FROM community_posts p
+            JOIN app_users u ON u.id = p.user_id
+            LEFT JOIN challenges c ON c.id = p.challenge_id
+            WHERE (u.profile_visibility = 'public' OR p.user_id = ${user.id})
+              AND NOT EXISTS (
+                SELECT 1 FROM user_blocks b
+                WHERE (b.blocker_id = ${user.id} AND b.blocked_id = p.user_id)
+                   OR (b.blocker_id = p.user_id AND b.blocked_id = ${user.id})
+              )
+            ORDER BY p.created_at DESC
+            LIMIT 50
+          `
+          focusing = await sql`
+            SELECT u.name, u.username AS handle, 'Focus session in progress' AS challenge, s.ends_at AS "endsAt"
+            FROM focus_sessions s JOIN app_users u ON u.id = s.user_id
+            WHERE s.status = 'active' AND s.ends_at > now()
+              AND (u.profile_visibility = 'public' OR u.id = ${user.id})
+              AND NOT EXISTS (
+                SELECT 1 FROM user_blocks b
+                WHERE (b.blocker_id = ${user.id} AND b.blocked_id = s.user_id)
+                   OR (b.blocker_id = s.user_id AND b.blocked_id = ${user.id})
+              )
+            ORDER BY s.started_at DESC
+            LIMIT 20
+          `
+        } catch (safetyError) {
+          if (safetyError.code !== '42P01') throw safetyError
+          // Migration 006 is also pending; privacy filtering remains enforced.
+          posts = await sql`
+            SELECT p.id, u.name, u.username AS handle,
+              CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
+              CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
+              p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+              EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
+              COALESCE((
+                SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', cm.body) ORDER BY cm.created_at)
+                FROM post_comments cm JOIN app_users cu ON cu.id = cm.user_id
+                WHERE cm.post_id = p.id AND (cu.profile_visibility = 'public' OR cu.id = ${user.id})
+              ), '[]'::jsonb) AS comments
+            FROM community_posts p
+            JOIN app_users u ON u.id = p.user_id
+            LEFT JOIN challenges c ON c.id = p.challenge_id
+            WHERE u.profile_visibility = 'public' OR p.user_id = ${user.id}
+            ORDER BY p.created_at DESC
+            LIMIT 50
+          `
+          focusing = []
+        }
         activities = []
       }
       if (!Array.isArray(posts)) posts = posts?.rows || []

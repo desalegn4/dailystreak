@@ -978,7 +978,7 @@ export default function App() {
     notify('Profile updated.')
   }
   const pageTitle = navigation.find((item) => item.id === view)?.label || (view === 'profile' ? 'Your profile' : 'Not found')
-  const sessionRemainingMs = activeSession ? getRemainingMs(activeSession, clockNow) : 0
+  const sessionRemainingMs = activeSession ? (activeSession.status === 'paused' ? Math.max(0, Number(activeSession.remainingSeconds) || 0) * 1000 : getRemainingMs(activeSession, clockNow)) : 0
   const openedChallenge = activeChallenge ? challenges.find((item) => item.id === activeChallenge.id) || activeChallenge : null
 
   function renderDashboard() {
@@ -995,7 +995,7 @@ export default function App() {
     const activeDaysThisWeek = weekDates.filter((date) => activityDays.includes(getDateKey(date))).length
     const activeChallenge = activeSession ? challenges.find((item) => item.id === activeSession.challengeId) : null
     const focusAction = () => {
-      if (activeSession?.status === 'running' && activeChallenge) {
+      if (['running', 'paused'].includes(activeSession?.status) && activeChallenge) {
         openChallenge(activeChallenge)
         return
       }
@@ -1022,8 +1022,8 @@ export default function App() {
         <button className="home-focus-cta" onClick={focusAction}>
           <span className="home-focus-icon"><Zap size={20} fill="currentColor" /></span>
           <span className="home-focus-copy">
-            <strong>{activeSession?.status === 'running' ? 'Return to your session' : featured ? 'Continue your challenge' : 'Choose your first challenge'}</strong>
-            <small>{activeSession?.status === 'running' ? formatCountdown(sessionRemainingMs) + ' remaining · your focus is waiting' : featured ? featured.title + ' · pick up where you left off' : 'Set a personal goal and start building your rhythm'}</small>
+            <strong>{['running', 'paused'].includes(activeSession?.status) ? (activeSession.status === 'paused' ? 'Resume your session' : 'Return to your session') : featured ? 'Continue your challenge' : 'Choose your first challenge'}</strong>
+            <small>{['running', 'paused'].includes(activeSession?.status) ? (activeSession.status === 'paused' ? 'Paused · your progress is saved' : formatCountdown(sessionRemainingMs) + ' remaining · your focus is waiting') : featured ? featured.title + ' · pick up where you left off' : 'Set a personal goal and start building your rhythm'}</small>
           </span>
           <ArrowRight className="home-focus-arrow" size={19} />
         </button>

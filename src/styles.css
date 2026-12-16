@@ -4629,3 +4629,9 @@ body { color: var(--ink); }
   }
   .profile-activity-section .profile-section-note strong { font-size: 12px; }
 }
+
+
+/* Focus timer pause/resume controls */
+.focus-timer-actions { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; width:100%; }
+.focus-pause-resume { min-width:160px; min-height:48px; }
+.focus-pause-resume:disabled { opacity:.65; cursor:wait; }

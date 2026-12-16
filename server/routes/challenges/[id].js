@@ -6,13 +6,7 @@ export default async function handler(req, res) {
   if (!allowMethod(req, res, ['GET', 'DELETE'])) return
 
   try {
-    assertSameOrigin(req)
     const user = await requireUser(req, res)
-    const challengeId = req.query?.id
-    if (typeof challengeId !== 'string' || !challengeId.trim() || challengeId.length > 128) {
-      throw new ApiError(400, 'Challenge id is invalid.')
-    }
-
     const challengeId = req.query?.id
     if (typeof challengeId !== 'string' || !challengeId.trim() || challengeId.length > 128) {
       throw new ApiError(400, 'Challenge id is invalid.')
@@ -21,42 +15,42 @@ export default async function handler(req, res) {
     const sql = getDb()
 
     if (req.method === 'GET') {
-      const [challenge] = await sql\`
+      const [challenge] = await sql`
         SELECT c.id, c.title, c.duration_days AS "durationDays",
           COALESCE(uc.progress, 0) AS progress,
           COALESCE(uc.completed, false) AS completed
         FROM challenges c
         JOIN user_challenges uc ON uc.challenge_id = c.id
-          AND uc.user_id = \${user.id} AND uc.joined
-        WHERE c.id = \${challengeId}
-          AND (c.created_by IS NULL OR c.created_by = \${user.id})
+          AND uc.user_id = ${user.id} AND uc.joined
+        WHERE c.id = ${challengeId}
+          AND (c.created_by IS NULL OR c.created_by = ${user.id})
         LIMIT 1
-      \`
+      `
       if (!challenge) throw new ApiError(404, 'Challenge not found.')
 
-      const checkins = await sql\`
+      const checkins = await sql`
         SELECT checkin_date::text AS date
         FROM challenge_checkins
-        WHERE user_id = \${user.id} AND challenge_id = \${challengeId}
+        WHERE user_id = ${user.id} AND challenge_id = ${challengeId}
         ORDER BY checkin_date DESC
-      \`
-      const sessions = await sql\`
+      `
+      const sessions = await sql`
         SELECT id, started_at AS "startedAt", ends_at AS "endsAt",
           completed_at AS "completedAt", xp_awarded AS "xpAwarded"
         FROM focus_sessions
-        WHERE user_id = \${user.id} AND challenge_id = \${challengeId}
+        WHERE user_id = ${user.id} AND challenge_id = ${challengeId}
           AND status = 'completed'
         ORDER BY completed_at DESC
         LIMIT 50
-      \`
-      const [totals] = await sql\`
+      `
+      const [totals] = await sql`
         SELECT COUNT(*)::integer AS "sessionCount",
           COALESCE(SUM(EXTRACT(EPOCH FROM (ends_at - started_at))), 0)::bigint AS "totalSeconds",
           COALESCE(SUM(xp_awarded), 0)::integer AS "totalXp"
         FROM focus_sessions
-        WHERE user_id = \${user.id} AND challenge_id = \${challengeId}
+        WHERE user_id = ${user.id} AND challenge_id = ${challengeId}
           AND status = 'completed'
-      \`
+      `
 
       sendJson(res, 200, {
         challenge,
@@ -75,6 +69,7 @@ export default async function handler(req, res) {
       return
     }
 
+    assertSameOrigin(req)
     const [activeSession] = await sql`
       SELECT id FROM focus_sessions
       WHERE challenge_id = ${challengeId}

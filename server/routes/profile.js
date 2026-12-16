@@ -31,30 +31,15 @@ export default async function handler(req, res) {
         WHERE p.user_id = ${user.id}
       `
       const activity = await sql`
-        WITH activity_days AS (
-          SELECT activity_date, BOOL_OR(has_xp) AS has_xp
-          FROM (
-            SELECT checkin_date AS activity_date, true AS has_xp
-            FROM daily_checkins
-            WHERE user_id = ${user.id} AND checkin_date >= current_date - 364
-            UNION ALL
-            SELECT activity_date, false AS has_xp
-            FROM login_activity
-            WHERE user_id = ${user.id} AND activity_date >= current_date - 364
-          ) recorded_days
-          GROUP BY activity_date
-        )
         SELECT
-          activity_days.activity_date::text AS activity_date,
-          activity_days.has_xp,
-          COUNT(fs.id)::integer AS session_count
-        FROM activity_days
-        LEFT JOIN focus_sessions fs
-          ON fs.user_id = ${user.id}
-          AND fs.status = 'completed'
-          AND fs.started_at::date = activity_days.activity_date
-        GROUP BY activity_days.activity_date, activity_days.has_xp
-        ORDER BY activity_days.activity_date
+          started_at::date::text AS activity_date,
+          COUNT(*)::integer AS session_count
+        FROM focus_sessions
+        WHERE user_id = ${user.id}
+          AND status = 'completed'
+          AND started_at >= current_date - 364
+        GROUP BY started_at::date
+        ORDER BY started_at::date
       `
       const challengeRows = await sql`
         SELECT
@@ -109,7 +94,7 @@ export default async function handler(req, res) {
           createdChallenges: Number(stats?.created_challenges || 0),
         },
         activityDates: activity.map((row) => row.activity_date),
-        activity: activity.map((row) => ({ date: row.activity_date, hasXp: Boolean(row.has_xp), sessionCount: Number(row.session_count || 0) })),
+        activity: activity.map((row) => ({ date: row.activity_date, sessionCount: Number(row.session_count || 0) })),
         challenges: challengeRows.map((challenge) => ({
           id: challenge.id,
           title: challenge.title,

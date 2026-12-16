@@ -1195,6 +1195,26 @@ export default function App() {
     const mobileCalendarOffset = (mobileCalendarDays[0]?.date.getDay() + 6) % 7
     const mobileCalendarCells = [...Array(mobileCalendarOffset).fill(null), ...mobileCalendarDays]
     const visibleMobileCalendarCells = showFullMobileCalendar ? calendarCells : mobileCalendarCells
+    const sessionsThisYear = calendarDays.reduce((total, day) => total + day.sessionCount, 0)
+    const getMonthLabels = (days, offset) => {
+      const seenMonths = new Set()
+      return days.reduce((labels, day, index) => {
+        const monthKey = `${day.date.getFullYear()}-${day.date.getMonth()}`
+        if (!seenMonths.has(monthKey)) {
+          seenMonths.add(monthKey)
+          labels.push({
+            label: day.date.toLocaleDateString(undefined, { month: 'short' }),
+            column: Math.floor((offset + index) / 7) + 1,
+          })
+        }
+        return labels
+      }, [])
+    }
+    const desktopMonthLabels = getMonthLabels(calendarDays, calendarOffset)
+    const mobileMonthLabels = getMonthLabels(
+      showFullMobileCalendar ? calendarDays : mobileCalendarDays,
+      showFullMobileCalendar ? calendarOffset : mobileCalendarOffset,
+    )
     const memberSince = profile.createdAt
       ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
       : 'DailyStreak member'
@@ -1235,14 +1255,19 @@ export default function App() {
       <section className="profile-section profile-activity-section">
         <div className="profile-section-heading">
           <div><span className="eyebrow">SHOW UP, DAY AFTER DAY</span><h2 className="font-display">Your activity</h2></div>
-          <span className="profile-section-note">{(profileCalendar?.stats?.activeDays ?? 0).toLocaleString()} active days · last 12 months</span>
+          <span className="profile-section-note"><strong>{sessionsThisYear.toLocaleString()} sessions this year</strong></span>
         </div>
         {calendarError
           ? <div className="profile-error" role="alert">{calendarError}<button className="text-button" onClick={() => refreshProfileCalendar().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>
           : calendarLoading && !profileCalendar
             ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div>
             : <div className={`profile-calendar-wrap ${showFullMobileCalendar ? 'profile-calendar-mobile-full-year' : ''}`}>
-              <div className="profile-calendar-months"><span className="calendar-range-desktop">12 months ago</span><span className="calendar-range-mobile">{showFullMobileCalendar ? '12 months ago' : '6 months ago'}</span><span>Today</span></div>
+              <div className="profile-calendar-month-labels profile-calendar-month-labels-desktop" aria-hidden="true">
+                {desktopMonthLabels.map((month, index) => <span key={`desktop-month-${index}`} style={{ gridColumnStart: month.column }}>{month.label}</span>)}
+              </div>
+              <div className="profile-calendar-month-labels profile-calendar-month-labels-mobile" aria-hidden="true">
+                {mobileMonthLabels.map((month, index) => <span key={`mobile-month-${index}`} style={{ gridColumnStart: month.column }}>{month.label}</span>)}
+              </div>
               <div className="profile-calendar-grid profile-calendar-grid-desktop" aria-label="Completed focus session activity for the last 12 months">
                 {calendarCells.map((day, index) => day
                   ? <span
@@ -1274,13 +1299,6 @@ export default function App() {
                   {showFullMobileCalendar ? 'Show 6 months' : 'View full year'}
                   {showFullMobileCalendar ? <ChevronDown size={14} /> : <ArrowRight size={14} />}
                 </button>
-              </div>
-              <div className="profile-calendar-legend">
-                <span><i className="calendar-legend-empty" /> No activity</span>
-                <span><i className="calendar-legend-level-1" /> 1 session</span>
-                <span><i className="calendar-legend-level-2" /> 2 sessions</span>
-                <span><i className="calendar-legend-level-3" /> 3 sessions</span>
-                <span><i className="calendar-legend-level-4" /> 4+ sessions</span>
               </div>
             </div>}
       </section>

@@ -306,7 +306,8 @@ export default function App() {
     else setProfileLoading(true)
     setProfileError('')
     try {
-      const data = await apiRequest(`/api/profile?sessionsPage=${page}`)
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const data = await apiRequest(`/api/profile?sessionsPage=${page}&timeZone=${encodeURIComponent(timeZone)}`)
       setProfile((current) => ({ ...current, ...data.profile }))
       setProfileProgress((current) => append && current
         ? { ...data, sessions: [...current.sessions, ...data.sessions] }
@@ -576,6 +577,8 @@ export default function App() {
           completedSessionRef.current = session.id
           const streakBefore = profile.streak
           const data = await refreshAccount()
+          // Keep the profile's activity calendar in sync as soon as a session completes.
+          refreshProfileProgress().catch(() => {})
           if (!active) return
           setTimerOpen(false)
           setActiveSession({
@@ -631,11 +634,24 @@ export default function App() {
   useEffect(() => {
     if (!signedIn || view !== 'profile') return undefined
     let active = true
+    // Refresh activity after local midnight so the rolling 12-month calendar
+    // stays aligned with the user's current day while the profile is open.
+    let lastLocalDate = new Date().toLocaleDateString()
     refreshProfileProgress().catch(() => {})
     refreshAchievements().catch((error) => {
       if (active) notify(`Could not load achievements: ${error.message}`)
     })
-    return () => { active = false }
+    const midnightRefresh = window.setInterval(() => {
+      const currentLocalDate = new Date().toLocaleDateString()
+      if (currentLocalDate !== lastLocalDate) {
+        lastLocalDate = currentLocalDate
+        refreshProfileProgress().catch(() => {})
+      }
+    }, 30000)
+    return () => {
+      active = false
+      window.clearInterval(midnightRefresh)
+    }
   }, [signedIn, view])
 
   useEffect(() => {

@@ -4484,3 +4484,46 @@ body { color: var(--ink); }
   .profile-calendar-grid > span { width: 10px; min-width: 10px; height: 10px; }
   .profile-calendar-legend { gap: 10px 12px; }
 }
+
+/* Final profile calendar layout: keep each week as a column and each weekday
+   as a row. Explicit sizing prevents older responsive overrides from
+   collapsing the contribution grid into a row-major list. */
+.profile-activity-section .profile-calendar-wrap {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+}
+.profile-activity-section .profile-calendar-grid {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-template-columns: repeat(53, 14px) !important;
+  grid-template-rows: repeat(7, 14px) !important;
+  grid-auto-columns: 14px !important;
+  grid-auto-rows: 14px !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  gap: 4px !important;
+}
+.profile-activity-section .profile-calendar-grid > span {
+  display: block !important;
+  width: 14px !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  aspect-ratio: 1 / 1;
+}
+@media (max-width: 650px) {
+  .profile-activity-section .profile-calendar-grid {
+    grid-template-columns: repeat(53, 10px) !important;
+    grid-template-rows: repeat(7, 10px) !important;
+    grid-auto-columns: 10px !important;
+    grid-auto-rows: 10px !important;
+    gap: 3px !important;
+  }
+  .profile-activity-section .profile-calendar-grid > span {
+    width: 10px !important;
+    min-width: 10px !important;
+    height: 10px !important;
+  }
+}

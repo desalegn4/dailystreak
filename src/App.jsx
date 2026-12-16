@@ -100,6 +100,45 @@ function toClientSession(session) {
   }
 }
 
+function formatStudyTime(totalSeconds = 0) {
+  const minutes = Math.floor(Math.max(0, totalSeconds) / 60)
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  if (hours === 0) return remainingMinutes + 'm'
+  if (remainingMinutes === 0) return hours + 'h'
+  return hours + 'h ' + remainingMinutes + 'm'
+}
+
+function getChallengeStreaks(dateKeys = []) {
+  const sorted = [...new Set(dateKeys)].sort()
+  if (!sorted.length) return { current: 0, longest: 0 }
+  const dayMs = 86400000
+  let longest = 1
+  let run = 1
+  for (let index = 1; index < sorted.length; index += 1) {
+    const previous = Date.parse(sorted[index - 1] + 'T00:00:00Z')
+    const currentDate = Date.parse(sorted[index] + 'T00:00:00Z')
+    run = currentDate - previous === dayMs ? run + 1 : 1
+    longest = Math.max(longest, run)
+  }
+  const today = getDateKey(new Date())
+  const yesterdayDate = new Date()
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1)
+  const yesterday = getDateKey(yesterdayDate)
+  const latest = sorted[sorted.length - 1]
+  let current = 0
+  if (latest === today || latest === yesterday) {
+    current = 1
+    for (let index = sorted.length - 1; index > 0; index -= 1) {
+      const previous = Date.parse(sorted[index - 1] + 'T00:00:00Z')
+      const next = Date.parse(sorted[index] + 'T00:00:00Z')
+      if (next - previous !== dayMs) break
+      current += 1
+    }
+  }
+  return { current, longest }
+}
+
 function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete, session, remainingMs }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
@@ -154,6 +193,9 @@ export default function App() {
   const [toast, setToast] = useState('')
   const [dialog, setDialog] = useState('')
   const [activeChallenge, setActiveChallenge] = useState(null)
+  const [challengeProgress, setChallengeProgress] = useState(null)
+  const [challengeProgressLoading, setChallengeProgressLoading] = useState(false)
+  const [challengeProgressError, setChallengeProgressError] = useState('')
   const [pendingGroup, setPendingGroup] = useState(null)
   const [leaderboardTab, setLeaderboardTab] = useState('Weekly')
   const [commentInputs, setCommentInputs] = useState({})
@@ -281,15 +323,28 @@ export default function App() {
       })
     return () => { active = false }
   }, [])
-  const openChallenge = (challenge) => { setActiveChallenge(challenge); setDialog('challenge') }
+  const openChallenge = async (challenge) => {
+    setActiveChallenge(challenge)
+    setChallengeProgress(null)
+    setChallengeProgressError('')
+    setChallengeProgressLoading(true)
+    setDialog('challenge')
+    try {
+      const data = await apiRequest('/api/challenges/' + encodeURIComponent(challenge.id))
+      setChallengeProgress(data)
+    } catch (error) {
+      setChallengeProgressError(error.message || 'Could not load this challenge’s progress.')
+    } finally {
+      setChallengeProgressLoading(false)
+    }
+  }
   const joinChallenge = async (item) => {
     try {
       await apiRequest('/api/challenges/join', { method: 'POST', body: { challengeId: item.id } })
       await refreshAccount()
       const joinedChallenge = { ...item, joined: true }
-      setActiveChallenge(joinedChallenge)
-      setDialog('challenge')
       notify(`You're in! ${item.title} added to your path.`)
+      await openChallenge(joinedChallenge)
     } catch (error) {
       notify(error.message)
     }
@@ -349,6 +404,14 @@ export default function App() {
         // The session rewards are already saved when the celebration appears.
         // Always let the user dismiss the celebration, even if dismissal sync fails.
         notify(`Session saved. The close action could not sync yet: ${error.message}`)
+      }
+    }
+    if (activeChallenge?.id === session?.challengeId) {
+      try {
+        const data = await apiRequest('/api/challenges/' + encodeURIComponent(session.challengeId))
+        setChallengeProgress(data)
+      } catch (error) {
+        notify('Session saved, but challenge stats could not refresh: ' + error.message)
       }
     }
     setActiveSession(null)
@@ -946,7 +1009,7 @@ export default function App() {
       <Dialog open={activeSession?.status === 'running' && timerOpen} onClose={() => setTimerOpen(false)} title="You're in focus mode" fullscreen>{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}</Dialog>
 
       <Dialog open={dialog === 'challenge'} onClose={closeDialog} title={openedChallenge?.title || 'Challenge details'}>
-        {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Choose focus time'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Choose a focus duration that works for you. Your session is saved to your account.</p></div>}
+        {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{challengeProgressLoading && <div className="challenge-progress-loading"><span className="progress-spinner" /> Loading your saved progress…</div>}{challengeProgressError && <p className="form-error" role="alert">{challengeProgressError}</p>}{challengeProgress && <section className="challenge-history" aria-label="Your challenge progress"><div className="challenge-history-heading"><div><span className="eyebrow">YOUR REAL ACTIVITY</span><h3 className="font-display">Progress overview</h3></div><span className="challenge-history-count">{challengeProgress.stats.sessionCount} sessions</span></div><div className="challenge-metric-grid"><div className="challenge-metric"><Clock3 size={17}/><strong>{formatStudyTime(challengeProgress.stats.totalSeconds)}</strong><span>Time studied</span></div><div className="challenge-metric"><Sparkles size={17}/><strong>{challengeProgress.stats.totalXp.toLocaleString()} XP</strong><span>XP earned</span></div><div className="challenge-metric"><CalendarDays size={17}/><strong>{challengeProgress.stats.activeDays}</strong><span>Days completed</span></div><div className="challenge-metric"><Flame size={17}/><strong>{getChallengeStreaks(challengeProgress.checkinDates).current} days</strong><span>Current streak</span></div><div className="challenge-metric"><Award size={17}/><strong>{getChallengeStreaks(challengeProgress.checkinDates).longest} days</strong><span>Longest streak</span></div><div className="challenge-metric"><Target size={17}/><strong>{challengeProgress.stats.sessionCount ? (challengeProgress.stats.totalSeconds / challengeProgress.stats.sessionCount / 60).toFixed(0) + 'm' : '—'}</strong><span>Avg. session</span></div></div><div className="challenge-activity-block"><div className="challenge-history-subhead"><strong>Completed days</strong><span>{challengeProgress.stats.activeDays} recorded</span></div><div className="challenge-activity-calendar">{Array.from({ length: 28 }, (_, index) => { const date = new Date(); date.setHours(0,0,0,0); date.setDate(date.getDate() - (27 - index)); const key = getDateKey(date); const done = challengeProgress.checkinDates.includes(key); return <span key={key} className={done ? 'is-complete' : ''} title={key} aria-label={key + ': ' + (done ? 'completed' : 'no check-in')}>{done ? <Check size={11}/> : ''}</span> })}</div></div><div className="challenge-session-history"><div className="challenge-history-subhead"><strong>Recent focus sessions</strong><span>Latest {Math.min(10, challengeProgress.sessions.length)}</span></div>{challengeProgress.sessions.length ? challengeProgress.sessions.slice(0,10).map((session) => <div className="challenge-session-row" key={session.id}><span className="challenge-session-icon"><Clock3 size={15}/></span><span className="challenge-session-date"><strong>{new Date(session.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</strong><small>{new Date(session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</small></span><strong className="challenge-session-duration">{formatStudyTime((new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000)}</strong><span className="challenge-session-xp">+{session.xpAwarded} XP</span></div>) : <p className="challenge-history-empty">No completed focus sessions yet. Your finished sessions will appear here.</p>}</div></section>}{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Choose focus time'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Choose a focus duration that works for you. Your session is saved to your account.</p></div>}
       </Dialog>
 
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>

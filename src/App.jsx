@@ -319,11 +319,11 @@ export default function App() {
           date: String(item.date || '').slice(0, 10),
           sessionCount: Math.max(0, Number(item.sessionCount) || 0),
         }))
-        .filter((item) => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date))
+        .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date))
       const normalizedDates = [...new Set([
         ...activityDates.map((date) => String(date || '').slice(0, 10)),
         ...normalizedActivity.map((item) => item.date),
-      ])].filter((date) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date))
+      ])].filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date))
       const normalizedCounts = new Map(normalizedActivity.map((item) => [item.date, item.sessionCount]))
       const normalized = {
         ...data,
@@ -1178,7 +1178,7 @@ export default function App() {
     // day visible even if a response is missing per-day count metadata.
     for (const date of profileCalendar?.activityDates || []) {
       const key = String(date || '').slice(0, 10)
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(key) && !activityByDate.has(key)) activityByDate.set(key, 1)
+      if (/^\d{4}-\d{2}-\d{2}$/.test(key) && !activityByDate.has(key)) activityByDate.set(key, 1)
     }
     const today = new Date()
     const calendarDays = Array.from({ length: 365 }, (_, index) => {

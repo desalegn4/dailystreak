@@ -177,23 +177,57 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
 function playCelebrationSound(audioContext) {
   if (!audioContext) return
   const play = () => {
-    const notes = [659.25, 783.99, 987.77]
-    const startAt = audioContext.currentTime
-    notes.forEach((frequency, index) => {
+    const startAt = audioContext.currentTime + 0.035
+    const melody = [
+      { note: 784, at: 0, length: 0.16 },
+      { note: 988, at: 0.13, length: 0.16 },
+      { note: 1175, at: 0.26, length: 0.2 },
+      { note: 1568, at: 0.43, length: 0.34 },
+      { note: 1175, at: 0.69, length: 0.15 },
+      { note: 1568, at: 0.82, length: 0.18 },
+      { note: 2093, at: 0.98, length: 0.48 },
+    ]
+
+    const playTone = (frequency, at, length, type = 'triangle', volume = 0.11) => {
       const oscillator = audioContext.createOscillator()
-      const gain = audioContext.createGain()
-      const noteStart = startAt + index * 0.12
-      oscillator.type = 'sine'
+      const envelope = audioContext.createGain()
+      const noteStart = startAt + at
+      oscillator.type = type
       oscillator.frequency.setValueAtTime(frequency, noteStart)
-      gain.gain.setValueAtTime(0.0001, noteStart)
-      gain.gain.exponentialRampToValueAtTime(0.12, noteStart + 0.025)
-      gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.34)
-      oscillator.connect(gain)
-      gain.connect(audioContext.destination)
+      envelope.gain.setValueAtTime(0.0001, noteStart)
+      envelope.gain.exponentialRampToValueAtTime(volume, noteStart + 0.018)
+      envelope.gain.exponentialRampToValueAtTime(0.0001, noteStart + length)
+      oscillator.connect(envelope)
+      envelope.connect(audioContext.destination)
       oscillator.start(noteStart)
-      oscillator.stop(noteStart + 0.36)
+      oscillator.stop(noteStart + length + 0.025)
+    }
+
+    melody.forEach(({ note, at, length }) => {
+      playTone(note, at, length, 'triangle', 0.105)
+      playTone(note * 2, at, Math.min(length, 0.22), 'sine', 0.025)
     })
+
+    // A warm, punchy chord lands with the final high note.
+    ;[784, 988, 1175].forEach((note) => {
+      playTone(note, 0.99, 0.42, 'sine', 0.035)
+    })
+
+    // A soft low-note accent gives the jingle a playful finish.
+    const bass = audioContext.createOscillator()
+    const bassEnvelope = audioContext.createGain()
+    bass.type = 'sine'
+    bass.frequency.setValueAtTime(180, startAt + 0.98)
+    bass.frequency.exponentialRampToValueAtTime(75, startAt + 1.2)
+    bassEnvelope.gain.setValueAtTime(0.0001, startAt + 0.98)
+    bassEnvelope.gain.exponentialRampToValueAtTime(0.12, startAt + 1.005)
+    bassEnvelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.24)
+    bass.connect(bassEnvelope)
+    bassEnvelope.connect(audioContext.destination)
+    bass.start(startAt + 0.98)
+    bass.stop(startAt + 1.26)
   }
+
   if (audioContext.state === 'running') play()
   else audioContext.resume().then(play).catch(() => {})
 }

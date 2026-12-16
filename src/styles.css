@@ -3766,3 +3766,43 @@ body { color: var(--ink); }
  .home-community-strip { align-items:flex-start; }
  .home-community-strip small { line-height:1.4; }
 }
+
+
+/* Keep the home focus action on the same primary-button palette. */
+:root:not([data-theme="dark"]) .app-shell .home-focus-cta {
+  color: #ffffff;
+  background: #247A49;
+  border: 1px solid #247A49;
+  box-shadow: none;
+}
+:root:not([data-theme="dark"]) .app-shell .home-focus-cta:hover {
+  color: #ffffff;
+  background: #1D683D;
+  border-color: #1D683D;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .app-shell .home-focus-cta {
+  color: #ffffff;
+  background: #27864D;
+  border: 1px solid #43A966;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .app-shell .home-focus-cta:hover {
+  color: #ffffff;
+  background: #329B5D;
+  border-color: #59BD78;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .app-shell .home-focus-copy small {
+  color: #E4F3E6;
+}
+:root:not([data-theme="dark"]) .app-shell .home-focus-copy small {
+  color: #E6F3E9;
+}
+:root[data-theme="dark"] .app-shell .home-focus-icon,
+:root[data-theme="dark"] .app-shell .home-focus-arrow,
+:root:not([data-theme="dark"]) .app-shell .home-focus-icon,
+:root:not([data-theme="dark"]) .app-shell .home-focus-arrow {
+  color: #ffffff;
+  background: rgba(255,255,255,.14);
+}

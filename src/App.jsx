@@ -187,6 +187,7 @@ export default function App() {
   const [profileCalendar, setProfileCalendar] = useState(null)
   const [calendarError, setCalendarError] = useState('')
   const [calendarLoading, setCalendarLoading] = useState(false)
+  const [showFullMobileCalendar, setShowFullMobileCalendar] = useState(false)
   const [profileAvatarData, setProfileAvatarData] = useState('')
   const [activeSession, setActiveSession] = useState(null)
   const [sharingSessionId, setSharingSessionId] = useState(null)
@@ -1189,6 +1190,11 @@ export default function App() {
     })
     const calendarOffset = (calendarDays[0].date.getDay() + 6) % 7
     const calendarCells = [...Array(calendarOffset).fill(null), ...calendarDays]
+    const mobileCalendarStart = new Date(today.getFullYear(), today.getMonth() - 6, today.getDate())
+    const mobileCalendarDays = calendarDays.filter((day) => day.date >= mobileCalendarStart)
+    const mobileCalendarOffset = (mobileCalendarDays[0]?.date.getDay() + 6) % 7
+    const mobileCalendarCells = [...Array(mobileCalendarOffset).fill(null), ...mobileCalendarDays]
+    const visibleMobileCalendarCells = showFullMobileCalendar ? calendarCells : mobileCalendarCells
     const memberSince = profile.createdAt
       ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
       : 'DailyStreak member'
@@ -1236,8 +1242,8 @@ export default function App() {
           : calendarLoading && !profileCalendar
             ? <div className="profile-loading"><span className="progress-spinner" /> Loading your activity…</div>
             : <div className="profile-calendar-wrap">
-              <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
-              <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
+              <div className="profile-calendar-months"><span className="calendar-range-desktop">12 months ago</span><span className="calendar-range-mobile">{showFullMobileCalendar ? '12 months ago' : '6 months ago'}</span><span>Today</span></div>
+              <div className="profile-calendar-grid profile-calendar-grid-desktop" aria-label="Completed focus session activity for the last 12 months">
                 {calendarCells.map((day, index) => day
                   ? <span
                       key={day.key}
@@ -1249,6 +1255,25 @@ export default function App() {
                       aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' no activity')}
                     />
                   : <span key={`calendar-spacer-${index}`} className="activity-calendar-spacer" aria-hidden="true" />)}
+              </div>
+              <div className="profile-calendar-grid profile-calendar-grid-mobile" aria-label={`Completed focus session activity for the last ${showFullMobileCalendar ? '12' : '6'} months`}>
+                {visibleMobileCalendarCells.map((day, index) => day
+                  ? <span
+                      key={day.key}
+                      className={day.level ? `activity-level-${day.level}` : ''}
+                      style={day.level ? { backgroundColor: (theme === 'light'
+                        ? ['#e9ede5', '#9be9a8', '#40c463', '#30a14e', '#216e39']
+                        : ['#26352b', '#0e4429', '#006d32', '#26a641', '#39d353'])[day.level] } : undefined}
+                      title={day.key + (day.sessionCount ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')}
+                      aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' · no activity')}
+                    />
+                  : <span key={`mobile-calendar-spacer-${index}`} className="activity-calendar-spacer" aria-hidden="true" />)}
+              </div>
+              <div className="profile-calendar-mobile-action">
+                <button type="button" className="text-button" onClick={() => setShowFullMobileCalendar((current) => !current)}>
+                  {showFullMobileCalendar ? 'Show 6 months' : 'View full year'}
+                  {showFullMobileCalendar ? <ChevronDown size={14} /> : <ArrowRight size={14} />}
+                </button>
               </div>
               <div className="profile-calendar-legend">
                 <span><i className="calendar-legend-empty" /> No activity</span>

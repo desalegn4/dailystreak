@@ -25,7 +25,8 @@ export default async function handler(req, res) {
             AND status = 'active' AND ends_at > now()
           RETURNING id, challenge_id AS "challengeId", started_at AS "startedAt", ends_at AS "endsAt",
             status, paused_seconds AS "pausedSeconds", paused_remaining_seconds AS "remainingSeconds",
-            GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "focusedSeconds"
+            GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "focusedSeconds",
+            GREATEST(1, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "durationSeconds"
         `
         if (!paused) throw new ApiError(409, 'This session can no longer be paused.')
         sendJson(res, 200, { session: paused })
@@ -42,7 +43,8 @@ export default async function handler(req, res) {
           AND status = 'paused' AND paused_at IS NOT NULL
         RETURNING id, challenge_id AS "challengeId", started_at AS "startedAt", ends_at AS "endsAt",
           status, paused_seconds AS "pausedSeconds",
-          GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "focusedSeconds"
+          GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "focusedSeconds",
+            GREATEST(1, FLOOR(EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds))::integer AS "durationSeconds"
       `
       if (!resumed) throw new ApiError(409, 'This session is not paused.')
       sendJson(res, 200, { session: resumed })

@@ -179,13 +179,17 @@ function playCelebrationSound(audioContext) {
   const play = () => {
     const startAt = audioContext.currentTime + 0.035
     const melody = [
-      { note: 784, at: 0, length: 0.16 },
-      { note: 988, at: 0.13, length: 0.16 },
-      { note: 1175, at: 0.26, length: 0.2 },
-      { note: 1568, at: 0.43, length: 0.34 },
-      { note: 1175, at: 0.69, length: 0.15 },
-      { note: 1568, at: 0.82, length: 0.18 },
-      { note: 2093, at: 0.98, length: 0.48 },
+      { note: 784, at: 0, length: 0.18 },
+      { note: 988, at: 0.15, length: 0.18 },
+      { note: 1175, at: 0.3, length: 0.22 },
+      { note: 1568, at: 0.49, length: 0.34 },
+      { note: 1175, at: 0.76, length: 0.17 },
+      { note: 1568, at: 0.91, length: 0.2 },
+      { note: 2093, at: 1.08, length: 0.38 },
+      { note: 1568, at: 1.48, length: 0.18 },
+      { note: 1760, at: 1.64, length: 0.18 },
+      { note: 2093, at: 1.8, length: 0.24 },
+      { note: 2349, at: 2.02, length: 0.52 },
     ]
 
     const playTone = (frequency, at, length, type = 'triangle', volume = 0.11) => {
@@ -205,27 +209,27 @@ function playCelebrationSound(audioContext) {
 
     melody.forEach(({ note, at, length }) => {
       playTone(note, at, length, 'triangle', 0.105)
-      playTone(note * 2, at, Math.min(length, 0.22), 'sine', 0.025)
+      playTone(note * 2, at, Math.min(length, 0.28), 'sine', 0.025)
     })
 
     // A warm, punchy chord lands with the final high note.
-    ;[784, 988, 1175].forEach((note) => {
-      playTone(note, 0.99, 0.42, 'sine', 0.035)
+    ;[784, 988, 1175, 1568].forEach((note) => {
+      playTone(note, 2.38, 0.58, 'sine', 0.032)
     })
 
     // A soft low-note accent gives the jingle a playful finish.
     const bass = audioContext.createOscillator()
     const bassEnvelope = audioContext.createGain()
     bass.type = 'sine'
-    bass.frequency.setValueAtTime(180, startAt + 0.98)
-    bass.frequency.exponentialRampToValueAtTime(75, startAt + 1.2)
-    bassEnvelope.gain.setValueAtTime(0.0001, startAt + 0.98)
-    bassEnvelope.gain.exponentialRampToValueAtTime(0.12, startAt + 1.005)
-    bassEnvelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.24)
+    bass.frequency.setValueAtTime(180, startAt + 2.35)
+    bass.frequency.exponentialRampToValueAtTime(75, startAt + 2.62)
+    bassEnvelope.gain.setValueAtTime(0.0001, startAt + 2.35)
+    bassEnvelope.gain.exponentialRampToValueAtTime(0.1, startAt + 2.38)
+    bassEnvelope.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.68)
     bass.connect(bassEnvelope)
     bassEnvelope.connect(audioContext.destination)
-    bass.start(startAt + 0.98)
-    bass.stop(startAt + 1.26)
+    bass.start(startAt + 2.35)
+    bass.stop(startAt + 2.7)
   }
 
   if (audioContext.state === 'running') play()

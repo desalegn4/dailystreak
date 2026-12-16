@@ -20,7 +20,6 @@ export default async function handler(req, res) {
           p.total_xp AS total_xp,
           p.streak AS current_streak,
           p.best_streak AS longest_streak,
-          (SELECT COUNT(DISTINCT s.started_at::date)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS active_days,
           (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
           (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (s.ends_at - s.started_at))), 0)::bigint
              FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,
@@ -85,7 +84,7 @@ export default async function handler(req, res) {
           totalXp: Number(stats?.total_xp || 0),
           currentStreak: Number(stats?.current_streak || 0),
           longestStreak: Number(stats?.longest_streak || 0),
-          activeDays: Number(stats?.active_days || 0),
+          activeDays: activity.length,
           sessionCount,
           totalSeconds,
           averageSeconds: sessionCount ? Math.round(totalSeconds / sessionCount) : 0,

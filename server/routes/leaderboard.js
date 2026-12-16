@@ -26,7 +26,6 @@ export default async function handler(req, res) {
             FROM app_users u
             JOIN user_progress p ON p.user_id = u.id
             LEFT JOIN weekly_xp w ON w.user_id = u.id
-            WHERE u.profile_visibility = 'public' OR u.id = ${user.id}::uuid
           ) ranked
           WHERE rank_num <= 50 OR you
           ORDER BY rank_num
@@ -39,7 +38,6 @@ export default async function handler(req, res) {
               row_number() OVER (ORDER BY p.total_xp DESC, p.streak DESC, u.name) AS rank_num
             FROM app_users u
             JOIN user_progress p ON p.user_id = u.id
-            WHERE u.profile_visibility = 'public' OR u.id = ${user.id}::uuid
           ) ranked
           WHERE rank_num <= 50 OR you
           ORDER BY rank_num

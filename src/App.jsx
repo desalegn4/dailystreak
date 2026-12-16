@@ -1037,7 +1037,7 @@ export default function App() {
             <button className="button-outline" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
             <button className="button-outline" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
           </div>
-          <span className={\`profile-visibility-pill \${profile.visibility === 'public' ? 'is-public' : ''}\`}>
+          <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
             {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
             {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}
           </span>
@@ -1085,7 +1085,7 @@ export default function App() {
           </div>
           {joinedChallenges.length ? <div className="profile-progress-challenges">{joinedChallenges.map((challenge) => <article className="profile-progress-challenge" key={challenge.id}>
             <div className="profile-progress-challenge-top"><div><strong>{challenge.title}</strong><span>{challenge.category} · {challenge.sessionCount} sessions · {formatStudyTime(challenge.totalSeconds)}</span></div><span className={challenge.completed ? 'challenge-status-complete' : 'challenge-status-active'}>{challenge.completed ? 'Completed' : 'In progress'}</span></div>
-            <div className="profile-progress-bar"><span style={{ width: \`\${Math.min(100, Math.round(challenge.progress / Math.max(1, challenge.durationDays) * 100))}%\` }} /></div>
+            <div className="profile-progress-bar"><span style={{ width: `${Math.min(100, Math.round(challenge.progress / Math.max(1, challenge.durationDays) * 100))}%` }} /></div>
             <div className="profile-progress-challenge-foot"><span>{challenge.progress}/{challenge.durationDays} challenge days</span><span>{challenge.sessionXp.toLocaleString()} session XP</span></div>
           </article>)}</div> : <p className="profile-empty">Your joined challenge progress will appear here once you begin.</p>}
         </section>
@@ -1104,7 +1104,7 @@ export default function App() {
 
       <section className="section-block achievement-section">
         <SectionTitle eyebrow="COLLECTED ALONG THE WAY" title="Your achievements" />
-        <div className="achievement-grid">{achievements.map((badge) => <div key={badge.title} className={\`achievement-card \${badge.unlocked ? '' : 'achievement-locked'}\`}><span className={\`achievement-icon achievement-\${badge.tone}\`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span><strong>{badge.title}</strong><span>{badge.note}</span>{badge.unlocked && <i><Check size={11} /> Earned</i>}</div>)}</div>
+        <div className="achievement-grid">{achievements.map((badge) => <div key={badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}><span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span><strong>{badge.title}</strong><span>{badge.note}</span>{badge.unlocked && <i><Check size={11} /> Earned</i>}</div>)}</div>
       </section>
     </>
   }

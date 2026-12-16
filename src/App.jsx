@@ -79,7 +79,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 }
 
 function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = false }) {
-  const durationMs = Math.max(1, session.endsAt - session.startedAt)
+  const durationMs = Math.max(1, Number(session.durationSeconds || 0) * 1000 || session.endsAt - session.startedAt)
   const progress = Math.max(0, Math.min(1, remainingMs / durationMs))
   const radius = 104
   const circumference = 2 * Math.PI * radius

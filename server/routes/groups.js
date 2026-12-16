@@ -60,7 +60,7 @@ export default async function handler(req, res) {
         )
         SELECT g.id, g.name, g.topic, g.icon, 1::integer AS members,
           true AS joined, true AS "createdByMe",
-          jsonb_build_array(jsonb_build_object('name', ${user.name}, 'username', ${user.username || ''})) AS people
+          jsonb_build_array(jsonb_build_object('name', ${user.name}, 'username', ${user.username || ''}, 'avatarUrl', ${user.avatarUrl || null})) AS people
         FROM new_group g JOIN owner_membership m ON m.group_id = g.id
       `
       sendJson(res, 201, { group: { ...created, members: Number(created.members), joined: true, createdByMe: true, people: Array.isArray(created.people) ? created.people : [] } })

@@ -489,7 +489,7 @@ export default function App() {
         method: 'POST',
         body: {
           sessionId: activeSession.id,
-          text: `Session complete! I showed up for ${challenge?.title || activeSession.challengeTitle}.`,
+          text: 'Session complete! I showed up for my goal.',
           photoData: activeSession.photo,
         },
       })
@@ -1081,7 +1081,7 @@ export default function App() {
             const activityText = activity.type === 'focus_session'
               ? 'completed a focus session'
               : activity.type === 'streak_milestone'
-                ? `reached a ${activity.reference_id}-day streak`
+                ? `reached a ${activity.referenceId}-day streak`
                 : activity.type === 'challenge_completed'
                   ? 'completed a personal challenge'
                   : 'unlocked an achievement'

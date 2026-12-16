@@ -1079,7 +1079,7 @@ export default function App() {
       date.setDate(date.getDate() - (364 - index))
       const key = getDateKey(date)
       const activity = (profileProgress?.activity || []).find((item) => item.date === key)
-      return { key, active: activityDates.has(key), level: activity ? (activity.hasXp ? Math.min(4, Math.max(2, Number(activity.sessionCount || 0) + 2)) : 1) : 0, date }
+      return { key, active: activityDates.has(key), level: activity ? Math.min(4, Number(activity.sessionCount || 0) + 1) : 0, date }
     })
     const joinedChallenges = profileProgress?.challenges || []
     const memberSince = profile.createdAt
@@ -1134,10 +1134,10 @@ export default function App() {
           <div className="profile-section-heading"><div><span className="eyebrow">CONSISTENCY OVER TIME</span><h2 className="font-display">Your activity</h2></div><span className="profile-section-note">{stats.activeDays} active days all time</span></div>
           <div className="profile-calendar-wrap">
             <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
-            <div className="profile-calendar-grid" aria-label="Daily check-in activity for the last 12 months">
-              {calendarDays.map((day) => <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · check-in recorded · ${Math.max(0, day.level - 1)} focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` activity recorded, ${Math.max(0, day.level - 1)} focus sessions` : ' no activity')} />)}
+            <div className="profile-calendar-grid" aria-label="Completed focus session activity for the last 12 months">
+              {calendarDays.map((day) => <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · ${day.level - 1} completed focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` ${day.level - 1} completed focus sessions` : ' no activity')} />)}
             </div>
-            <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-1" /> Check-in</span><span><i className="calendar-legend-level-2" /> 1 session</span><span><i className="calendar-legend-level-3" /> 2 sessions</span><span><i className="calendar-legend-level-4" /> 3+ sessions</span></div>
+            <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-2" /> 1 session</span><span><i className="calendar-legend-level-3" /> 2 sessions</span><span><i className="calendar-legend-level-4" /> 3+ sessions</span></div>
           </div>
         </section>
 

@@ -32,8 +32,8 @@ export default async function handler(req, res) {
           WHERE user_id = ${user.id}
             AND status = 'completed'
             AND started_at >= now() - interval '366 days'
-          GROUP BY (started_at AT TIME ZONE ${timeZone})::date
-          ORDER BY (started_at AT TIME ZONE ${timeZone})::date
+          GROUP BY 1
+          ORDER BY 1
         `
         sendJson(res, 200, {
           activity: activity.map((row) => ({ date: row.activity_date, sessionCount: Number(row.session_count || 0) })),
@@ -65,8 +65,8 @@ export default async function handler(req, res) {
         WHERE user_id = ${user.id}
           AND status = 'completed'
           AND started_at >= now() - interval '366 days'
-        GROUP BY (started_at AT TIME ZONE ${timeZone})::date
-        ORDER BY (started_at AT TIME ZONE ${timeZone})::date
+        GROUP BY 1
+        ORDER BY 1
       `
       const challengeRows = await sql`
         SELECT

@@ -13,6 +13,7 @@ import {
   formatCountdown, getDateKey, getRemainingMs,
 } from './lib/session'
 import Dialog from './components/Dialog'
+import { motionDuration, reducedMotion, standardTransition } from './lib/motion'
 import NotFound from './pages/NotFound'
 import {
   initialAchievements,
@@ -26,9 +27,7 @@ const navigation = [
   { id: 'groups', label: 'Groups', icon: Sprout },
 ]
 
-const spring = { type: 'spring', stiffness: 280, damping: 26 }
-const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const transition = reducedMotion ? { duration: 0 } : spring
+const transition = standardTransition
 const emptyProfile = {
   name: '',
   username: '',
@@ -55,7 +54,7 @@ function ProgressRing({ value = 75, size = 58, stroke = 5, color = '#F97316' }) 
   return (
     <svg className="progress-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${value}% complete`}>
       <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#eee9dc" strokeWidth={stroke} />
-      <motion.circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={circumference} initial={{ strokeDashoffset: circumference }} animate={{ strokeDashoffset: circumference * (1 - value / 100) }} transition={{ duration: reducedMotion ? 0 : .8, ease: 'easeOut' }} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <motion.circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={circumference} initial={{ strokeDashoffset: circumference }} animate={{ strokeDashoffset: circumference * (1 - value / 100) }} transition={{ duration: reducedMotion ? 0 : motionDuration.progress, ease: 'easeOut' }} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
     </svg>
   )
 }
@@ -84,7 +83,7 @@ function FocusTimer({ session, remainingMs, onGiveUp }) {
   const progress = Math.max(0, Math.min(1, remainingMs / durationMs))
   const radius = 104
   const circumference = 2 * Math.PI * radius
-  return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: .8, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>TIME LEFT</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>One thing at a time. You’ve got this.</p><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
+  return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: reducedMotion ? 0 : motionDuration.micro, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>TIME LEFT</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>One thing at a time. You’ve got this.</p><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
 }
 
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
@@ -1197,7 +1196,7 @@ export default function App() {
       </aside>
       <main className="main-shell">
         <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{activeSession?.status === 'running' && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
-        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={{ duration: reducedMotion ? 0 : .2 }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
+        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'profile' ? renderProfile() : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}<button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={20} /><span>Profile</span></button></nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />

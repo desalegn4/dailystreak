@@ -1078,10 +1078,10 @@ export default function App() {
       date.setHours(0, 0, 0, 0)
       date.setDate(date.getDate() - (364 - index))
       const key = getDateKey(date)
-      return { key, active: activityDates.has(key), date }
+      const activity = (profileProgress?.activity || []).find((item) => item.date === key)
+      return { key, active: activityDates.has(key), level: activity ? Math.min(4, Math.max(1, Number(activity.sessionCount || 0) + 1)) : 0, date }
     })
     const joinedChallenges = profileProgress?.challenges || []
-    const sessions = profileProgress?.sessions || []
     const memberSince = profile.createdAt
       ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
       : 'DailyStreak member'
@@ -1135,9 +1135,9 @@ export default function App() {
           <div className="profile-calendar-wrap">
             <div className="profile-calendar-months"><span>12 months ago</span><span>Today</span></div>
             <div className="profile-calendar-grid" aria-label="Daily check-in activity for the last 12 months">
-              {calendarDays.map((day) => <span key={day.key} className={day.active ? 'is-active' : ''} title={day.key + (day.active ? ' · activity recorded' : ' · no activity')} aria-label={day.key + (day.active ? ' activity recorded' : ' no activity')} />)}
+              {calendarDays.map((day) => <span key={day.key} className={day.level ? `activity-level-${day.level}` : ''} title={day.key + (day.active ? ` · check-in recorded · ${Math.max(0, day.level - 1)} focus sessions` : ' · no activity')} aria-label={day.key + (day.active ? ` activity recorded, ${Math.max(0, day.level - 1)} focus sessions` : ' no activity')} />)}
             </div>
-            <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-active" /> Check-in recorded</span></div>
+            <div className="profile-calendar-legend"><span><i className="calendar-legend-empty" /> No activity</span><span><i className="calendar-legend-level-1" /> Check-in</span><span><i className="calendar-legend-level-2" /> 1 session</span><span><i className="calendar-legend-level-3" /> 2 sessions</span><span><i className="calendar-legend-level-4" /> 3+ sessions</span></div>
           </div>
         </section>
 
@@ -1155,16 +1155,6 @@ export default function App() {
           </article>)}</div> : <p className="profile-empty">Your joined challenge progress will appear here once you begin.</p>}
         </section>
 
-        <section className="profile-section">
-          <div className="profile-section-heading"><div><span className="eyebrow">EVERY SESSION COUNTS</span><h2 className="font-display">Study history</h2></div><span className="profile-section-note">{stats.sessionCount} sessions total</span></div>
-          {sessions.length ? <div className="profile-session-list">{sessions.map((session) => <article className="profile-session-row" key={session.id}>
-            <span className="profile-session-icon"><Clock3 size={17} /></span>
-            <div className="profile-session-main"><strong>{session.challengeTitle}</strong><span>{new Date(session.startedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · {new Date(session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span></div>
-            <strong className="profile-session-duration">{formatStudyTime((new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000)}</strong>
-            <span className="profile-session-xp">+{Number(session.xpAwarded || 0)} XP</span>
-          </article>)}</div> : <p className="profile-empty">Your completed focus sessions will appear here. Start a session when you're ready.</p>}
-          {profileProgress.hasMoreSessions && <button className="button-outline profile-load-more" onClick={() => refreshProfileProgress((profileProgress.sessionsPage || 0) + 1, true)} disabled={profileLoadingMore}>{profileLoadingMore ? 'Loading older sessions…' : 'Load older sessions'} <ChevronDown size={15} /></button>}
-        </section>
       </>}
 
       <section className="section-block achievement-section">

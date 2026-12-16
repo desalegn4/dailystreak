@@ -20,6 +20,7 @@ A responsive habit tracker built with React, Vite, Framer Motion, and Lucide Rea
    - `db/migrations/004_persisted_achievements.sql` (stores server-awarded achievements).
    - `db/migrations/005_public_challenge_catalog.sql` (adds shared starter challenges).
    - `db/migrations/006_community_safety.sql` (adds post reports and user blocking).
+   - `db/migrations/007_profiles_and_lifetime_progress.sql` (adds profile bio, visibility, avatar URL, and lifetime milestone support).
 
 Neon Auth does not provide the simple manual user-creation workflow needed here, so Supabase Auth handles login, logout, and password changes. Passwords are checked by Supabase, not by this app or Neon.
 

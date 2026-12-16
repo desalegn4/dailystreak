@@ -1079,7 +1079,7 @@ export default function App() {
       date.setDate(date.getDate() - (364 - index))
       const key = getDateKey(date)
       const activity = (profileProgress?.activity || []).find((item) => item.date === key)
-      return { key, active: activityDates.has(key), level: activity ? Math.min(4, Math.max(1, Number(activity.sessionCount || 0) + 1)) : 0, date }
+      return { key, active: activityDates.has(key), level: activity ? (activity.hasXp ? Math.min(4, Math.max(2, Number(activity.sessionCount || 0) + 2)) : 1) : 0, date }
     })
     const joinedChallenges = profileProgress?.challenges || []
     const memberSince = profile.createdAt

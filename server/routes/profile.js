@@ -32,17 +32,21 @@ export default async function handler(req, res) {
       `
       const activity = await sql`
         WITH activity_days AS (
-          SELECT checkin_date AS activity_date, true AS has_xp
-          FROM daily_checkins
-          WHERE user_id = ${user.id} AND checkin_date >= current_date - 364
-          UNION ALL
-          SELECT activity_date, false AS has_xp
-          FROM login_activity
-          WHERE user_id = ${user.id} AND activity_date >= current_date - 364
+          SELECT activity_date, BOOL_OR(has_xp) AS has_xp
+          FROM (
+            SELECT checkin_date AS activity_date, true AS has_xp
+            FROM daily_checkins
+            WHERE user_id = ${user.id} AND checkin_date >= current_date - 364
+            UNION ALL
+            SELECT activity_date, false AS has_xp
+            FROM login_activity
+            WHERE user_id = ${user.id} AND activity_date >= current_date - 364
+          ) recorded_days
+          GROUP BY activity_date
         )
         SELECT
           activity_days.activity_date::text AS activity_date,
-          BOOL_OR(activity_days.has_xp) AS has_xp,
+          activity_days.has_xp,
           COUNT(fs.id)::integer AS session_count
         FROM activity_days
         LEFT JOIN focus_sessions fs

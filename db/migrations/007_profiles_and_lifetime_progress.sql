@@ -38,8 +38,6 @@ ALTER TABLE achievement_awards
     'thirty-day-legend',
     'perfect-month',
     'trailblazer',
-    'first-session',
-    'first-challenge',
     'century',
     'xp-hunter'
   ));

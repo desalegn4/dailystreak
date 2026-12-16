@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       try {
         posts = await sql`
           SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
-            p.body AS text, p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+            CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text, p.photo_url AS image, p.likes, p.created_at AS "createdAt",
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((
               SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
@@ -111,7 +111,7 @@ export default async function handler(req, res) {
       } catch (error) {
         if (error.code !== '42P01') throw error
         posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
+          SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,\n            CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
             p.photo_url AS image, p.likes, p.created_at AS "createdAt",
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((

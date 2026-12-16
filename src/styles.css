@@ -4394,3 +4394,40 @@ body { color: var(--ink); }
 }
 .button-danger:hover { background: #a63e33; border-color: #a63e33; }
 .button-danger:disabled { opacity: .55; cursor: wait; }
+
+
+/* GitHub-style contribution calendar: fixed week columns and aligned weekday rows. */
+.profile-calendar-grid {
+  grid-template-columns: repeat(53, 14px);
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-columns: 14px;
+  grid-auto-flow: column;
+  justify-content: start;
+  width: max-content;
+  min-width: 0;
+  overflow: visible;
+}
+.profile-calendar-wrap { overflow-x: auto; }
+.profile-calendar-grid > span {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.profile-calendar-grid > span.activity-calendar-spacer {
+  background: transparent;
+}
+@media (max-width: 650px) {
+  .profile-calendar-grid {
+    grid-template-columns: repeat(53, 11px);
+    grid-template-rows: repeat(7, 11px);
+    grid-auto-columns: 11px;
+    gap: 4px;
+  }
+  .profile-calendar-grid > span {
+    width: 11px;
+    min-width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+}

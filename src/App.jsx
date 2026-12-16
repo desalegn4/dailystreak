@@ -309,7 +309,7 @@ export default function App() {
     setCalendarError('')
     try {
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-      const data = await apiRequest(`/api/profile-data?section=calendar&timeZone=${encodeURIComponent(timeZone)}`)
+      const data = await apiRequest(`/api/profile?calendarOnly=true&timeZone=${encodeURIComponent(timeZone)}`)
       setProfileCalendar(data)
       return data
     } catch (error) {

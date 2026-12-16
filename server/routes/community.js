@@ -52,8 +52,8 @@ export default async function handler(req, res) {
       let activities = []
       try {
         posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
-            p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+          SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
+            p.body AS text, p.photo_url AS image, p.likes, p.created_at AS "createdAt",
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((
               SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
@@ -67,6 +67,7 @@ export default async function handler(req, res) {
                 )
             ), '[]'::jsonb) AS comments
           FROM community_posts p JOIN app_users u ON u.id = p.user_id
+          LEFT JOIN challenges c ON c.id = p.challenge_id
           WHERE (u.profile_visibility = 'public' OR p.user_id = ${user.id})
             AND NOT EXISTS (
               SELECT 1 FROM user_blocks b
@@ -91,7 +92,7 @@ export default async function handler(req, res) {
           LIMIT 20
         `
         activities = await sql`
-          SELECT a.id, a.activity_type AS type, a.duration_minutes AS "durationMinutes",
+          SELECT a.id, a.activity_type AS type, a.reference_id AS "referenceId", a.duration_minutes AS "durationMinutes",
             a.xp_awarded AS "xpAwarded", a.created_at AS "createdAt",
             u.name, u.username AS handle, u.avatar_url AS "avatarUrl",
             (SELECT COUNT(*)::integer FROM community_activity_kudos k WHERE k.activity_id = a.id) AS kudos,
@@ -119,6 +120,7 @@ export default async function handler(req, res) {
               WHERE c.post_id = p.id AND (cu.profile_visibility = 'public' OR cu.id = ${user.id})
             ), '[]'::jsonb) AS comments
           FROM community_posts p JOIN app_users u ON u.id = p.user_id
+          LEFT JOIN challenges c ON c.id = p.challenge_id
           WHERE u.profile_visibility = 'public' OR p.user_id = ${user.id}
           ORDER BY p.created_at DESC LIMIT 50
         `

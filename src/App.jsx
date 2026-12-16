@@ -598,6 +598,7 @@ export default function App() {
           const data = await refreshAccount()
           // Keep the profile's activity calendar in sync as soon as a session completes.
           refreshProfileProgress().catch(() => {})
+          refreshProfileCalendar().catch(() => {})
           if (!active) return
           setTimerOpen(false)
           setActiveSession({
@@ -657,6 +658,7 @@ export default function App() {
     // stays aligned with the user's current day while the profile is open.
     let lastLocalDate = new Date().toLocaleDateString()
     refreshProfileProgress().catch(() => {})
+    refreshProfileCalendar().catch(() => {})
     refreshAchievements().catch((error) => {
       if (active) notify(`Could not load achievements: ${error.message}`)
     })
@@ -665,6 +667,7 @@ export default function App() {
       if (currentLocalDate !== lastLocalDate) {
         lastLocalDate = currentLocalDate
         refreshProfileProgress().catch(() => {})
+        refreshProfileCalendar().catch(() => {})
       }
     }, 30000)
     return () => {

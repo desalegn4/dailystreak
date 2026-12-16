@@ -15,29 +15,29 @@ export default async function handler(req, res) {
       const pageValue = Number.parseInt(req.query?.sessionsPage, 10)
       const sessionsPage = Number.isInteger(pageValue) && pageValue >= 0 ? Math.min(pageValue, 1000) : 0
       const offset = sessionsPage * 10
-      const [stats] = await sql\`
+      const [stats] = await sql`
         SELECT
           p.total_xp AS total_xp,
           p.streak AS current_streak,
           p.best_streak AS longest_streak,
-          (SELECT COUNT(*)::integer FROM daily_checkins d WHERE d.user_id = \${user.id}) AS active_days,
-          (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = \${user.id} AND s.status = 'completed') AS session_count,
+          (SELECT COUNT(*)::integer FROM daily_checkins d WHERE d.user_id = ${user.id}) AS active_days,
+          (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
           (SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (s.ends_at - s.started_at))), 0)::bigint
-             FROM focus_sessions s WHERE s.user_id = \${user.id} AND s.status = 'completed') AS total_seconds,
-          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = \${user.id} AND uc.joined AND uc.completed) AS completed_challenges,
-          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = \${user.id} AND uc.joined AND NOT uc.completed) AS active_challenges,
-          (SELECT COUNT(*)::integer FROM challenges c WHERE c.created_by = \${user.id}) AS created_challenges
+             FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,
+          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND uc.completed) AS completed_challenges,
+          (SELECT COUNT(*)::integer FROM user_challenges uc WHERE uc.user_id = ${user.id} AND uc.joined AND NOT uc.completed) AS active_challenges,
+          (SELECT COUNT(*)::integer FROM challenges c WHERE c.created_by = ${user.id}) AS created_challenges
         FROM user_progress p
-        WHERE p.user_id = \${user.id}
-      \`
-      const activity = await sql\`
+        WHERE p.user_id = ${user.id}
+      `
+      const activity = await sql`
         SELECT checkin_date::text AS activity_date
         FROM daily_checkins
-        WHERE user_id = \${user.id}
+        WHERE user_id = ${user.id}
           AND checkin_date >= current_date - 364
         ORDER BY checkin_date
-      \`
-      const challengeRows = await sql\`
+      `
+      const challengeRows = await sql`
         SELECT
           c.id,
           c.title,
@@ -54,11 +54,11 @@ export default async function handler(req, res) {
           ON s.user_id = uc.user_id
           AND s.challenge_id = c.id
           AND s.status = 'completed'
-        WHERE uc.user_id = \${user.id} AND uc.joined
+        WHERE uc.user_id = ${user.id} AND uc.joined
         GROUP BY c.id, c.title, c.category, uc.progress, c.duration_days, uc.completed, c.created_at
         ORDER BY uc.completed ASC, c.created_at DESC
-      \`
-      const sessionRows = await sql\`
+      `
+      const sessionRows = await sql`
         SELECT
           s.id,
           s.started_at AS "startedAt",
@@ -68,10 +68,10 @@ export default async function handler(req, res) {
           c.title AS "challengeTitle"
         FROM focus_sessions s
         JOIN challenges c ON c.id = s.challenge_id
-        WHERE s.user_id = \${user.id} AND s.status = 'completed'
+        WHERE s.user_id = ${user.id} AND s.status = 'completed'
         ORDER BY s.completed_at DESC NULLS LAST, s.started_at DESC
-        LIMIT 11 OFFSET \${offset}
-      \`
+        LIMIT 11 OFFSET ${offset}
+      `
       const totalSeconds = Number(stats?.total_seconds || 0)
       const sessionCount = Number(stats?.session_count || 0)
       const sessions = sessionRows.slice(0, 10)
@@ -121,16 +121,16 @@ export default async function handler(req, res) {
       avatarUrl = await uploadProfileAvatar({ userId: user.id, data: body.avatarData })
     }
 
-    const [updated] = await sql\`
+    const [updated] = await sql`
       UPDATE app_users
-      SET name = \${name},
-          username = \${username},
-          profile_bio = \${bio},
-          profile_visibility = \${visibility},
-          avatar_url = COALESCE(\${avatarUrl || null}, avatar_url)
-      WHERE id = \${user.id}
+      SET name = ${name},
+          username = ${username},
+          profile_bio = ${bio},
+          profile_visibility = ${visibility},
+          avatar_url = COALESCE(${avatarUrl || null}, avatar_url)
+      WHERE id = ${user.id}
       RETURNING id
-    \`
+    `
     if (!updated) {
       sendJson(res, 404, { error: 'Account not found.' })
       return

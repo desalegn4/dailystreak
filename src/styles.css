@@ -4531,22 +4531,22 @@ body { color: var(--ink); }
 
 /* Contribution calendar responsive presentation:
    desktop keeps the complete GitHub-style year; mobile defaults to six months. */
-.profile-calendar-grid-mobile,
-.profile-calendar-mobile-action,
-.calendar-range-mobile {
+.profile-activity-section .profile-calendar-grid-mobile,
+.profile-activity-section .profile-calendar-mobile-action,
+.profile-activity-section .calendar-range-mobile {
   display: none !important;
 }
-.profile-calendar-grid-desktop {
+.profile-activity-section .profile-calendar-grid-desktop {
   display: grid !important;
 }
 @media (max-width: 650px) {
   .profile-calendar-wrap {
     overflow-x: hidden !important;
   }
-  .profile-calendar-grid-desktop {
+  .profile-activity-section .profile-calendar-grid-desktop {
     display: none !important;
   }
-  .profile-calendar-grid-mobile {
+  .profile-activity-section .profile-calendar-grid-mobile {
     display: grid !important;
     grid-auto-flow: column !important;
     grid-template-columns: repeat(27, 10px) !important;
@@ -4570,12 +4570,12 @@ body { color: var(--ink); }
     max-width: none !important;
     overflow: visible !important;
   }
-  .profile-calendar-wrap:has(.profile-calendar-grid-mobile[aria-label*="12 months"]) {
+  .profile-calendar-wrap.profile-calendar-mobile-full-year {
     overflow-x: auto !important;
     overscroll-behavior-x: contain;
   }
-  .profile-calendar-mobile-action,
-  .calendar-range-mobile {
+  .profile-activity-section .profile-calendar-mobile-action,
+  .profile-activity-section .calendar-range-mobile {
     display: flex !important;
   }
   .calendar-range-desktop {

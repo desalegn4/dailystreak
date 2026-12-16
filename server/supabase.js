@@ -88,3 +88,36 @@ export async function uploadSessionPhoto({ userId, sessionId, data }) {
     url: `${url}/storage/v1/object/public/session-highlights/${path}`,
   }
 }
+
+
+export async function uploadProfileAvatar({ userId, data }) {
+  const { url, serviceRoleKey } = getSupabaseStorageConfig()
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(data)
+  if (!match) throw new ApiError(400, 'Choose a JPEG, PNG, or WebP profile picture.')
+  const bytes = Buffer.from(match[2], 'base64')
+  if (!bytes.length || bytes.length > 2 * 1024 * 1024) {
+    throw new ApiError(400, 'Choose a profile picture smaller than 2 MB.')
+  }
+  const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].slice(6)
+  const path = \`\${userId}/profile-avatar.\${extension}\`
+  let response
+  try {
+    response = await fetch(\`\${url}/storage/v1/object/session-highlights/\${path}\`, {
+      method: 'POST',
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: \`Bearer \${serviceRoleKey}\`,
+        'Content-Type': match[1],
+        'x-upsert': 'true',
+      },
+      body: bytes,
+    })
+  } catch {
+    throw new ApiError(503, 'Could not reach Supabase Storage. Try uploading the profile picture again.')
+  }
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new ApiError(503, error.message || 'Supabase Storage could not save this profile picture.')
+  }
+  return \`\${url}/storage/v1/object/public/session-highlights/\${path}\`
+}

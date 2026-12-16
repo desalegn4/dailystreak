@@ -31,7 +31,7 @@ export default async function handler(req, res) {
           ORDER BY rank_num
         `
       : await sql`
-          SELECT name, handle, xp, streak, you
+          SELECT name, handle, avatar_url AS "avatarUrl", xp, streak, you
           FROM (
             SELECT u.name, '@' || u.username AS handle, u.avatar_url, p.total_xp AS xp,
               p.streak, u.id = ${user.id}::uuid AS you,

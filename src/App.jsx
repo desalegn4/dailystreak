@@ -290,12 +290,17 @@ export default function App() {
     return data
   }
   const refreshCommunity = async () => {
-    const data = await apiRequest('/api/community?page=0')
-    setPosts(data.posts || [])
-    setActivities(data.activities || [])
-    setActivitiesPage(Number(data.activitiesPage || 0))
-    setActivitiesHasMore(Boolean(data.hasMoreActivities))
-    setFocusing((data.focusing || []).map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
+    setActivitiesLoading(true)
+    try {
+      const data = await apiRequest('/api/community?page=0')
+      setPosts(data.posts || [])
+      setActivities(data.activities || [])
+      setActivitiesPage(Number(data.activitiesPage || 0))
+      setActivitiesHasMore(Boolean(data.hasMoreActivities))
+      setFocusing((data.focusing || []).map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
+    } finally {
+      setActivitiesLoading(false)
+    }
   }
   const refreshLeaderboard = async (range = leaderboardTab) => {
     const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${range === 'Weekly' ? 'weekly' : 'all'}`)
@@ -1096,7 +1101,7 @@ export default function App() {
               <div className="activity-card-body">
                 <p><strong>{activity.name}</strong> {activityText}.</p>
                 {activity.type === 'focus_session' && <div className="activity-metric"><Clock3 size={17} /><strong>{activity.durationMinutes} minutes</strong><span>focused</span></div>}
-                {activity.type === 'streak_milestone' && <div className="activity-metric"><Flame size={17} /><strong>{activity.reference_id} days</strong><span>of consistency</span></div>}
+                {activity.type === 'streak_milestone' && <div className="activity-metric"><Flame size={17} /><strong>{activity.referenceId} days</strong><span>of consistency</span></div>}
                 {activity.type === 'challenge_completed' && <div className="activity-metric"><CheckCircle2 size={17} /><strong>Goal completed</strong><span>one step at a time</span></div>}
                 {activity.type === 'achievement_unlocked' && <div className="activity-metric"><Award size={17} /><strong>Achievement unlocked</strong><span>milestone earned</span></div>}
                 {activity.xpAwarded > 0 && <span className="activity-xp">+{activity.xpAwarded} XP</span>}
@@ -1109,9 +1114,10 @@ export default function App() {
               </div>
             </article>
           })}
+          {activitiesLoading && activities.length === 0 && posts.length === 0 && <div className="community-loading">Loading community activity…</div>}
           {activitiesHasMore && <button className="activity-load-more" onClick={loadMoreActivities} disabled={activitiesLoading}>{activitiesLoading ? 'Loading…' : 'Load more activity'}</button>}
           {posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
-          <div className="feed-post-head"><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
+          <div className="feed-post-head"><button className="activity-member" onClick={() => openMemberPreview(post.handle)} aria-label={`View ${post.name}'s public profile`}><Avatar initials={post.avatar} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><span className="feed-person"><strong>{post.name}</strong><small>{post.handle} · {post.time}</small></span></button>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} onClick={() => openPost(post)} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-engagement-summary" onClick={() => openPost(post)}><span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span><span>{post.comments.length ? `${post.comments.length} comments` : 'Be the first to comment'}</span></div>
@@ -1129,7 +1135,7 @@ export default function App() {
         <section className="post-detail-panel" role="dialog" aria-modal="true" aria-label="Post and comments">
           <header className="post-detail-header"><div><span className="eyebrow">COMMUNITY CONVERSATION</span><h2 className="font-display">Post</h2></div><button className="icon-btn" aria-label="Close post" onClick={() => setSelectedPostId(null)}><X size={19} /></button></header>
           <div className="post-detail-scroll">
-            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} /><div className="feed-person"><strong>{selectedPost.name}</strong><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
+            <div className="feed-post-head"><button className="activity-member" onClick={() => openMemberPreview(selectedPost.handle)}><Avatar initials={selectedPost.avatar} /><span className="feed-person"><strong>{selectedPost.name}</strong><small>{selectedPost.handle} · {selectedPost.time}</small></span></button></div>
             <p className="post-detail-copy">{selectedPost.text}</p>
             {selectedPost.image && <img className="post-detail-image" src={selectedPost.image} alt={`${selectedPost.name}'s session highlight`} />}
             {selectedPost.challenge && <span className="feed-challenge"><Target size={13} /> {selectedPost.challenge}</span>}

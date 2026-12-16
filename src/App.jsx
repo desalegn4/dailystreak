@@ -211,6 +211,8 @@ export default function App() {
   const [commentInputs, setCommentInputs] = useState({})
   const [selectedPostId, setSelectedPostId] = useState(null)
   const [postMenuId, setPostMenuId] = useState(null)
+  const [pendingDeletePost, setPendingDeletePost] = useState(null)
+  const [postDeleting, setPostDeleting] = useState(false)
   const [focusing, setFocusing] = useState([])
   const [leaderboardRows, setLeaderboardRows] = useState([])
   const [search, setSearch] = useState('')
@@ -758,6 +760,23 @@ export default function App() {
       notify(error.message)
     }
   }
+  const deleteCommunityPost = async () => {
+    const post = pendingDeletePost
+    if (!post || postDeleting) return
+    setPostDeleting(true)
+    try {
+      await apiRequest('/api/community', { method: 'DELETE', body: { postId: post.id } })
+      setPosts((current) => current.filter((item) => item.id !== post.id))
+      setSelectedPostId((current) => current === post.id ? null : current)
+      setPostMenuId(null)
+      setPendingDeletePost(null)
+      notify('Your post has been deleted.')
+    } catch (error) {
+      notify(error.message || 'The post could not be deleted. Please try again.')
+    } finally {
+      setPostDeleting(false)
+    }
+  }
   const reportPost = async (post) => {
     setPostMenuId(null)
     try {
@@ -1032,7 +1051,7 @@ export default function App() {
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} onClick={() => openPost(post)} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-engagement-summary" onClick={() => openPost(post)}><span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span><span>{post.comments.length ? `${post.comments.length} comments` : 'Be the first to comment'}</span></div>
-          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button>{post.handle !== profile.username && <div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu"><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></div>}</div>}</div>
+          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button><div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu">{post.handle === profile.username ? <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setPostMenuId(null); setPendingDeletePost(post) }}><Trash2 size={14} /> Delete post</button> : <><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></>}</div>}</div></div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
           <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
         </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
@@ -1270,6 +1289,14 @@ export default function App() {
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">
         <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? If you created the group, ownership will pass to its longest-standing member.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
+      </Dialog>
+
+      <Dialog open={Boolean(pendingDeletePost)} onClose={() => { if (!postDeleting) setPendingDeletePost(null) }} title="Delete this post?">
+        <div className="form-dialog">
+          <p className="dialog-description">This will permanently remove your post from the Community, including its comments and likes. This can't be undone.</p>
+          <div className="delete-post-preview"><strong>Your post</strong><p>{pendingDeletePost?.text}</p></div>
+          <div className="dialog-actions"><button className="button-outline" type="button" onClick={() => setPendingDeletePost(null)} disabled={postDeleting}>Cancel</button><button className="button-danger" type="button" onClick={deleteCommunityPost} disabled={postDeleting}>{postDeleting ? 'Deleting…' : 'Delete post'}</button></div>
+        </div>
       </Dialog>
 
       <Dialog open={dialog === 'share-win'} onClose={closeDialog} title="Share a little win">

@@ -1070,6 +1070,7 @@ export default function App() {
 
   function renderCommunity() {
     const selectedPost = posts.find((post) => post.id === selectedPostId)
+    const communityPeople = new Set([...activities.map((activity) => activity.handle), ...posts.map((post) => post.handle)])
     const openPost = (post) => setSelectedPostId(post.id)
     const handlePostCardKeyDown = (event, post) => {
       if (event.target !== event.currentTarget) return
@@ -1128,7 +1129,7 @@ export default function App() {
         <aside className="community-aside">
           {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
           <div className="aside-card"><span className="aside-icon"><Heart size={17} /></span><h3 className="font-display">A little encouragement goes a long way</h3><p>Celebrate the effort, not just the outcome. That's how we grow together.</p><button onClick={() => setDialog('share-win')}>Share your progress <ArrowRight size={14} /></button></div>
-          <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{new Set(posts.map((post) => post.handle)).size} people sharing</strong><span>Unique people in the latest community posts.</span></div>
+          <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} />)}</div><strong>{communityPeople.size} people active recently</strong><span>Unique people in the latest community posts.</span></div>
         </aside>
       </div>
       {selectedPost && <div className="post-detail-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPostId(null) }}>
@@ -1148,6 +1149,7 @@ export default function App() {
           <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>
         </section>
       </div>}
+      {memberPreviewLoading && <div className="community-loading" role="status">Loading public profile…</div>}
       {memberPreview && <div className="member-preview-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMemberPreview(null) }}>
         <section className="member-preview-panel" role="dialog" aria-modal="true" aria-label="Public member profile">
           <button className="icon-btn member-preview-close" onClick={() => setMemberPreview(null)} aria-label="Close profile preview"><X size={18} /></button>

@@ -22,7 +22,8 @@ export default async function handler(req, res) {
         SELECT s.id, s.challenge_id AS "challengeId", c.title AS "challengeTitle",
           s.started_at AS "startedAt", s.ends_at AS "endsAt", s.status,
           s.paused_seconds AS "pausedSeconds", s.paused_remaining_seconds AS "remainingSeconds",
-          GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "focusedSeconds"
+          GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "focusedSeconds",
+          GREATEST(1, FLOOR(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds))::integer AS "durationSeconds"
         FROM focus_sessions s
         JOIN challenges c ON c.id = s.challenge_id
         WHERE s.user_id = ${user.id} AND s.status IN ('active', 'paused')

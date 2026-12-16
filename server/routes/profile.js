@@ -23,6 +23,26 @@ export default async function handler(req, res) {
       } catch {
         // Ignore invalid browser time zones and use UTC as a safe fallback.
       }
+      if (req.query?.calendarOnly === 'true') {
+        const activity = await sql`
+          SELECT
+            (started_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
+            COUNT(*)::integer AS session_count
+          FROM focus_sessions
+          WHERE user_id = ${user.id}
+            AND status = 'completed'
+            AND started_at >= now() - interval '366 days'
+          GROUP BY (started_at AT TIME ZONE ${timeZone})::date
+          ORDER BY (started_at AT TIME ZONE ${timeZone})::date
+        `
+        sendJson(res, 200, {
+          activity: activity.map((row) => ({ date: row.activity_date, sessionCount: Number(row.session_count || 0) })),
+          activityDates: activity.map((row) => row.activity_date),
+          stats: { activeDays: activity.length },
+        })
+        return
+      }
+
       const [stats] = await sql`
         SELECT
           p.total_xp AS total_xp,

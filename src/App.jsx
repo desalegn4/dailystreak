@@ -236,6 +236,69 @@ function playCelebrationSound(audioContext) {
   else audioContext.resume().then(play).catch(() => {})
 }
 
+function WelcomeWave({ onComplete }) {
+  useEffect(() => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    let context
+    let source
+    let gain
+    let filter
+    try {
+      if (AudioContextClass) {
+        context = new AudioContextClass()
+        const buffer = context.createBuffer(1, Math.floor(context.sampleRate * 2.7), context.sampleRate)
+        const samples = buffer.getChannelData(0)
+        for (let i = 0; i < samples.length; i += 1) {
+          const fadeIn = Math.min(1, i / (context.sampleRate * 0.25))
+          const fadeOut = Math.min(1, (samples.length - i) / (context.sampleRate * 0.55))
+          samples[i] = (Math.random() * 2 - 1) * fadeIn * fadeOut
+        }
+        source = context.createBufferSource()
+        filter = context.createBiquadFilter()
+        gain = context.createGain()
+        source.buffer = buffer
+        filter.type = 'lowpass'
+        filter.frequency.setValueAtTime(1500, context.currentTime)
+        filter.frequency.exponentialRampToValueAtTime(650, context.currentTime + 2.5)
+        gain.gain.setValueAtTime(0.0001, context.currentTime)
+        gain.gain.exponentialRampToValueAtTime(0.15, context.currentTime + 0.3)
+        gain.gain.setValueAtTime(0.11, context.currentTime + 1.8)
+        gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 2.7)
+        source.connect(filter)
+        filter.connect(gain)
+        gain.connect(context.destination)
+        source.start()
+      }
+    } catch {
+      // Keep the welcome animation available when browser audio is unavailable.
+    }
+    const timer = window.setTimeout(onComplete, 3200)
+    return () => {
+      window.clearTimeout(timer)
+      try { source?.stop() } catch {}
+      context?.close().catch(() => {})
+    }
+  }, [onComplete])
+
+  const symbols = [
+    { Icon: Flame, x: '16%', y: '28%', delay: 0.45 },
+    { Icon: Trophy, x: '78%', y: '24%', delay: 0.7 },
+    { Icon: Clock3, x: '25%', y: '68%', delay: 0.9 },
+    { Icon: Target, x: '73%', y: '67%', delay: 0.55 },
+    { Icon: CheckCircle2, x: '50%', y: '17%', delay: 1.05 },
+  ]
+  return <motion.div className="welcome-wave" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }} role="status" aria-live="polite">
+    <motion.div className="welcome-wave-fill" initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="welcome-wave-ripple" />
+      {symbols.map(({ Icon, x, y, delay }, index) => <motion.span key={index} className="welcome-wave-icon" style={{ left: x, top: y }} initial={{ opacity: 0, scale: 0.35, rotate: -18 }} animate={{ opacity: [0, 1, 0.9], scale: [0.35, 1.12, 1], rotate: 0, y: [16, -8, 0] }} transition={{ delay, duration: 0.75, ease: 'easeOut' }}><Icon size={27} strokeWidth={2.2} /></motion.span>)}
+      <motion.div className="welcome-wave-copy" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.55 }}>
+        <span className="welcome-wave-kicker">DAILYSTREAK</span>
+        <h1 className="font-display">You're back.</h1>
+        <p>Let's make today count.</p>
+      </motion.div>
+    </motion.div>
+  </motion.div>
+}
 function SessionFireworks() {
   const bursts = [
     { id: 'left', x: '28%', y: '48%', color: 'green' },
@@ -279,6 +342,7 @@ export default function App() {
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = useState([])
   const [signedIn, setSignedIn] = useState(false)
+  const [showWelcomeWave, setShowWelcomeWave] = useState(false)
   const [authScreen, setAuthScreen] = useState('welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
   const [backendError, setBackendError] = useState('')
@@ -1010,6 +1074,7 @@ export default function App() {
         },
       })
       await refreshAccount()
+      setShowWelcomeWave(true)
       closeDialog()
       notify('You’re signed in.')
       refreshCommunity().catch((error) => {
@@ -1461,7 +1526,9 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <>
+      <AnimatePresence>{showWelcomeWave && <WelcomeWave onComplete={() => setShowWelcomeWave(false)} />}</AnimatePresence>
+      <div className="app-shell">
       <aside className="sidebar">
         <button className="brand-lockup" onClick={() => setView('dashboard')} aria-label="DailyStreak home"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></button>
         <div className="sidebar-section-label">YOUR SPACE</div>
@@ -1573,6 +1640,7 @@ export default function App() {
           <p className="mock-note">Profile details and visibility are saved to your account. Email cannot be changed here.</p>
         </form>
       </Dialog>
-    </div>
+      </div>
+    </>
   )
 }

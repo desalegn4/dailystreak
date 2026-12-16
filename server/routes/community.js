@@ -111,7 +111,8 @@ export default async function handler(req, res) {
       } catch (error) {
         if (error.code !== '42P01') throw error
         posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,\n            CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
+          SELECT p.id, u.name, u.username AS handle, CASE WHEN p.challenge_id IS NULL OR c.created_by IS NULL THEN p.challenge_title ELSE '' END AS challenge,
+            CASE WHEN p.session_id IS NOT NULL AND c.created_by IS NOT NULL THEN 'Shared a focus session highlight.' ELSE p.body END AS text,
             p.photo_url AS image, p.likes, p.created_at AS "createdAt",
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((

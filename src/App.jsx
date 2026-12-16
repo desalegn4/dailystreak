@@ -860,8 +860,8 @@ export default function App() {
 
   function renderDashboard() {
     const joined = challenges.filter((item) => item.joined)
-    const featured = joined[0]
-    const weekStart = new Date()
+    const featured = joined.find((item) => !item.completed) || joined[0] || null
+    const weekStart = new Date(clockNow)
     weekStart.setHours(0, 0, 0, 0)
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
     const weekDates = Array.from({ length: 7 }, (_, index) => {
@@ -869,56 +869,121 @@ export default function App() {
       date.setDate(weekStart.getDate() + index)
       return date
     })
+    const activeDaysThisWeek = weekDates.filter((date) => activityDays.includes(getDateKey(date))).length
+    const activeChallenge = activeSession ? challenges.find((item) => item.id === activeSession.challengeId) : null
+    const focusAction = () => {
+      if (activeSession?.status === 'running' && activeChallenge) {
+        openChallenge(activeChallenge)
+        return
+      }
+      if (featured) {
+        openChallenge(featured)
+        return
+      }
+      setView('challenges')
+    }
+    const firstName = profile.name?.trim().split(/\s+/)[0] || 'there'
+    const greetingHour = new Date(clockNow).getHours()
+    const greeting = greetingHour < 12 ? 'Good morning' : greetingHour < 17 ? 'Good afternoon' : 'Good evening'
+    const progressPercent = featured
+      ? Math.min(100, Math.round((Number(featured.progress) / Math.max(1, Number.parseInt(featured.duration, 10) || 7)) * 100))
+      : 0
+
     return <>
-      <div className="welcome-row">
-        <div><p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p><h1 className="font-display">{new Date(clockNow).getHours() < 12 ? 'Good morning' : new Date(clockNow).getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {profile.name.split(' ')[0]} <span className="wave">✦</span></h1><p className="welcome-copy">Small steps, big energy. Let's make today count.</p></div>
-        <button className="dashboard-start-button" onClick={() => { const challenge = challenges.find((item) => item.id === activeSession?.challengeId); if (challenge && activeSession?.status === 'running') openChallenge(challenge); else setView('challenges') }}><span className="dashboard-start-icon"><Zap size={19} fill="currentColor" /></span><span className="dashboard-start-copy"><strong>{activeSession?.status === 'running' ? 'Return to your session' : 'Start today’s session'}</strong><small>{activeSession?.status === 'running' ? `${formatCountdown(sessionRemainingMs)} remaining · tap to return` : 'Choose a challenge and set your focus timer'}</small></span><span className="dashboard-start-arrow"><ArrowRight size={19} /></span></button>
-      </div>
-      <div className="player-hud" aria-label="Your player stats">
-        <div className="player-hud-stat hud-streak"><span className="hud-icon"><Flame size={16} fill="currentColor" /></span><span><strong>{profile.streak}</strong><small>DAY STREAK</small></span></div>
-        <span className="hud-divider" />
-        <div className="player-hud-stat hud-xp"><span className="hud-icon"><Zap size={16} fill="currentColor" /></span><span><strong>{profile.xp.toLocaleString()}</strong><small>TOTAL XP</small></span></div>
-        <span className="hud-divider" />
-        <div className="player-hud-stat hud-level"><span className="hud-icon"><ShieldCheck size={16} /></span><span><strong>LVL {profile.level}</strong><small>YOUR RANK</small></span></div>
-      </div>
-      {activeSession && ['running', 'completing'].includes(activeSession.status) && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}
-      <div className="dashboard-grid">
-        <section className="streak-card">
-          <div className="streak-head"><div><span className="eyebrow">YOUR MOMENTUM</span><h2 className="font-display">On a roll <span>🔥</span></h2></div><button className="icon-btn subtle" aria-label="Streak details" onClick={() => setView('profile')}><ArrowUpRight size={17} /></button></div>
-          <div className="streak-value-row"><div className="streak-count">{profile.streak}<span>days</span></div><div className="streak-caption"><strong>Your longest is {profile.bestStreak || profile.streak} days</strong><span>{profile.bestStreak > profile.streak ? `Just ${profile.bestStreak - profile.streak} more days to match it!` : 'You’re setting a new best!'}</span></div></div>
-          <div className="week-strip">{['M','T','W','T','F','S','S'].map((day, i) => { const dateKey = getDateKey(weekDates[i]); const complete = activityDays.includes(dateKey); const today = dateKey === todayKey; return <div className={`week-day ${complete ? 'week-done' : ''} ${today && !complete ? 'week-today' : ''}`} key={`${day}-${i}`} aria-label={`${day} ${dateKey}: ${complete ? 'checked in' : 'no check-in'}`} title={dateKey}><span>{day}</span><b>{complete ? <Check size={14} /> : today ? <Flame size={14} /> : '·'}</b></div> })}</div>
-          <div className="streak-foot"><span><span className="legend-dot done-dot" /> Checked in</span><span><span className="legend-dot today-dot" /> Today</span><span><span className="legend-dot next-dot" /> Up next</span></div>
-        </section>
-        <section className="xp-card">
-          <div className="xp-card-top"><div><span className="eyebrow">YOUR JOURNEY</span><h2 className="font-display">Level {profile.level}</h2></div><div className="level-icon"><Zap size={21} fill="currentColor" /></div></div>
-          <div className="xp-bar-wrap"><div className="xp-bar"><motion.span initial={{ width: 0 }} animate={{ width: `${Math.min(100, (profile.xp % 250) / 250 * 100)}%` }} transition={{ duration: reducedMotion ? 0 : .8 }} /></div><div className="xp-numbers"><strong>{profile.xp.toLocaleString()} XP</strong><span>{250 - (profile.xp % 250)} XP to level {profile.level + 1}</span></div></div>
-          <div className="xp-divider" />
-          <div className="xp-bottom"><span className="xp-coin"><Sparkles size={15} /></span><span>Every small win adds up.</span><button onClick={() => setView('profile')}>See progress <ArrowRight size={14} /></button></div>
-        </section>
-      </div>
-      <section className="section-block path-block">
-        <SectionTitle eyebrow="ONE DAY AT A TIME" title="Your challenge path" action="Explore all" onAction={() => setView('challenges')} />
-        <div className="path-card">
-          <div className="path-heading"><div><span className="path-pill"><span /> IN PROGRESS</span><h3 className="font-display">{featured?.title || 'Your next big thing'}</h3><p>{featured?.detail || 'Pick a challenge and start building your rhythm.'}</p></div><div className="path-progress-wrap"><ProgressRing value={featured ? Math.round(featured.progress / Number(featured.duration.split(' ')[0]) * 100) : 0} size={68} color="#58CC02" /><span>{featured ? `${featured.progress}/${featured.duration.split(' ')[0]}` : '0/0'}</span></div></div>
-          <div className="path-nodes">
-            {[0,1,2,3,4,5,6].map((index) => {
-              const day = Math.max(1, (featured?.progress || 0) - 3) + index
-              const isDone = day <= (featured?.progress || 0)
-              const isActive = day === (featured?.progress || 0) + 1
-              const locked = day > (featured?.progress || 0) + 1
-              return <button key={day} className={`path-node ${isDone ? 'node-done' : ''} ${isActive ? 'node-active' : ''} ${locked ? 'node-locked' : ''}`} onClick={() => isActive ? (featured ? openChallenge(featured) : setView('challenges')) : locked ? notify('Keep your daily rhythm to unlock the next step!') : featured && openChallenge(featured)} aria-label={`${isDone ? 'Completed' : isActive ? 'Current' : 'Locked'} day ${day}`}><span className="node-circle">{isDone ? <Check size={15} /> : locked ? <LockKeyhole size={13} /> : <Sparkles size={14} />}</span><small>{isActive || day === 1 ? 'Start' : `Day ${day}`}</small></button>
-            })}
-            <span className="path-line" />
+      <section className="home-hero">
+        <div className="home-welcome">
+          <p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p>
+          <h1 className="font-display">{greeting}, {firstName}<span className="wave">✦</span></h1>
+          <p className="welcome-copy">{profile.checkedInToday ? 'You showed up today. Keep that momentum going.' : 'Make a little time for what matters today.'}</p>
+        </div>
+        <button className="home-focus-cta" onClick={focusAction}>
+          <span className="home-focus-icon"><Zap size={20} fill="currentColor" /></span>
+          <span className="home-focus-copy">
+            <strong>{activeSession?.status === 'running' ? 'Return to your session' : featured ? 'Continue your challenge' : 'Choose your first challenge'}</strong>
+            <small>{activeSession?.status === 'running' ? formatCountdown(sessionRemainingMs) + ' remaining · your focus is waiting' : featured ? featured.title + ' · pick up where you left off' : 'Set a personal goal and start building your rhythm'}</small>
+          </span>
+          <ArrowRight className="home-focus-arrow" size={19} />
+        </button>
+      </section>
+
+      {activeSession && ['running', 'completing'].includes(activeSession.status) && (
+        <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
+      )}
+
+      <section className="home-stat-grid" aria-label="Your progress at a glance">
+        <button className="home-stat-card home-stat-streak" onClick={() => setView('profile')}>
+          <span className="home-stat-icon"><Flame size={18} /></span>
+          <span className="home-stat-value">{profile.streak}</span>
+          <span className="home-stat-label">DAY STREAK</span>
+          <span className="home-stat-note">{profile.bestStreak ? 'Best: ' + profile.bestStreak + ' days' : 'Build your rhythm'}</span>
+        </button>
+        <button className="home-stat-card home-stat-xp" onClick={() => setView('profile')}>
+          <span className="home-stat-icon"><Zap size={18} /></span>
+          <span className="home-stat-value">{Number(profile.xp || 0).toLocaleString()}</span>
+          <span className="home-stat-label">TOTAL XP</span>
+          <span className="home-stat-note">{Math.max(0, 250 - (Number(profile.xp || 0) % 250))} XP to next level</span>
+        </button>
+        <button className="home-stat-card home-stat-level" onClick={() => setView('profile')}>
+          <span className="home-stat-icon"><ShieldCheck size={18} /></span>
+          <span className="home-stat-value">LV {profile.level || 1}</span>
+          <span className="home-stat-label">YOUR LEVEL</span>
+          <span className="home-stat-note">Keep earning XP</span>
+        </button>
+      </section>
+
+      <section className="home-section home-week-section">
+        <div className="home-section-heading">
+          <div><span className="eyebrow">CONSISTENCY OVER PERFECTION</span><h2 className="font-display">Your week</h2></div>
+          <button className="home-inline-link" onClick={() => setView('profile')}>Full history <ArrowRight size={14} /></button>
+        </div>
+        <div className="home-week-card">
+          <div className="home-week-summary">
+            <strong>{activeDaysThisWeek}<span>/7</span></strong>
+            <span>active days this week</span>
           </div>
-          <div className="path-bottom"><span><Flame size={15} /> {featured ? `${featured.progress} days of showing up` : 'Your next streak starts here'}</span><button onClick={() => featured ? openChallenge(featured) : setView('challenges')}>{featured ? 'View challenge' : 'Find a challenge'} <ArrowRight size={14} /></button></div>
+          <div className="home-week-days">
+            {weekDates.map((date, index) => {
+              const key = getDateKey(date)
+              const complete = activityDays.includes(key)
+              const today = key === todayKey
+              return <div className="home-week-day" key={key} aria-label={date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + (complete ? ', activity recorded' : ', no activity recorded')}>
+                <span>{['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}</span>
+                <b className={complete ? 'is-complete' : today ? 'is-today' : ''}>{complete ? <Check size={15} /> : today ? <span /> : '·'}</b>
+              </div>
+            })}
+          </div>
         </div>
       </section>
-      <section className="section-block challenge-preview-block">
-        <SectionTitle eyebrow="GROW AT YOUR OWN PACE" title="Made for your goals" action="Browse challenges" onAction={() => setView('challenges')} />
-        <div className="challenge-grid">{challenges.slice(0, 3).map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+
+      <section className="home-section home-challenge-section">
+        <div className="home-section-heading">
+          <div><span className="eyebrow">ONE STEP AT A TIME</span><h2 className="font-display">Your next step</h2></div>
+          <button className="home-inline-link" onClick={() => setView('challenges')}>All challenges <ArrowRight size={14} /></button>
+        </div>
+        {featured ? (
+          <button className="home-featured-challenge" onClick={() => openChallenge(featured)}>
+            <span className="home-featured-symbol">{featured.icon || <Target size={21} />}</span>
+            <span className="home-featured-main">
+              <span className="home-featured-status"><i /> {featured.completed ? 'COMPLETED' : 'IN PROGRESS'}</span>
+              <strong>{featured.title}</strong>
+              <small>{featured.detail || 'Keep showing up, one session at a time.'}</small>
+              <span className="home-featured-progress"><i><b style={{ width: progressPercent + '%' }} /></i><small>{featured.progress || 0} of {Number.parseInt(featured.duration, 10) || 7} days</small></span>
+            </span>
+            <span className="home-featured-arrow"><ArrowRight size={18} /></span>
+          </button>
+        ) : (
+          <div className="home-empty-challenge">
+            <span className="home-empty-icon"><Target size={22} /></span>
+            <div><strong>Your next big thing starts here.</strong><p>You haven't joined a challenge yet. Choose one personal goal to begin.</p></div>
+            <button onClick={() => setView('challenges')}>Explore challenges <ArrowRight size={15} /></button>
+          </div>
+        )}
       </section>
-      <section className="section-block community-preview">
-        <div className="community-callout"><div className="community-art"><span>✿</span><span>✦</span><span>·</span></div><div><span className="eyebrow">BETTER TOGETHER</span><h2 className="font-display">Your people are cheering you on</h2><p>Share a small win or celebrate someone else's progress.</p></div><button className="button-dark" onClick={() => setView('community')}>Visit community <ArrowRight size={16} /></button></div>
+
+      <section className="home-community-strip">
+        <span className="home-community-icon"><Users size={19} /></span>
+        <span><strong>A little encouragement goes a long way.</strong><small>Share a win or cheer someone on in the community.</small></span>
+        <button onClick={() => setView('community')} aria-label="Visit community"><ArrowRight size={18} /></button>
       </section>
     </>
   }

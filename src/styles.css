@@ -3806,3 +3806,56 @@ body { color: var(--ink); }
   color: #ffffff;
   background: rgba(255,255,255,.14);
 }
+
+
+/* DailyStreak Community V1 */
+.activity-card {
+  padding: 17px 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fffefa;
+  color: var(--ink);
+}
+.activity-card-head,.activity-card-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.activity-member { display:flex; align-items:center; gap:10px; min-width:0; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.activity-member > span:last-child { display:grid; gap:3px; min-width:0; }
+.activity-member strong { font-size:12px; font-weight:800; }
+.activity-member small,.activity-time { color:var(--muted); font-size:10px; }
+.activity-avatar-image { width:38px; height:38px; border-radius:50%; object-fit:cover; }
+.activity-card-body { position:relative; padding:15px 0 13px; }
+.activity-card-body > p { margin:0 0 12px; color:var(--ink); font-size:13px; line-height:1.55; }
+.activity-card-body > p strong { font-weight:800; }
+.activity-metric { display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:11px; background:#f2f6e9; color:#47652e; }
+.activity-metric strong { font-size:12px; }
+.activity-metric span { color:#718064; font-size:10px; }
+.activity-xp { display:inline-flex; margin-left:9px; color:#9b7611; font-size:10px; font-weight:800; }
+.activity-card-footer { padding-top:10px; border-top:1px solid var(--border); color:var(--muted); font-size:10px; }
+.kudos-button { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #dce7d0; border-radius:9px; background:#f5f8ef; color:#49652e; font-size:10px; font-weight:800; cursor:pointer; }
+.kudos-button.is-active { border-color:#9ec27b; background:#e8f3dc; color:#365923; }
+.activity-load-more { justify-self:center; padding:10px 16px; border:1px solid var(--border); border-radius:10px; background:transparent; color:var(--ink); font-size:11px; font-weight:700; cursor:pointer; }
+.member-preview-backdrop { position:fixed; inset:0; z-index:90; display:grid; place-items:center; padding:18px; background:rgba(9,16,11,.62); }
+.member-preview-panel { position:relative; width:min(100%,430px); padding:25px; border:1px solid var(--border); border-radius:20px; background:var(--canvas); color:var(--ink); box-shadow:0 24px 80px rgba(0,0,0,.24); }
+.member-preview-close { position:absolute; top:14px; right:14px; }
+.member-preview-identity { display:grid; justify-items:center; gap:7px; padding:7px 12px 20px; text-align:center; }
+.member-preview-identity > img { width:68px; height:68px; border-radius:50%; object-fit:cover; }
+.member-preview-identity h2 { margin:4px 0 0; font-size:23px; }
+.member-preview-identity > span { color:var(--muted); font-size:11px; }
+.member-preview-identity > p { max-width:300px; margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+.member-preview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.member-preview-stats > div { display:grid; gap:4px; padding:12px 7px; border-radius:11px; background:#f2f5ec; text-align:center; }
+.member-preview-stats strong { font-size:17px; }
+.member-preview-stats span { color:var(--muted); font-size:9px; }
+:root[data-theme="dark"] .activity-card { border-color:#344638; background:#1b2a21; }
+:root[data-theme="dark"] .activity-metric,
+:root[data-theme="dark"] .member-preview-stats > div { background:#26382a; color:#cde4bd; }
+:root[data-theme="dark"] .activity-metric span { color:#a8bc9d; }
+:root[data-theme="dark"] .kudos-button { border-color:#435a43; background:#26382a; color:#c8e2b6; }
+:root[data-theme="dark"] .kudos-button.is-active { border-color:#7ea76a; background:#314b32; color:#e0f3d1; }
+:root[data-theme="dark"] .activity-card-footer { border-color:#344638; }
+@media (max-width:650px) {
+  .activity-card { padding:14px 13px 10px; }
+  .activity-time { font-size:9px; }
+  .activity-card-body > p { font-size:12px; }
+  .activity-metric { padding:9px 10px; }
+  .member-preview-panel { padding:20px 15px; }
+}

@@ -4676,14 +4676,25 @@ body { color: var(--ink); }
   .session-fireworks { display: none; }
 }
 
-/* Full-screen Green Wave welcome after successful authentication. */
-.welcome-wave { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #07130d; color: #f5ffe9; pointer-events: none; }
-.welcome-wave-fill { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 110%, #a4e66b 0%, #58bd42 35%, #18833d 72%, #07552f 100%); }
-.welcome-wave-ripple { position: absolute; left: -15%; top: -8%; width: 130%; height: 180px; border-radius: 50%; background: rgba(206,255,151,.34); filter: blur(14px); animation: welcome-ripple 2.8s ease-in-out infinite alternate; }
-.welcome-wave-icon { position: absolute; display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid rgba(239,255,218,.35); border-radius: 19px; color: #f5ffe9; background: rgba(5,68,34,.23); box-shadow: 0 8px 28px rgba(0,42,19,.12); }
-.welcome-wave-copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-.welcome-wave-kicker { font-size: 11px; font-weight: 800; letter-spacing: .24em; opacity: .8; }
-.welcome-wave-copy h1 { margin: 12px 0 4px; font-size: clamp(46px, 9vw, 82px); line-height: 1; letter-spacing: -.055em; }
-.welcome-wave-copy p { margin: 10px 0 0; font-size: clamp(16px, 2.5vw, 21px); color: rgba(245,255,233,.88); }
-@keyframes welcome-ripple { from { transform: translate3d(-2%,0,0) scaleX(.96); } to { transform: translate3d(2%,13px,0) scaleX(1.04); } }
-@media (prefers-reduced-motion: reduce) { .welcome-wave-ripple { animation: none; } }
+/* DailyStreak brand splash: charcoal stage, restrained green liquid, playful logo motion. */
+.welcome-wave { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #10140f; color: #f5f7ef; pointer-events: none; }
+.welcome-wave-fill { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 108%, rgba(115,177,57,.22) 0%, rgba(48,91,39,.13) 34%, rgba(16,20,15,0) 68%), #10140f; }
+.welcome-wave-fill::before { content: ""; position: absolute; left: -18%; top: -105px; width: 136%; height: 190px; border-radius: 48% 52% 0 0 / 72% 68% 0 0; background: linear-gradient(180deg, rgba(153,207,89,.92), rgba(75,137,49,.72)); filter: blur(1px); animation: welcome-liquid-drift 3.1s ease-in-out infinite alternate; }
+.welcome-wave-fill::after { content: ""; position: absolute; left: -12%; top: -91px; width: 124%; height: 170px; border-radius: 46% 54% 0 0 / 75% 65% 0 0; border-top: 2px solid rgba(210,244,164,.58); opacity: .75; animation: welcome-liquid-drift 3.8s ease-in-out infinite alternate-reverse; }
+.welcome-wave-ripple { position: absolute; left: -12%; top: 0; width: 124%; height: 100%; background: radial-gradient(ellipse at 50% 0%, rgba(111,166,69,.10), transparent 36%); }
+.welcome-wave-brand { position: absolute; z-index: 2; top: clamp(52px, 11vh, 104px); left: 50%; display: flex; align-items: center; justify-content: center; gap: 13px; width: max-content; max-width: 92vw; transform: translateX(-50%); }
+.welcome-wave-brand-mark { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 15px 15px 15px 5px; background: #a3e635; box-shadow: 0 8px 28px rgba(112,174,52,.2); transform-origin: 50% 80%; }
+.welcome-wave-brand-mark span { width: 18px; height: 18px; border: 4px solid #172012; border-radius: 50%; }
+.welcome-wave-wordmark { display: flex; align-items: baseline; color: #f5f7ef; font-size: clamp(30px, 6vw, 48px); font-weight: 850; letter-spacing: -.075em; line-height: 1; }
+.welcome-wave-wordmark span { display: inline-block; }
+.welcome-wave-wordmark span:nth-child(5), .welcome-wave-wordmark span:nth-child(6), .welcome-wave-wordmark span:nth-child(7), .welcome-wave-wordmark span:nth-child(8), .welcome-wave-wordmark span:nth-child(9), .welcome-wave-wordmark span:nth-child(10), .welcome-wave-wordmark span:nth-child(11) { color: #a3e635; }
+.welcome-wave-icon { position: absolute; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(181,220,139,.2); border-radius: 16px; color: #b8d99a; background: rgba(41,65,31,.22); }
+@keyframes welcome-liquid-drift { from { transform: translate3d(-2%,0,0) rotate(-1.5deg); } to { transform: translate3d(2%,13px,0) rotate(1.5deg); } }
+@media (max-width: 520px) {
+  .welcome-wave-brand { gap: 10px; }
+  .welcome-wave-brand-mark { width: 42px; height: 42px; flex-basis: 42px; border-radius: 13px 13px 13px 4px; }
+  .welcome-wave-icon { width: 42px; height: 42px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-wave-fill::before, .welcome-wave-fill::after { animation: none; }
+}

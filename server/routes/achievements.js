@@ -77,7 +77,7 @@ export default async function handler(req, res) {
         UNION ALL
         SELECT 'century'
         WHERE (
-          SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (ends_at - started_at))), 0)
+          SELECT COALESCE(SUM((EXTRACT(EPOCH FROM (ends_at - started_at)) - paused_seconds)), 0)
           FROM focus_sessions
           WHERE user_id = ${user.id}::uuid AND status = 'completed'
         ) >= 360000

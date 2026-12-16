@@ -31,18 +31,26 @@ export default async function handler(req, res) {
         WHERE p.user_id = ${user.id}
       `
       const activity = await sql`
+        WITH activity_days AS (
+          SELECT checkin_date AS activity_date, true AS has_xp
+          FROM daily_checkins
+          WHERE user_id = ${user.id} AND checkin_date >= current_date - 364
+          UNION ALL
+          SELECT activity_date, false AS has_xp
+          FROM login_activity
+          WHERE user_id = ${user.id} AND activity_date >= current_date - 364
+        )
         SELECT
-          dc.checkin_date::text AS activity_date,
+          activity_days.activity_date::text AS activity_date,
+          BOOL_OR(activity_days.has_xp) AS has_xp,
           COUNT(fs.id)::integer AS session_count
-        FROM daily_checkins dc
+        FROM activity_days
         LEFT JOIN focus_sessions fs
-          ON fs.user_id = dc.user_id
+          ON fs.user_id = ${user.id}
           AND fs.status = 'completed'
-          AND fs.started_at::date = dc.checkin_date
-        WHERE dc.user_id = ${user.id}
-          AND dc.checkin_date >= current_date - 364
-        GROUP BY dc.checkin_date
-        ORDER BY dc.checkin_date
+          AND fs.started_at::date = activity_days.activity_date
+        GROUP BY activity_days.activity_date
+        ORDER BY activity_days.activity_date
       `
       const challengeRows = await sql`
         SELECT
@@ -97,7 +105,7 @@ export default async function handler(req, res) {
           createdChallenges: Number(stats?.created_challenges || 0),
         },
         activityDates: activity.map((row) => row.activity_date),
-        activity: activity.map((row) => ({ date: row.activity_date, sessionCount: Number(row.session_count || 0) })),
+        activity: activity.map((row) => ({ date: row.activity_date, hasXp: Boolean(row.has_xp), sessionCount: Number(row.session_count || 0) })),
         challenges: challengeRows.map((challenge) => ({
           id: challenge.id,
           title: challenge.title,

@@ -4079,3 +4079,34 @@ body { color: var(--ink); }
     font-size: 10px;
   }
 }
+
+
+/* Lock contribution cells to equal width and height at every breakpoint. */
+.profile-calendar-grid {
+  grid-template-columns: repeat(53, 16px);
+  grid-template-rows: repeat(7, 16px);
+  width: max-content;
+  min-width: 100%;
+  justify-content: space-between;
+}
+.profile-calendar-grid > span {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  aspect-ratio: 1 / 1;
+}
+@media (max-width: 700px) {
+  .profile-calendar-grid {
+    grid-template-columns: repeat(53, 11px);
+    grid-template-rows: repeat(7, 11px);
+    width: max-content;
+    min-width: 0;
+    max-width: 100%;
+    justify-content: start;
+  }
+  .profile-calendar-grid > span {
+    width: 11px;
+    min-width: 11px;
+    height: 11px;
+  }
+}

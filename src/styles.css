@@ -4676,21 +4676,33 @@ body { color: var(--ink); }
   .session-fireworks { display: none; }
 }
 
-/* Silent, 3D-inspired DailyStreak brand reveal. */
+/* Silent 3D mascot reveal: the DailyStreak mark becomes a little character. */
 .welcome-wave { position: fixed; inset: 0; z-index: 10000; overflow: hidden; background: #11140f; color: #f5f7ef; pointer-events: none; perspective: 1100px; }
 .welcome-wave-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, rgba(132,178,77,.14), transparent 38%), radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.38), transparent 58%), #11140f; }
-.welcome-wave-brand { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 16px; width: max-content; max-width: 94vw; perspective: 900px; transform-style: preserve-3d; }
-.welcome-wave-brand-mark { position: relative; display: grid; width: clamp(54px, 10vw, 76px); height: clamp(54px, 10vw, 76px); flex: 0 0 clamp(54px, 10vw, 76px); place-items: center; border: 1px solid rgba(230,255,190,.65); border-radius: 23px 23px 23px 7px; background: linear-gradient(145deg, #d2ff83 0%, #9bdc42 42%, #5e9d27 100%); box-shadow: inset 0 4px 5px rgba(255,255,255,.55), inset 0 -8px 12px rgba(39,83,16,.25), 0 18px 25px rgba(0,0,0,.35), 0 0 45px rgba(137,196,67,.13); transform-style: preserve-3d; transform-origin: 50% 85%; }
-.welcome-wave-brand-mark::before { content: ""; position: absolute; inset: 5px 8px auto; height: 34%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); filter: blur(2px); }
-.welcome-wave-brand-mark span { position: relative; width: 28%; height: 28%; border: 5px solid #172012; border-radius: 50%; box-shadow: 0 2px 1px rgba(255,255,255,.18); }
+.welcome-wave-brand { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 19px; width: max-content; max-width: 94vw; perspective: 900px; transform-style: preserve-3d; }
+.welcome-wave-brand-mark { position: relative; display: block; width: clamp(94px, 17vw, 132px); height: clamp(110px, 19vw, 148px); flex: 0 0 clamp(94px, 17vw, 132px); transform-style: preserve-3d; transform-origin: 50% 85%; }
+.welcome-mascot-body { position: absolute; left: 13%; top: 7%; width: 74%; height: 72%; border: 1px solid rgba(238,255,206,.78); border-radius: 48% 48% 42% 42% / 42% 42% 56% 56%; background: radial-gradient(ellipse at 34% 17%, #efffc9 0%, #c5f27a 13%, #9bdc42 43%, #609b2b 100%); box-shadow: inset 0 7px 10px rgba(255,255,255,.48), inset 0 -12px 18px rgba(39,83,16,.25), 0 18px 26px rgba(0,0,0,.38), 0 0 35px rgba(137,196,67,.12); }
+.welcome-mascot-eye { position: absolute; top: 38%; width: 9%; height: 17%; border-radius: 50%; background: #172012; box-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.welcome-mascot-eye-left { left: 32%; }
+.welcome-mascot-eye-right { right: 32%; }
+.welcome-mascot-cheek { position: absolute; top: 55%; width: 13%; height: 6%; border-radius: 50%; background: rgba(255,133,119,.55); filter: blur(2px); }
+.welcome-mascot-cheek-left { left: 17%; }
+.welcome-mascot-cheek-right { right: 17%; }
+.welcome-mascot-mouth { position: absolute; left: 44%; top: 57%; width: 12%; height: 9%; border: 2px solid #26371b; border-top: 0; border-radius: 0 0 50% 50%; }
+.welcome-mascot-arm { position: absolute; z-index: -1; top: 45%; width: 27%; height: 11%; border: 8px solid #8dca3b; border-radius: 999px; background: #9bdc42; box-shadow: inset 0 2px 3px rgba(255,255,255,.3), 0 4px 8px rgba(0,0,0,.2); }
+.welcome-mascot-arm-left { left: -1%; transform: rotate(28deg); transform-origin: right center; }
+.welcome-mascot-arm-right { right: -1%; transform: rotate(-28deg); transform-origin: left center; }
+.welcome-mascot-foot { position: absolute; top: 73%; width: 25%; height: 18%; border-radius: 45% 45% 55% 55%; background: linear-gradient(145deg,#b4ec62,#659d2b); box-shadow: 0 7px 9px rgba(0,0,0,.25); }
+.welcome-mascot-foot-left { left: 21%; transform: rotate(12deg); }
+.welcome-mascot-foot-right { right: 21%; transform: rotate(-12deg); }
 .welcome-wave-wordmark { display: flex; align-items: baseline; color: #f5f7ef; font-size: clamp(34px, 7vw, 58px); font-weight: 900; letter-spacing: -.078em; line-height: 1; transform-style: preserve-3d; text-shadow: 0 4px 0 rgba(0,0,0,.18), 0 12px 24px rgba(0,0,0,.25); }
 .welcome-wave-wordmark span { display: inline-block; transform-origin: 50% 100%; backface-visibility: hidden; }
 .welcome-wave-wordmark span:nth-child(n+6) { color: #a3e635; }
-.welcome-wave-ground { position: absolute; top: calc(50% + 78px); left: 50%; width: min(430px, 76vw); height: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgba(157,216,87,.28), rgba(157,216,87,0) 70%); filter: blur(9px); transform: translateX(-50%); }
+.welcome-wave-ground { position: absolute; top: calc(50% + 82px); left: 50%; width: min(430px, 76vw); height: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgba(157,216,87,.28), rgba(157,216,87,0) 70%); filter: blur(9px); transform: translateX(-50%); }
 @media (max-width: 520px) {
-  .welcome-wave-brand { gap: 11px; }
-  .welcome-wave-brand-mark { border-radius: 18px 18px 18px 6px; }
-  .welcome-wave-wordmark { letter-spacing: -.085em; }
+  .welcome-wave-brand { flex-direction: column; gap: 5px; }
+  .welcome-wave-brand-mark { width: 112px; height: 126px; flex-basis: 126px; }
+  .welcome-wave-wordmark { font-size: clamp(32px, 9vw, 46px); letter-spacing: -.085em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .welcome-wave-brand-mark, .welcome-wave-wordmark span { animation: none !important; }

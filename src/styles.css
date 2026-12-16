@@ -4226,3 +4226,33 @@ body { color: var(--ink); }
     aspect-ratio: 1 / 1;
   }
 }
+
+/* Final mobile calendar layout: flow all 365 days across rows and let the card grow. */
+.profile-activity-section .profile-calendar-wrap {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  align-content: start;
+}
+.profile-activity-section .profile-calendar-grid {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(auto-fit, minmax(12px, 1fr)) !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: minmax(12px, auto) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  align-content: start;
+  justify-content: stretch;
+}
+.profile-activity-section .profile-calendar-grid > span {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+}

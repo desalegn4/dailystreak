@@ -80,11 +80,23 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 }
 
 function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = false }) {
-  const durationMs = Math.max(1, Number(session.durationSeconds || 0) * 1000 || session.endsAt - session.startedAt)
-  const progress = Math.max(0, Math.min(1, remainingMs / durationMs))
-  const radius = 104
-  const circumference = 2 * Math.PI * radius
-  return <div className="focus-timer-view"><img className="focus-pet-companion" src="/streakling/baby.jpg?v=2" alt="Your companion focusing alongside you" /><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: reducedMotion ? 0 : 1.05, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>{remainingMs <= 0 ? 'SAVING SESSION' : 'TIME LEFT'}</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>{session.status === 'paused' ? 'Your focus is on hold. Resume when you are ready.' : 'One thing at a time. You’ve got this.'}</p><div className="focus-timer-actions"><button className="button-lime focus-pause-resume" type="button" onClick={() => onPauseResume(session)} disabled={busy}>{busy ? 'Saving…' : session.status === 'paused' ? 'Resume focus' : 'Pause timer'}</button><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div></div>
+  return <div className="focus-timer-view focus-timer-study-layout">
+    <div className="focus-pet-stage" aria-label="Your study companion is focusing with you">
+      <img className="focus-pet-companion" src="/streakling/baby.jpg?v=4" alt="Your leafy study companion writing in her notebook" />
+      <span className="focus-pet-whisper">{session.status === 'paused' ? 'Taking a little breather…' : 'I’m studying with you!'}</span>
+    </div>
+    <div className="focus-timer-countdown" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}>
+      <strong>{formatCountdown(remainingMs)}</strong>
+      <span>{remainingMs <= 0 ? 'SAVING SESSION' : session.status === 'paused' ? 'PAUSED' : 'TIME LEFT'}</span>
+    </div>
+    <span className="focus-timer-label">FOCUS SESSION</span>
+    <h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2>
+    <p>{session.status === 'paused' ? 'Your focus is on hold. Resume when you are ready.' : 'One thing at a time. You’ve got this.'}</p>
+    <div className="focus-timer-actions">
+      <button className="button-lime focus-pause-resume" type="button" onClick={() => onPauseResume(session)} disabled={busy}>{busy ? 'Saving…' : session.status === 'paused' ? 'Resume focus' : 'Pause timer'}</button>
+      <button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button>
+    </div>
+  </div>
 }
 
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {

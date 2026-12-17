@@ -51,8 +51,10 @@ export default function CommunityReleaseTwo({
   const [people, setPeople] = useState([])
   const [discoverCursor, setDiscoverCursor] = useState(null)
   const [notifications, setNotifications] = useState([])
+  const [notificationCursor, setNotificationCursor] = useState(null)
   const [unreadCount, setUnreadCount] = useState(0)
   const [savedPosts, setSavedPosts] = useState([])
+  const [savedCursor, setSavedCursor] = useState(null)
   const [member, setMember] = useState(null)
   const [loading, setLoading] = useState(false)
   const [savingInterests, setSavingInterests] = useState(false)
@@ -120,6 +122,7 @@ export default function CommunityReleaseTwo({
         const data = await apiRequest('/api/community/notifications?limit=30')
         if (!active) return
         setNotifications(data.notifications || [])
+        setNotificationCursor(data.nextCursor || null)
         setUnreadCount(Number(data.unreadCount || 0))
       } catch (loadError) {
         if (active) setError(loadError.message || 'Notifications could not be loaded.')
@@ -137,7 +140,10 @@ export default function CommunityReleaseTwo({
     setLoading(true)
     setError('')
     apiRequest('/api/community/saved?limit=30').then(data => {
-      if (active) setSavedPosts(data.posts || [])
+      if (active) {
+        setSavedPosts(data.posts || [])
+        setSavedCursor(data.nextCursor || null)
+      }
     }).catch(loadError => {
       if (active) setError(loadError.message || 'Saved posts could not be loaded.')
     }).finally(() => { if (active) setLoading(false) })
@@ -189,6 +195,31 @@ export default function CommunityReleaseTwo({
       setDiscoverCursor(data.nextCursor || null)
     } catch (loadError) {
       setError(loadError.message || 'More people could not be loaded.')
+    } finally { setLoading(false) }
+  }
+
+  const loadMoreNotifications = async () => {
+    if (!notificationCursor || loading) return
+    setLoading(true)
+    try {
+      const data = await apiRequest('/api/community/notifications?limit=30&cursor=' + encodeURIComponent(notificationCursor))
+      setNotifications(current => [...current, ...(data.notifications || []).filter(item => !current.some(existing => existing.id === item.id))])
+      setNotificationCursor(data.nextCursor || null)
+      setUnreadCount(Number(data.unreadCount || 0))
+    } catch (loadError) {
+      setError(loadError.message || 'More notifications could not be loaded.')
+    } finally { setLoading(false) }
+  }
+
+  const loadMoreSaved = async () => {
+    if (!savedCursor || loading) return
+    setLoading(true)
+    try {
+      const data = await apiRequest('/api/community/saved?limit=30&cursor=' + encodeURIComponent(savedCursor))
+      setSavedPosts(current => [...current, ...(data.posts || []).filter(post => !current.some(existing => existing.id === post.id))])
+      setSavedCursor(data.nextCursor || null)
+    } catch (loadError) {
+      setError(loadError.message || 'More saved posts could not be loaded.')
     } finally { setLoading(false) }
   }
 
@@ -311,6 +342,7 @@ export default function CommunityReleaseTwo({
         {item.type === 'like' ? <Heart size={17} /> : item.type === 'comment' ? <MessageCircle size={17} /> : item.type === 'achievement' || item.type === 'milestone' ? <Trophy size={17} /> : <UserPlus size={17} />}
         {!item.readAt && <i className="community-r2-unread-dot" />}
       </button>)}</div> : <div className="community-r2-empty"><Bell size={22} /><strong>No notifications yet.</strong><p>When people follow you, react to your posts or reach milestones, you’ll see it here.</p></div>}
+      {notificationCursor && <button type="button" className="button-outline community-r2-load" onClick={loadMoreNotifications} disabled={loading}>{loading ? 'Loading…' : 'Load older notifications'}</button>}
       {error && <p className="community-r2-error" role="alert">{error}</p>}
     </div>}
 
@@ -328,6 +360,7 @@ export default function CommunityReleaseTwo({
             <button type="button" className="community-r2-unsave" onClick={() => removeSaved(post.id)} aria-label="Remove saved post"><Bookmark size={17} fill="currentColor" /></button>
           </article>)}</div>
         : <div className="community-r2-empty"><Bookmark size={22} /><strong>Your saved space is empty.</strong><p>Save a community post when you want to come back to it later.</p></div>}
+      {savedCursor && <button type="button" className="button-outline community-r2-load" onClick={loadMoreSaved} disabled={loading}>{loading ? 'Loading…' : 'Load more saved posts'}</button>}
       {error && <p className="community-r2-error" role="alert">{error}</p>}
     </div>}
 

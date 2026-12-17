@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     if (typeof body.liked !== 'boolean') throw new ApiError(400, 'Reaction state is invalid.')
     const sql = getDb()
     const [post] = await sql`
-      SELECT p.id FROM community_posts p JOIN app_users author ON author.id = p.user_id
+      SELECT p.id, p.user_id FROM community_posts p JOIN app_users author ON author.id = p.user_id
       WHERE p.id = ${postId}::uuid
         AND (author.profile_visibility = 'public' OR author.id = ${user.id}
           OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = author.id))
@@ -23,7 +23,13 @@ export default async function handler(req, res) {
     `
     if (!post) throw new ApiError(404, 'Post not found or not available to you.')
     if (body.liked) {
-      await sql`INSERT INTO post_likes (post_id, user_id) VALUES (${postId}::uuid, ${user.id}) ON CONFLICT DO NOTHING`
+      const [createdLike] = await sql`INSERT INTO post_likes (post_id, user_id) VALUES (${postId}::uuid, ${user.id}) ON CONFLICT DO NOTHING RETURNING post_id`
+      if (createdLike && post.user_id !== user.id) {
+        await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
+          VALUES (${post.user_id}, ${user.id}, 'like', 'post', ${postId}::uuid,
+            'like:' || ${postId}::text || ':' || ${user.id}::text || ':' || clock_timestamp()::text)
+          ON CONFLICT (dedupe_key) DO NOTHING`
+      }
     } else {
       await sql`DELETE FROM post_likes WHERE post_id = ${postId}::uuid AND user_id = ${user.id}`
     }

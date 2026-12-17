@@ -3,7 +3,7 @@ import { ArrowLeft, BookOpen, CheckCircle2, Clock3, MessageCircle, Send, Users, 
 import { apiRequest } from '../lib/api'
 
 function initials(name = '') {
-  return name.split(/\\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
+  return name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
 }
 function countdown(seconds) {
   const value = Math.max(0, Number(seconds) || 0)

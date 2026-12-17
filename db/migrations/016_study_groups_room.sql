@@ -50,3 +50,12 @@ EXECUTE FUNCTION enforce_study_group_member_limit();
 UPDATE habit_groups
 SET invite_code = upper(substr(replace(id::text, '-', ''), 1, 8))
 WHERE visibility = 'private' AND invite_code IS NULL;
+
+CREATE TABLE IF NOT EXISTS study_group_presence (
+  group_id uuid NOT NULL REFERENCES habit_groups(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  last_seen_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (group_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS study_group_presence_last_seen_idx
+  ON study_group_presence(group_id, last_seen_at DESC);

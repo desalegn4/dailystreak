@@ -948,9 +948,11 @@ export default function App() {
       if (!group?.id) throw new Error('The group was created but the server did not return its details. Refresh Groups to check it.')
       setGroups((current) => [group, ...current.filter((item) => item.id !== group.id)])
       setNewGroup({ name: '', topic: '', visibility: 'public' })
+      setSelectedStudyGroup(group)
+      setView('study-room')
       closeDialog()
-      notify(newGroup.visibility === 'private' ? 'Private group created. Share its invitation code with your members.' : 'Your public study group has been created.')
-      refreshGroups().catch((error) => notify(`Group created, but the list could not refresh: ${error.message}`))
+      notify(newGroup.visibility === 'private' ? 'Private study room created. Share its invitation code with your members.' : 'Public study room created. You can invite anyone to join.')
+      refreshGroups().catch((error) => notify(`Room created, but the group list could not refresh: ${error.message}`))
     } catch (error) {
       setFormError(error.message)
       notify(error.message)
@@ -961,8 +963,11 @@ export default function App() {
   const joinGroup = async (group) => {
     try {
       await apiRequest('/api/groups', { method: 'POST', body: { groupId: group.id } })
-      await refreshGroups()
-      notify(`Welcome to ${group.name}!`)
+      const rows = await refreshGroups()
+      const joinedGroup = rows.find((item) => item.id === group.id) || { ...group, joined: true }
+      setSelectedStudyGroup(joinedGroup)
+      setView('study-room')
+      notify(`Welcome to ${group.name}. Your study room is ready.`)
     } catch (error) {
       notify(error.message)
     }
@@ -972,10 +977,14 @@ export default function App() {
     const inviteCode = joinInviteCode.trim().toUpperCase()
     if (!inviteCode) return
     try {
-      await apiRequest('/api/groups', { method: 'POST', body: { inviteCode } })
+      const result = await apiRequest('/api/groups', { method: 'POST', body: { inviteCode } })
       setJoinInviteCode('')
-      await refreshGroups()
-      notify('You joined the private study group.')
+      const rows = await refreshGroups()
+      const joinedGroup = rows.find((item) => item.id === result.groupId)
+      if (!joinedGroup) throw new Error('You joined successfully, but the group could not be loaded. Refresh Groups and try opening its room.')
+      setSelectedStudyGroup(joinedGroup)
+      setView('study-room')
+      notify('You joined the private study group. Welcome to the room.')
     } catch (error) { notify(error.message) }
   }
   const leaveGroup = async (group) => {

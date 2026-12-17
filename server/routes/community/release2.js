@@ -148,7 +148,9 @@ export default async function handler(req, res) {
         )
         SELECT * FROM candidates c
         WHERE NOT ${Boolean(cursor)}
-          OR (c."sharedCount", c."mutualCount", c.id) < (${sharedCount}, ${mutualCount}, ${cursorId}::uuid)
+          OR c."sharedCount" < ${sharedCount}
+          OR (c."sharedCount" = ${sharedCount} AND c."mutualCount" < ${mutualCount})
+          OR (c."sharedCount" = ${sharedCount} AND c."mutualCount" = ${mutualCount} AND c.id > ${cursorId}::uuid)
         ORDER BY c."sharedCount" DESC, c."mutualCount" DESC, c.id ASC
         LIMIT ${limit + 1}
       `
@@ -300,19 +302,20 @@ export default async function handler(req, res) {
         const rows = await sql`
           SELECT p.id, p.user_id AS "userId", u.name, u.username AS handle, u.avatar_url AS "avatarUrl",
             p.body AS text, p.photo_url AS image, p.challenge_title AS challenge, p.created_at AS "createdAt",
+            sp.created_at AS "savedAt",
             (SELECT count(*)::integer FROM post_likes l WHERE l.post_id = p.id) AS likes,
             (SELECT count(*)::integer FROM post_comments c WHERE c.post_id = p.id) AS "commentCount"
           FROM saved_posts sp
           JOIN community_posts p ON p.id = sp.post_id
           JOIN app_users u ON u.id = p.user_id
           WHERE sp.user_id = ${user.id}
-            AND (p.created_at, p.id) < (${createdAt}::timestamptz, ${id}::uuid)
+            AND (sp.created_at, sp.post_id) < (${createdAt}::timestamptz, ${id}::uuid)
             AND (u.profile_visibility = 'public' OR u.id = ${user.id}
               OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = u.id))
             AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
               (b.blocker_id = ${user.id} AND b.blocked_id = u.id) OR
               (b.blocker_id = u.id AND b.blocked_id = ${user.id}))
-          ORDER BY p.created_at DESC, p.id DESC
+          ORDER BY sp.created_at DESC, sp.post_id DESC
           LIMIT ${limit + 1}
         `
         const hasMore = rows.length > limit
@@ -324,7 +327,7 @@ export default async function handler(req, res) {
             avatarUrl: post.avatarUrl || '', likes: Number(post.likes), commentCount: Number(post.commentCount),
             time: relativeTime(post.createdAt),
           })),
-          nextCursor: hasMore && last ? encodeCursor({ createdAt: last.createdAt, id: last.id }) : null,
+          nextCursor: hasMore && last ? encodeCursor({ createdAt: last.savedAt, id: last.id }) : null,
         })
         return
       }

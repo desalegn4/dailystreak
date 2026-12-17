@@ -4794,3 +4794,7 @@ body { color: var(--ink); }
 .group-invite-code strong{padding:5px 8px;border:1px dashed #36b86b;border-radius:6px;color:#43c97a;font-size:11px;letter-spacing:.1em}
 .group-join:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.study-invite-form{align-items:flex-start;flex-direction:column}.study-invite-form>div{width:100%}.study-invite-form input{flex:1;width:auto}}
+
+.study-member-online .study-status-dot{display:none}
+.study-member-offline .study-status-dot{background:#89918a}
+.study-member-finished .study-status-dot{background:#89918a}

@@ -64,6 +64,9 @@ export default async function handler(req, res) {
               WHERE p.id = n.entity_id
                 AND (author.profile_visibility = 'public' OR author.id = ${user.id}
                   OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = author.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+                  (b.blocker_id = ${user.id} AND b.blocked_id = author.id) OR
+                  (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
             )
           )
           AND (

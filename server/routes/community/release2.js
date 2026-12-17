@@ -87,7 +87,8 @@ export default async function handler(req, res) {
           RETURNING interest_id
         )
         SELECT
-          (SELECT count(*)::integer FROM user_interests WHERE user_id = ${user.id}) AS selected_count,
+          (SELECT count(*)::integer
+           FROM desired d JOIN community_interests i ON i.id = d.interest_id AND i.active = true) AS selected_count,
           (SELECT count(*)::integer FROM desired) AS requested_count
       `
       if (Number(saved?.selected_count) !== interestIds.length) {

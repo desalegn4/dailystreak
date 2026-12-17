@@ -95,7 +95,7 @@ export default async function handler(req, res) {
         JOIN app_users u ON u.id = s.user_id
         JOIN challenges c ON c.id = s.challenge_id
         WHERE s.status = 'active' AND s.ends_at > now()
-          AND (u.profile_visibility = 'public' OR EXISTS (
+          AND (u.profile_visibility = 'public' OR u.id = ${user.id} OR EXISTS (
             SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = u.id
           ))
           AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE

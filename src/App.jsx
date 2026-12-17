@@ -822,7 +822,13 @@ export default function App() {
     loadSocialState().catch((error) => {
       if (active) notify(`Could not load ${view === 'groups' ? 'groups' : 'following'}: ${error.message}`)
     })
-    return () => { active = false }
+    const requestPoll = view === 'community'
+      ? window.setInterval(() => refreshFollowing().catch(() => {}), 15000)
+      : null
+    return () => {
+      active = false
+      if (requestPoll) window.clearInterval(requestPoll)
+    }
   }, [signedIn, view])
 
   useEffect(() => {

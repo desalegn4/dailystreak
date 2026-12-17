@@ -32,7 +32,8 @@ export default async function handler(req, res) {
           CASE
             WHEN fs.status IN ('active', 'paused') THEN fs.status
             WHEN recent.status = 'completed' THEN 'finished'
-            ELSE 'online'
+            WHEN presence.last_seen_at > now() - interval '60 seconds' THEN 'online'
+            ELSE 'offline'
           END AS status,
           CASE WHEN fs.status = 'active' THEN GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (fs.ends_at - now()))))::integer
             WHEN fs.status = 'paused' THEN COALESCE(fs.paused_remaining_seconds, 0)
@@ -47,6 +48,7 @@ export default async function handler(req, res) {
           ORDER BY s.started_at DESC LIMIT 1
         ) fs ON true
         LEFT JOIN challenges c ON c.id = fs.challenge_id
+        LEFT JOIN study_group_presence presence ON presence.group_id = gm.group_id AND presence.user_id = gm.user_id
         LEFT JOIN LATERAL (
           SELECT s.status FROM focus_sessions s
           WHERE s.user_id = u.id AND s.status = 'completed'
@@ -72,6 +74,16 @@ export default async function handler(req, res) {
     assertSameOrigin(req)
     const body = await readJson(req, 8 * 1024)
     const targetGroupId = typeof body.groupId === 'string' ? body.groupId : ''
+    if (body.action === 'heartbeat') {
+      if (!/^[0-9a-f-]{36}$/i.test(targetGroupId)) throw new ApiError(400, 'Group id is invalid.')
+      const [membership] = await sql`SELECT 1 FROM group_memberships WHERE group_id = ${targetGroupId}::uuid AND user_id = ${user.id}::uuid`
+      if (!membership) throw new ApiError(403, 'Only group members can update room presence.')
+      await sql`INSERT INTO study_group_presence (group_id, user_id, last_seen_at)
+        VALUES (${targetGroupId}::uuid, ${user.id}::uuid, now())
+        ON CONFLICT (group_id, user_id) DO UPDATE SET last_seen_at = now()`
+      sendJson(res, 200, { ok: true })
+      return
+    }
     const message = typeof body.body === 'string' ? body.body.trim() : ''
     const type = ['question', 'note', 'update'].includes(body.type) ? body.type : 'update'
     if (!/^[0-9a-f-]{36}$/i.test(targetGroupId)) throw new ApiError(400, 'Group id is invalid.')
@@ -89,7 +101,7 @@ export default async function handler(req, res) {
     `
     sendJson(res, 201, { post: { ...post, name: user.name, username: user.username, avatarUrl: user.avatarUrl || '' } })
   } catch (error) {
-    if (error.code === '42P01') {
+    if (error.code === '42P01' || error.code === '42703') {
       sendJson(res, 503, { error: 'Study rooms are not ready yet. Apply migration 016 first.' })
       return
     }

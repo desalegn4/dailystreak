@@ -9,6 +9,8 @@ import community from './routes/community.js'
 import communityComments from './routes/community/comments.js'
 import communityLikes from './routes/community/likes.js'
 import communityActions from './routes/community/actions.js'
+import communityReleaseTwo from './routes/community/release2.js'
+import notifications from './routes/notifications.js'
 import health from './routes/health.js'
 import groups from './routes/groups.js'
 import follows from './routes/follows.js'
@@ -31,6 +33,13 @@ const routeHandlers = new Map([
   ['community/comments', communityComments],
   ['community/likes', communityLikes],
   ['community/actions', communityActions],
+  ['community/discover', communityReleaseTwo],
+  ['community/interests', communityReleaseTwo],
+  ['community/interests/me', communityReleaseTwo],
+  ['community/profile', communityReleaseTwo],
+  ['community/post', communityReleaseTwo],
+  ['community/saved', communityReleaseTwo],
+  ['notifications', notifications],
   ['health', health],
   ['groups', groups],
   ['follows', follows],

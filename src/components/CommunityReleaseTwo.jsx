@@ -100,7 +100,7 @@ export default function CommunityReleaseTwo({
     let active = true
     const loadUnreadCount = async () => {
       try {
-        const data = await apiRequest('/api/notifications?limit=1')
+        const data = await apiRequest('/api/community/notifications?limit=1')
         if (active) setUnreadCount(Number(data.unreadCount || 0))
       } catch { /* The notification destination will show a retryable error if needed. */ }
     }
@@ -117,7 +117,7 @@ export default function CommunityReleaseTwo({
       if (busy) return
       busy = true
       try {
-        const data = await apiRequest('/api/notifications?limit=30')
+        const data = await apiRequest('/api/community/notifications?limit=30')
         if (!active) return
         setNotifications(data.notifications || [])
         setUnreadCount(Number(data.unreadCount || 0))
@@ -214,7 +214,7 @@ export default function CommunityReleaseTwo({
   const markRead = async (notification) => {
     if (notification.readAt) return
     try {
-      await apiRequest('/api/notifications', { method: 'PATCH', body: { notificationId: notification.id, read: true } })
+      await apiRequest('/api/community/notifications', { method: 'PATCH', body: { notificationId: notification.id, read: true } })
       setNotifications(current => current.map(item => item.id === notification.id ? { ...item, readAt: new Date().toISOString() } : item))
       setUnreadCount(count => Math.max(0, count - 1))
     } catch (markError) {
@@ -300,7 +300,7 @@ export default function CommunityReleaseTwo({
       <header className="community-r2-heading"><div><span className="eyebrow">YOUR COMMUNITY, IN THE LOOP</span><h2 className="font-display">Notifications</h2><p>Little moments from people in your corner.</p></div><span className="community-r2-heading-mark"><Bell size={22} /></span></header>
       <div className="community-r2-inbox-head"><span>{unreadCount ? unreadCount + ' unread' : 'All caught up'}</span>{unreadCount > 0 && <button type="button" onClick={async () => {
         try {
-          await apiRequest('/api/notifications', { method: 'PATCH', body: { markAllRead: true } })
+          await apiRequest('/api/community/notifications', { method: 'PATCH', body: { markAllRead: true } })
           setNotifications(current => current.map(item => ({ ...item, readAt: item.readAt || new Date().toISOString() })))
           setUnreadCount(0)
         } catch (markError) { onNotify?.(markError.message || 'Notifications could not be updated.') }

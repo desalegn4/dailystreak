@@ -236,47 +236,6 @@ function playCelebrationSound(audioContext) {
   else audioContext.resume().then(play).catch(() => {})
 }
 
-function WelcomeWave({ onComplete }) {
-  useEffect(() => {
-    const timer = window.setTimeout(onComplete, 3000)
-    return () => window.clearTimeout(timer)
-  }, [onComplete])
-
-  const letters = 'dailystreak'.split('')
-  return <motion.div className="welcome-wave" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.55 }} role="status" aria-label="DailyStreak welcome animation">
-    <div className="welcome-wave-stage">
-      <motion.div className="welcome-wave-brand" aria-label="DailyStreak">
-        <motion.span
-          className="welcome-wave-brand-mark"
-          initial={{ opacity: 0, scale: 0.25, rotateY: -100, rotateX: 35, y: -90 }}
-          animate={{ opacity: 1, scale: [0.25, 1.18, 0.88, 1.04, 1], rotateY: [-100, 18, -8, 3, 0], rotateX: [35, -8, 4, 0, 0], y: [-90, 12, -8, 3, 0] }}
-          transition={{ duration: 1.25, times: [0, 0.48, 0.68, 0.84, 1], ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="welcome-mascot-body">
-            <span className="welcome-mascot-eye welcome-mascot-eye-left" />
-            <span className="welcome-mascot-eye welcome-mascot-eye-right" />
-            <span className="welcome-mascot-cheek welcome-mascot-cheek-left" />
-            <span className="welcome-mascot-cheek welcome-mascot-cheek-right" />
-            <span className="welcome-mascot-mouth" />
-          </span>
-          <span className="welcome-mascot-arm welcome-mascot-arm-left" />
-          <span className="welcome-mascot-arm welcome-mascot-arm-right" />
-          <span className="welcome-mascot-foot welcome-mascot-foot-left" />
-          <span className="welcome-mascot-foot welcome-mascot-foot-right" />
-        </motion.span>
-        <span className="welcome-wave-wordmark">
-          {letters.map((letter, index) => <motion.span
-            key={index}
-            initial={{ opacity: 0, y: 50, rotateX: -95, scale: 0.65 }}
-            animate={{ opacity: 1, y: [50, -8, 2, 0], rotateX: [-95, 12, -3, 0], scale: [0.65, 1.12, 0.96, 1] }}
-            transition={{ delay: 0.52 + index * 0.065, duration: 0.72, ease: [0.2, 0.9, 0.25, 1] }}
-          >{letter}</motion.span>)}
-        </span>
-      </motion.div>
-      <motion.div className="welcome-wave-ground" initial={{ opacity: 0, scaleX: 0.2 }} animate={{ opacity: [0, 0.65, 0.35], scaleX: [0.2, 1, 1.12] }} transition={{ delay: 0.8, duration: 1.2 }} />
-    </div>
-  </motion.div>
-}
 function SessionFireworks() {
   const bursts = [
     { id: 'left', x: '28%', y: '48%', color: 'green' },
@@ -320,7 +279,6 @@ export default function App() {
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = useState([])
   const [signedIn, setSignedIn] = useState(false)
-  const [showWelcomeWave, setShowWelcomeWave] = useState(false)
   const [authScreen, setAuthScreen] = useState('welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
   const [backendError, setBackendError] = useState('')
@@ -1052,7 +1010,6 @@ export default function App() {
         },
       })
       await refreshAccount()
-      setShowWelcomeWave(true)
       closeDialog()
       notify('You’re signed in.')
       refreshCommunity().catch((error) => {
@@ -1505,7 +1462,6 @@ export default function App() {
 
   return (
     <>
-      <AnimatePresence>{showWelcomeWave && <WelcomeWave onComplete={() => setShowWelcomeWave(false)} />}</AnimatePresence>
       <div className="app-shell">
       <aside className="sidebar">
         <button className="brand-lockup" onClick={() => setView('dashboard')} aria-label="DailyStreak home"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></button>

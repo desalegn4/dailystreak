@@ -12,14 +12,11 @@ function Creature({ stage, mood }) {
   const mature = stage >= 2
   const grown = stage >= 1
   return (
-    <motion.svg
+    <svg
       className={`streakling-creature streakling-${mood} streakling-stage-${stage}`}
       viewBox="0 0 220 190"
       role="img"
       aria-label={`Your ${stages[stage].name.toLowerCase()} companion, ${mood}`}
-      initial={{ y: 8, rotate: -2 }}
-      animate={{ y: mood === 'focus' ? [0, -3, 0] : mood === 'rest' ? [0, 2, 0] : [0, -5, 0], rotate: mood === 'curious' ? [0, 5, 0] : 0 }}
-      transition={{ duration: mood === 'focus' ? 2.4 : 3.8, repeat: Infinity, ease: 'easeInOut' }}
     >
       <defs>
         <linearGradient id="streakling-body" x1="0" y1="0" x2="1" y2="1">
@@ -51,7 +48,7 @@ function Creature({ stage, mood }) {
       <path d="M104 157 Q110 162 116 157" fill="none" stroke="#477f48" strokeWidth="2" strokeLinecap="round" />
       {mood === 'celebrate' && <g className="streakling-sparkles" fill="#d6ed8a"><path d="M34 65 L38 76 L49 80 L38 84 L34 96 L30 84 L19 80 L30 76Z" /><path d="M184 78 L187 86 L195 89 L187 92 L184 100 L181 92 L173 89 L181 86Z" /></g>}
       {mood === 'rest' && <g fill="#8cae79" fontSize="17" fontWeight="700"><text x="159" y="46">z</text><text x="174" y="30" fontSize="12">z</text></g>}
-    </motion.svg>
+    </svg>
   )
 }
 
@@ -99,15 +96,11 @@ export default function Streakling({ xp = 0, activeSession, firstName = 'there' 
           <span className="streakling-orbit streakling-orbit-one" />
           <span className="streakling-orbit streakling-orbit-two" />
           {stageIndex === 0 && !imageFailed
-            ? <motion.img
-                key={mood}
+            ? <img
                 className="streakling-baby-art"
                 src="/streakling/baby.jpg?v=3"
                 alt="Your tiny green leafy forest companion"
                 onError={() => setImageFailed(true)}
-                initial={{ y: 8, scale: .96 }}
-                animate={{ y: mood === 'focus' ? [0, -2, 0] : mood === 'rest' ? [0, 2, 0] : [0, -4, 0], scale: 1 }}
-                transition={{ duration: mood === 'focus' ? 2.1 : 3.4, repeat: Infinity, ease: 'easeInOut' }}
               />
             : <Creature stage={stageIndex} mood={mood} />}
           {mood === 'focus' && <span className="streakling-mood-note">FOCUSING WITH YOU</span>}

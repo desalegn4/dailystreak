@@ -82,7 +82,7 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = false }) {
   return <div className="focus-timer-view focus-timer-study-layout">
     <div className="focus-pet-stage" aria-label="Your study companion is focusing with you">
-      <img className="focus-pet-companion" src="/streakling/baby.jpg?v=4" alt="Your leafy study companion writing in her notebook" />
+      <img className="focus-pet-companion" src="/streakling/focus-study.webp?v=1" alt="Your leafy study companion writing in her notebook" />
       <span className="focus-pet-whisper">{session.status === 'paused' ? 'Taking a little breather…' : 'I’m studying with you!'}</span>
     </div>
     <div className="focus-timer-countdown" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}>

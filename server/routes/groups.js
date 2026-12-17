@@ -131,6 +131,10 @@ export default async function handler(req, res) {
     }
     sendJson(res, 200, { joined: false, groupId })
   } catch (error) {
+    if (error.code === '23514') {
+      sendJson(res, 409, { error: 'This study group is full (10 members).' })
+      return
+    }
     if (error.code === '42P01' || error.code === '42703') {
       sendJson(res, 503, { error: 'Study groups are being updated. Please try again after the database migration is applied.' })
       return

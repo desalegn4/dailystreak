@@ -58,13 +58,24 @@ function Creature({ stage, mood }) {
 export default function Streakling({ xp = 0, activeSession, firstName = 'there' }) {
   const [introOpen, setIntroOpen] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
+
   useEffect(() => {
-    if (!window.localStorage.getItem('dailystreak-pet-introduced-v1')) setIntroOpen(true)
+    try {
+      if (!window.localStorage.getItem('dailystreak-pet-introduced-v1')) setIntroOpen(true)
+    } catch {
+      setIntroOpen(false)
+    }
   }, [])
+
   const meetPet = () => {
-    window.localStorage.setItem('dailystreak-pet-introduced-v1', 'yes')
+    try {
+      window.localStorage.setItem('dailystreak-pet-introduced-v1', 'yes')
+    } catch {
+      // The companion remains available even if browser storage is disabled.
+    }
     setIntroOpen(false)
   }
+
   const totalXp = Math.max(0, Number(xp) || 0)
   const stageIndex = stages.reduce((current, stage, index) => totalXp >= stage.min ? index : current, 0)
   const stage = stages[stageIndex]
@@ -82,21 +93,57 @@ export default function Streakling({ xp = 0, activeSession, firstName = 'there' 
     : 'Your companion has reached its first full-grown form'
 
   return (
-    <section className="streakling-card" aria-label="Your growing companion">
-      <div className="streakling-art">
-        <span className="streakling-orbit streakling-orbit-one" />
-        <span className="streakling-orbit streakling-orbit-two" />
-        {stageIndex === 0 && !imageFailed ? <motion.img key={mood} className="streakling-baby-art" src="/streakling/baby.jpg?v=2" alt="Your tiny green forest companion" onError={() => setImageFailed(true)} initial={{ y: 8, scale: .96 }} animate={{ y: mood === "focus" ? [0, -2, 0] : mood === "rest" ? [0, 2, 0] : [0, -4, 0], scale: 1 }} transition={{ duration: mood === "focus" ? 2.1 : 3.4, repeat: Infinity, ease: "easeInOut" }} /> : <Creature stage={stageIndex} mood={mood} />}
-        {mood === "focus" && <span className="streakling-mood-note">FOCUSING WITH YOU</span>}\n        <span className="streakling-ground" />
-      </div>
-      <div className="streakling-copy">
-        <div className="streakling-kicker"><span className="streakling-status-dot" /> YOUR COMPANION <span className="streakling-stage-label">STAGE {stageIndex + 1}</span></div>
-        <h2 className="font-display">{stage.name}</h2>
-        <p className="streakling-description">{mood === 'focus' ? 'Shhh… your little friend is focusing right alongside you.' : mood === 'rest' ? 'Taking a quiet breather. Your progress is safe.' : stage.description}</p>
-        <div className="streakling-growth-meta"><span>GROWTH</span><strong>{totalXp.toLocaleString()} XP</strong></div>
-        <div className="streakling-growth-track" role="progressbar" aria-label="Companion growth" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }} /></div>
-        <small className="streakling-next">{nextText}</small>
-      </div>
-    </section>
+    <>
+      <section className="streakling-card" aria-label="Your growing companion">
+        <div className="streakling-art">
+          <span className="streakling-orbit streakling-orbit-one" />
+          <span className="streakling-orbit streakling-orbit-two" />
+          {stageIndex === 0 && !imageFailed
+            ? <motion.img
+                key={mood}
+                className="streakling-baby-art"
+                src="/streakling/baby.jpg?v=3"
+                alt="Your tiny green leafy forest companion"
+                onError={() => setImageFailed(true)}
+                initial={{ y: 8, scale: .96 }}
+                animate={{ y: mood === 'focus' ? [0, -2, 0] : mood === 'rest' ? [0, 2, 0] : [0, -4, 0], scale: 1 }}
+                transition={{ duration: mood === 'focus' ? 2.1 : 3.4, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            : <Creature stage={stageIndex} mood={mood} />}
+          {mood === 'focus' && <span className="streakling-mood-note">FOCUSING WITH YOU</span>}
+          <span className="streakling-ground" />
+        </div>
+        <div className="streakling-copy">
+          <div className="streakling-kicker"><span className="streakling-status-dot" /> YOUR COMPANION <span className="streakling-stage-label">STAGE {stageIndex + 1}</span></div>
+          <h2 className="font-display">{stage.name}</h2>
+          <p className="streakling-description">{mood === 'focus' ? 'Shhh… your little friend is focusing right alongside you.' : mood === 'rest' ? 'Taking a quiet breather. Your progress is safe.' : stage.description}</p>
+          <div className="streakling-growth-meta"><span>GROWTH</span><strong>{totalXp.toLocaleString()} XP</strong></div>
+          <div className="streakling-growth-track" role="progressbar" aria-label="Companion growth" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }} /></div>
+          <small className="streakling-next">{nextText}</small>
+        </div>
+      </section>
+
+      {introOpen && (
+        <div className="pet-intro-backdrop" role="presentation" onClick={meetPet}>
+          <motion.section
+            className="pet-intro-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pet-intro-title"
+            onClick={(event) => event.stopPropagation()}
+            initial={{ opacity: 0, y: 18, scale: .96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: .28, ease: 'easeOut' }}
+          >
+            <span className="pet-intro-kicker">A LITTLE FRIEND HAS FOUND YOU</span>
+            {!imageFailed && <img src="/streakling/baby.jpg?v=3" alt="Your new leafy forest companion" onError={() => setImageFailed(true)} />}
+            <h2 className="font-display" id="pet-intro-title">Meet your new study buddy{firstName ? `, ${firstName}` : ''}!</h2>
+            <p>This little sprout will grow as you keep showing up for yourself. Focus, rest, and celebrate together — every step counts.</p>
+            <button className="button-lime pet-intro-button" type="button" onClick={meetPet}>Let's grow together <span aria-hidden="true">🌱</span></button>
+            <button className="pet-intro-skip" type="button" onClick={meetPet}>Maybe later</button>
+          </motion.section>
+        </div>
+      )}
+    </>
   )
 }

@@ -24,7 +24,7 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
     if (!group?.id) return
     try {
       const data = await apiRequest(`/api/groups/room?groupId=${encodeURIComponent(group.id)}`)
-      setRoom(data)
+      setRoom({ ...data, loadedAt: Date.now() })
       setError('')
     } catch (err) {
       setError(err.message || 'The study room could not be loaded.')

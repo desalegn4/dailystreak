@@ -74,7 +74,7 @@ export default async function handler(req, res) {
                     WHERE own.user_id = ${user.id} AND own.challenge_id = p.challenge_id
                       AND own.created_at > now() - interval '30 days'
                   ) THEN 1.0 ELSE 0.0 END
-                + 0.20 * LEAST(1.0, LN(1.0 + p.likes + (SELECT count(*) FROM post_comments ec WHERE ec.post_id = p.id)) / LN(101.0))
+                + 0.20 * LEAST(1.0, LN(1.0 + (SELECT count(*) FROM post_likes rank_likes WHERE rank_likes.post_id = p.id) + (SELECT count(*) FROM post_comments ec WHERE ec.post_id = p.id)) / LN(101.0))
                 + 0.15 * CASE WHEN p.session_id IS NOT NULL THEN 1.0 ELSE 0.0 END
                 + 0.05 * CASE WHEN EXISTS (
                     SELECT 1 FROM user_follows ff WHERE ff.follower_id = ${user.id} AND ff.followed_id = p.user_id

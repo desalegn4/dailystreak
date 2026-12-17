@@ -415,7 +415,7 @@ export default function App() {
   const respondToFollowRequest = async (requestId, action) => {
     try {
       await apiRequest('/api/follows', { method: 'POST', body: { action, requestId } })
-      await refreshFollowing()
+      await Promise.all([refreshFollowing(), refreshCommunity(feedMode)])
       notify(action === 'accept' ? 'Follow request accepted.' : 'Follow request declined.')
     } catch (error) { notify(error.message) }
   }
@@ -976,6 +976,11 @@ export default function App() {
         else notify(isFollowing ? 'You unfollowed this account.' : 'You are now following this account.')
       }
       await refreshFollowing()
+      if (peopleSearch.trim().length >= 2) {
+        const updated = await apiRequest(`/api/follows?search=${encodeURIComponent(peopleSearch.trim())}`)
+        setPeopleResults(updated.people || [])
+      }
+      await refreshCommunity(feedMode)
     } catch (error) { notify(error.message) }
   }
   const deleteCommunityPost = async () => {

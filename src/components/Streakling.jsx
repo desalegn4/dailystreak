@@ -57,6 +57,7 @@ function Creature({ stage, mood }) {
 
 export default function Streakling({ xp = 0, activeSession, firstName = 'there' }) {
   const [introOpen, setIntroOpen] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
   useEffect(() => {
     if (!window.localStorage.getItem('dailystreak-pet-introduced-v1')) setIntroOpen(true)
   }, [])
@@ -85,8 +86,8 @@ export default function Streakling({ xp = 0, activeSession, firstName = 'there' 
       <div className="streakling-art">
         <span className="streakling-orbit streakling-orbit-one" />
         <span className="streakling-orbit streakling-orbit-two" />
-        {stageIndex === 0 ? <motion.img className="streakling-baby-art" src="/streakling/baby.jpg" alt="Your tiny green forest companion" initial={{ y: 8, scale: .96 }} animate={{ y: [0, -4, 0], scale: 1 }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }} /> : <Creature stage={stageIndex} mood={mood} />}
-        <span className="streakling-ground" />
+        {stageIndex === 0 && !imageFailed ? <motion.img key={mood} className="streakling-baby-art" src="/streakling/baby.jpg?v=2" alt="Your tiny green forest companion" onError={() => setImageFailed(true)} initial={{ y: 8, scale: .96 }} animate={{ y: mood === "focus" ? [0, -2, 0] : mood === "rest" ? [0, 2, 0] : [0, -4, 0], scale: 1 }} transition={{ duration: mood === "focus" ? 2.1 : 3.4, repeat: Infinity, ease: "easeInOut" }} /> : <Creature stage={stageIndex} mood={mood} />}
+        {mood === "focus" && <span className="streakling-mood-note">FOCUSING WITH YOU</span>}\n        <span className="streakling-ground" />
       </div>
       <div className="streakling-copy">
         <div className="streakling-kicker"><span className="streakling-status-dot" /> YOUR COMPANION <span className="streakling-stage-label">STAGE {stageIndex + 1}</span></div>

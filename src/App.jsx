@@ -377,6 +377,10 @@ export default function App() {
     setCommunityCursor(data.nextCursor || null)
     setFocusing(data.focusing.map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
   }
+  const refreshFocusing = async () => {
+    const data = await apiRequest('/api/community?focusOnly=1')
+    setFocusing((data.focusing || []).map(person => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
+  }
   const loadMoreCommunity = async () => {
     if (!communityCursor || communityLoadingMore) return
     setCommunityLoadingMore(true)
@@ -804,7 +808,10 @@ export default function App() {
   useEffect(() => {
     if (!signedIn || !['community', 'groups'].includes(view)) return undefined
     let active = true
-    const pollCommunity = () => refreshCommunity(feedMode).catch((error) => {
+    const pollCommunity = () => refreshFocusing().catch((error) => {
+      if (active) notify(`Could not refresh who is focusing: ${error.message}`)
+    })
+    void refreshCommunity(feedMode).catch((error) => {
       if (active) notify(`Could not refresh the community: ${error.message}`)
     })
     void pollCommunity()

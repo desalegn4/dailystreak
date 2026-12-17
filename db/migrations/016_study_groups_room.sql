@@ -27,6 +27,9 @@ AS $$
 DECLARE
   current_members integer;
 BEGIN
+  IF EXISTS (SELECT 1 FROM group_memberships WHERE group_id = NEW.group_id AND user_id = NEW.user_id) THEN
+    RETURN NEW;
+  END IF;
   PERFORM 1 FROM habit_groups WHERE id = NEW.group_id FOR UPDATE;
   SELECT COUNT(*) INTO current_members
   FROM group_memberships WHERE group_id = NEW.group_id;

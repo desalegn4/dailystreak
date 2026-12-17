@@ -15,6 +15,7 @@ import {
 import Dialog from './components/Dialog'
 import { motionDuration, reducedMotion, standardTransition } from './lib/motion'
 import NotFound from './pages/NotFound'
+import Streakling from './components/Streakling'
 import {
   initialAchievements,
 } from './data/mockData'
@@ -1113,6 +1114,8 @@ export default function App() {
           <ArrowRight className="home-focus-arrow" size={19} />
         </button>
       </section>
+
+      <Streakling xp={Number(profile.xp || 0)} activeSession={activeSession} firstName={firstName} />
 
       {activeSession && ['running', 'completing'].includes(activeSession.status) && (
         <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />

@@ -83,6 +83,13 @@ export default async function handler(req, res) {
             INSERT INTO user_follows (follower_id, followed_id)
             SELECT requester_id, recipient_id FROM accepted
             ON CONFLICT DO NOTHING RETURNING follower_id
+          ), notified AS (
+            INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
+            SELECT requester_id, recipient_id, 'follow_accepted', 'profile', recipient_id,
+              'follow-accepted:' || ${requestId}
+            FROM accepted
+            ON CONFLICT (dedupe_key) DO NOTHING
+            RETURNING id
           )
           SELECT requester_id FROM accepted
         `
@@ -143,14 +150,27 @@ export default async function handler(req, res) {
           ON CONFLICT (requester_id, recipient_id) WHERE status = 'pending' DO NOTHING
           RETURNING id
         `
+        if (request?.id) {
+          await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
+            VALUES (${target.id}, ${user.id}, 'follow_request', 'follow_request', ${request.id}, 'follow-request:' || ${request.id}::text)
+            ON CONFLICT (dedupe_key) DO NOTHING`
+        }
         sendJson(res, 200, { following: false, requestPending: true, requestId: request?.id || null, handle: '@' + handle })
         return
       }
-      await sql`
+      const [createdFollow] = await sql`
         INSERT INTO user_follows (follower_id, followed_id)
         VALUES (${user.id}, ${target.id})
         ON CONFLICT (follower_id, followed_id) DO NOTHING
+        RETURNING created_at
       `
+      if (createdFollow) {
+        await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key, created_at)
+          VALUES (${target.id}, ${user.id}, 'follow', 'profile', ${user.id},
+            'follow:' || ${user.id}::text || ':' || ${target.id}::text || ':' || ${createdFollow.created_at}::text,
+            ${createdFollow.created_at})
+          ON CONFLICT (dedupe_key) DO NOTHING`
+      }
       sendJson(res, 200, { following: true, handle: '@' + handle })
       return
     }

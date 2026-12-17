@@ -11,78 +11,124 @@ export default async function handler(req, res) {
     const user = await requireUser(req, res)
     const sql = getDb()
     if (req.method === 'GET') {
-      let posts = []
-      let focusing = []
-      try {
-        posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, u.avatar_url AS "avatarUrl", p.body AS text, p.challenge_title AS challenge,
-            p.photo_url AS image, p.likes, p.created_at AS "createdAt",
+      const url = new URL(req.url, 'http://localhost')
+      const feedMode = url.searchParams.get('feed') === 'following' ? 'following' : 'for-you'
+      if (url.searchParams.get('focusOnly') === '1') {
+        const focusing = await sql`
+          SELECT u.name, u.username AS handle, u.avatar_url AS "avatarUrl",
+            c.title AS challenge, s.ends_at AS "endsAt"
+          FROM focus_sessions s
+          JOIN app_users u ON u.id = s.user_id
+          JOIN challenges c ON c.id = s.challenge_id
+          WHERE s.status = 'active' AND s.ends_at > now()
+            AND (u.profile_visibility = 'public' OR u.id = ${user.id} OR EXISTS (
+              SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = u.id
+            ))
+            AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+              (b.blocker_id = ${user.id} AND b.blocked_id = s.user_id) OR
+              (b.blocker_id = s.user_id AND b.blocked_id = ${user.id}))
+          ORDER BY s.started_at DESC
+          LIMIT 30
+        `
+        sendJson(res, 200, { focusing })
+        return
+      }
+      const limit = Math.min(30, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '20', 10) || 20))
+      const cursorValue = url.searchParams.get('cursor')
+      let cursor = null
+      if (cursorValue) {
+        try {
+          cursor = JSON.parse(Buffer.from(cursorValue, 'base64url').toString('utf8'))
+          if (!Number.isFinite(Number(cursor.score)) || !cursor.createdAt || !/^[0-9a-f-]{36}$/i.test(cursor.id)) throw new Error('invalid')
+        } catch {
+          throw new ApiError(400, 'Feed cursor is invalid. Refresh the feed and try again.')
+        }
+      }
+      const hasCursor = Boolean(cursor)
+      const cursorScore = cursor ? Number(cursor.score) : 0
+      const cursorCreatedAt = cursor?.createdAt || '1970-01-01T00:00:00.000Z'
+      const cursorId = cursor?.id || '00000000-0000-0000-0000-000000000000'
+      const posts = await sql`
+        WITH candidates AS (
+          SELECT p.id, p.user_id, u.name, u.username AS handle, u.avatar_url AS "avatarUrl",
+            p.body AS text, p.challenge_title AS challenge, p.photo_url AS image,
+            p.created_at AS "createdAt",
+            (SELECT count(*)::integer FROM post_likes l WHERE l.post_id = p.id) AS likes,
             EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
             COALESCE((
               SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'avatarUrl', cu.avatar_url, 'body', c.body) ORDER BY c.created_at)
               FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
               WHERE c.post_id = p.id
-                AND NOT EXISTS (
-                  SELECT 1 FROM user_blocks b
-                  WHERE (b.blocker_id = ${user.id} AND b.blocked_id = c.user_id)
-                     OR (b.blocker_id = c.user_id AND b.blocked_id = ${user.id})
-                )
-            ), '[]'::jsonb) AS comments
-          FROM community_posts p JOIN app_users u ON u.id = p.user_id
-          WHERE NOT EXISTS (
-            SELECT 1 FROM user_blocks b
-            WHERE (b.blocker_id = ${user.id} AND b.blocked_id = p.user_id)
-               OR (b.blocker_id = p.user_id AND b.blocked_id = ${user.id})
-          )
-          ORDER BY p.created_at DESC
-          LIMIT 50
-        `
-        focusing = await sql`
-          SELECT u.name, u.username AS handle, u.avatar_url AS "avatarUrl", c.title AS challenge, s.ends_at AS "endsAt"
-          FROM focus_sessions s
-          JOIN app_users u ON u.id = s.user_id
-          JOIN challenges c ON c.id = s.challenge_id
-          WHERE s.status = 'active' AND s.ends_at > now()
-            AND NOT EXISTS (
-              SELECT 1 FROM user_blocks b
-              WHERE (b.blocker_id = ${user.id} AND b.blocked_id = s.user_id)
-                 OR (b.blocker_id = s.user_id AND b.blocked_id = ${user.id})
-            )
-          ORDER BY s.started_at DESC
-          LIMIT 30
-        `
-      } catch (error) {
-        if (error.code !== '42P01') throw error
-        // Keep the existing community feed available until migration 006 is applied.
-        posts = await sql`
-          SELECT p.id, u.name, u.username AS handle, p.body AS text, p.challenge_title AS challenge,
-            p.photo_url AS image, p.likes, p.created_at AS "createdAt",
-            EXISTS(SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = ${user.id}) AS liked,
-            COALESCE((
-              SELECT jsonb_agg(jsonb_build_object('name', cu.name, 'body', c.body) ORDER BY c.created_at)
-              FROM post_comments c JOIN app_users cu ON cu.id = c.user_id
-              WHERE c.post_id = p.id
-            ), '[]'::jsonb) AS comments
-          FROM community_posts p JOIN app_users u ON u.id = p.user_id
-          ORDER BY p.created_at DESC
-          LIMIT 50
-        `
-        focusing = await sql`
-          SELECT u.name, u.username AS handle, c.title AS challenge, s.ends_at AS "endsAt"
-          FROM focus_sessions s
-          JOIN app_users u ON u.id = s.user_id
-          JOIN challenges c ON c.id = s.challenge_id
-          WHERE s.status = 'active' AND s.ends_at > now()
-          ORDER BY s.started_at DESC
-          LIMIT 30
-        `
-      }
-      if (!Array.isArray(posts)) posts = posts?.rows || []
-      if (!Array.isArray(focusing)) focusing = focusing?.rows || []
+                AND (cu.profile_visibility = 'public' OR cu.id = ${user.id}
+                  OR EXISTS (SELECT 1 FROM user_follows cf WHERE cf.follower_id = ${user.id} AND cf.followed_id = cu.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks cb WHERE
+                  (cb.blocker_id = ${user.id} AND cb.blocked_id = cu.id) OR
+                  (cb.blocker_id = cu.id AND cb.blocked_id = ${user.id}))
+            ), '[]'::jsonb) AS comments,
+            CASE WHEN ${feedMode} = 'following'
+              THEN EXTRACT(EPOCH FROM p.created_at)::double precision
+              ELSE (
+                0.35 * EXP(-GREATEST(0, EXTRACT(EPOCH FROM (now() - p.created_at))) / 604800.0)
+                + 0.25 * CASE WHEN p.challenge_id IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM focus_sessions own
+                    WHERE own.user_id = ${user.id} AND own.challenge_id = p.challenge_id
+                      AND own.created_at > now() - interval '30 days'
+                  ) THEN 1.0 ELSE 0.0 END
+                + 0.20 * LEAST(1.0, LN(1.0 + (SELECT count(*) FROM post_likes rank_likes WHERE rank_likes.post_id = p.id) + (SELECT count(*) FROM post_comments ec WHERE ec.post_id = p.id)) / LN(101.0))
+                + 0.15 * CASE WHEN p.session_id IS NOT NULL THEN 1.0 ELSE 0.0 END
+                + 0.05 * CASE WHEN EXISTS (
+                    SELECT 1 FROM user_follows ff WHERE ff.follower_id = ${user.id} AND ff.followed_id = p.user_id
+                  ) THEN 1.0 ELSE 0.0 END
+              )::double precision
+            END AS rank_score
+          FROM community_posts p
+          JOIN app_users u ON u.id = p.user_id
+          WHERE (u.profile_visibility = 'public' OR u.id = ${user.id}
+              OR EXISTS (SELECT 1 FROM user_follows vf WHERE vf.follower_id = ${user.id} AND vf.followed_id = u.id))
+            AND (${feedMode} <> 'following' OR EXISTS (
+              SELECT 1 FROM user_follows ff WHERE ff.follower_id = ${user.id} AND ff.followed_id = p.user_id
+            ))
+            AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+              (b.blocker_id = ${user.id} AND b.blocked_id = p.user_id) OR
+              (b.blocker_id = p.user_id AND b.blocked_id = ${user.id}))
+        ), page AS (
+          SELECT * FROM candidates c
+          WHERE NOT ${hasCursor} OR
+            (c.rank_score, c."createdAt", c.id) <
+            (${cursorScore}::double precision, ${cursorCreatedAt}::timestamptz, ${cursorId}::uuid)
+          ORDER BY c.rank_score DESC, c."createdAt" DESC, c.id DESC
+          LIMIT ${limit + 1}
+        )
+        SELECT * FROM page
+        ORDER BY rank_score DESC, "createdAt" DESC, id DESC
+      `
+      const hasMore = posts.length > limit
+      const pagePosts = posts.slice(0, limit)
+      const last = pagePosts[pagePosts.length - 1]
+      const nextCursor = hasMore && last
+        ? Buffer.from(JSON.stringify({ score: Number(last.rank_score), createdAt: last.createdAt, id: last.id })).toString('base64url')
+        : null
+      const focusing = await sql`
+        SELECT u.name, u.username AS handle, u.avatar_url AS "avatarUrl",
+          c.title AS challenge, s.ends_at AS "endsAt"
+        FROM focus_sessions s
+        JOIN app_users u ON u.id = s.user_id
+        JOIN challenges c ON c.id = s.challenge_id
+        WHERE s.status = 'active' AND s.ends_at > now()
+          AND (u.profile_visibility = 'public' OR u.id = ${user.id} OR EXISTS (
+            SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = u.id
+          ))
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+            (b.blocker_id = ${user.id} AND b.blocked_id = s.user_id) OR
+            (b.blocker_id = s.user_id AND b.blocked_id = ${user.id}))
+        ORDER BY s.started_at DESC
+        LIMIT 30
+      `
       sendJson(res, 200, {
-        posts: posts.map((post) => ({
+        feed: feedMode,
+        posts: pagePosts.map((post) => ({
           ...post,
-          handle: post.handle.startsWith('@') ? post.handle : `@${post.handle}`,
+          handle: post.handle.startsWith('@') ? post.handle : '@' + post.handle,
           avatar: post.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
           avatarUrl: post.avatarUrl || '',
           time: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(
@@ -91,8 +137,10 @@ export default async function handler(req, res) {
           ),
           likes: Number(post.likes),
           liked: Boolean(post.liked),
+          comments: Array.isArray(post.comments) ? post.comments : [],
         })),
         focusing,
+        nextCursor,
       })
       return
     }

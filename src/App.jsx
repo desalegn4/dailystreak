@@ -278,6 +278,13 @@ export default function App() {
   const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = useState([])
+  const [incomingFollowRequests, setIncomingFollowRequests] = useState([])
+  const [outgoingFollowRequests, setOutgoingFollowRequests] = useState([])
+  const [peopleSearch, setPeopleSearch] = useState('')
+  const [peopleResults, setPeopleResults] = useState([])
+  const [feedMode, setFeedMode] = useState('for-you')
+  const [communityCursor, setCommunityCursor] = useState(null)
+  const [communityLoadingMore, setCommunityLoadingMore] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [authScreen, setAuthScreen] = useState('welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
@@ -364,10 +371,25 @@ export default function App() {
     setSignedIn(true)
     return data
   }
-  const refreshCommunity = async () => {
-    const data = await apiRequest('/api/community')
+  const refreshCommunity = async (mode = feedMode) => {
+    const data = await apiRequest(`/api/community?feed=${mode}`)
     setPosts(data.posts)
+    setCommunityCursor(data.nextCursor || null)
     setFocusing(data.focusing.map((person) => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
+  }
+  const refreshFocusing = async () => {
+    const data = await apiRequest('/api/community?focusOnly=1')
+    setFocusing((data.focusing || []).map(person => ({ ...person, endsAt: new Date(person.endsAt).getTime() })))
+  }
+  const loadMoreCommunity = async () => {
+    if (!communityCursor || communityLoadingMore) return
+    setCommunityLoadingMore(true)
+    try {
+      const data = await apiRequest(`/api/community?feed=${feedMode}&cursor=${encodeURIComponent(communityCursor)}`)
+      setPosts(current => [...current, ...data.posts.filter(post => !current.some(existing => existing.id === post.id))])
+      setCommunityCursor(data.nextCursor || null)
+    } catch (error) { notify(`More posts could not be loaded: ${error.message}`) }
+    finally { setCommunityLoadingMore(false) }
   }
   const refreshLeaderboard = async (range = leaderboardTab) => {
     const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${range === 'Weekly' ? 'weekly' : 'all'}`)
@@ -379,9 +401,27 @@ export default function App() {
     return rows
   }
   const refreshFollowing = async () => {
-    const { following: handles } = await apiRequest('/api/follows')
-    setFollowing(handles)
-    return handles
+    const data = await apiRequest('/api/follows')
+    setFollowing(data.following || [])
+    setIncomingFollowRequests(data.incomingRequests || [])
+    setOutgoingFollowRequests(data.outgoingRequests || [])
+    return data.following || []
+  }
+  const searchCommunityPeople = async (event) => {
+    event?.preventDefault()
+    const query = peopleSearch.trim()
+    if (query.length < 2) { setPeopleResults([]); return }
+    try {
+      const data = await apiRequest(`/api/follows?search=${encodeURIComponent(query)}`)
+      setPeopleResults(data.people || [])
+    } catch (error) { notify(`People search failed: ${error.message}`) }
+  }
+  const respondToFollowRequest = async (requestId, action) => {
+    try {
+      await apiRequest('/api/follows', { method: 'POST', body: { action, requestId } })
+      await Promise.all([refreshFollowing(), refreshCommunity(feedMode)])
+      notify(action === 'accept' ? 'Follow request accepted.' : 'Follow request declined.')
+    } catch (error) { notify(error.message) }
   }
   const refreshAchievements = async () => {
     const { achievements: rows } = await apiRequest('/api/achievements')
@@ -653,13 +693,16 @@ export default function App() {
     }
   }
   const toggleLike = async (post) => {
+    const desiredLiked = !post.liked
+    setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: desiredLiked, likes: Math.max(0, item.likes + (desiredLiked ? 1 : -1)) } : item))
     try {
       const { liked, likes } = await apiRequest('/api/community/likes', {
         method: 'POST',
-        body: { postId: post.id },
+        body: { postId: post.id, liked: desiredLiked },
       })
-      setPosts((current) => current.map((item) => item.id === post.id ? { ...item, liked, likes } : item))
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, liked, likes } : item))
     } catch (error) {
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: post.liked, likes: post.likes } : item))
       notify(error.message)
     }
   }
@@ -765,7 +808,10 @@ export default function App() {
   useEffect(() => {
     if (!signedIn || !['community', 'groups'].includes(view)) return undefined
     let active = true
-    const pollCommunity = () => refreshCommunity().catch((error) => {
+    const pollCommunity = () => refreshFocusing().catch((error) => {
+      if (active) notify(`Could not refresh who is focusing: ${error.message}`)
+    })
+    void refreshCommunity(feedMode).catch((error) => {
       if (active) notify(`Could not refresh the community: ${error.message}`)
     })
     void pollCommunity()
@@ -774,7 +820,7 @@ export default function App() {
       active = false
       window.clearInterval(interval)
     }
-  }, [signedIn, view])
+  }, [signedIn, view, feedMode])
 
   useEffect(() => {
     if (!signedIn || !['community', 'groups'].includes(view)) return undefined
@@ -783,7 +829,13 @@ export default function App() {
     loadSocialState().catch((error) => {
       if (active) notify(`Could not load ${view === 'groups' ? 'groups' : 'following'}: ${error.message}`)
     })
-    return () => { active = false }
+    const requestPoll = view === 'community'
+      ? window.setInterval(() => refreshFollowing().catch(() => {}), 15000)
+      : null
+    return () => {
+      active = false
+      if (requestPoll) window.clearInterval(requestPoll)
+    }
   }, [signedIn, view])
 
   useEffect(() => {
@@ -926,12 +978,23 @@ export default function App() {
   }
   const toggleFollow = async (handle) => {
     const isFollowing = following.includes(handle)
+    const pending = outgoingFollowRequests.find(request => request.handle === handle)
     try {
-      await apiRequest('/api/follows', { method: isFollowing ? 'DELETE' : 'POST', body: { handle } })
-      setFollowing((current) => isFollowing ? current.filter((item) => item !== handle) : [...current, handle])
-    } catch (error) {
-      notify(error.message)
-    }
+      if (pending) {
+        await apiRequest('/api/follows', { method: 'POST', body: { action: 'cancel', requestId: pending.id } })
+        notify('Follow request cancelled.')
+      } else {
+        const result = await apiRequest('/api/follows', { method: isFollowing ? 'DELETE' : 'POST', body: { handle } })
+        if (result.requestPending) notify('Follow request sent. They can approve or decline it.')
+        else notify(isFollowing ? 'You unfollowed this account.' : 'You are now following this account.')
+      }
+      await refreshFollowing()
+      if (peopleSearch.trim().length >= 2) {
+        const updated = await apiRequest(`/api/follows?search=${encodeURIComponent(peopleSearch.trim())}`)
+        setPeopleResults(updated.people || [])
+      }
+      await refreshCommunity(feedMode)
+    } catch (error) { notify(error.message) }
   }
   const deleteCommunityPost = async () => {
     const post = pendingDeletePost
@@ -985,6 +1048,9 @@ export default function App() {
       setFocusing([])
       setGroups([])
       setFollowing([])
+      setIncomingFollowRequests([])
+      setOutgoingFollowRequests([])
+      setPeopleResults([])
       setPostMenuId(null)
       setAchievements(initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
       setLeaderboardRows([])
@@ -1220,6 +1286,7 @@ export default function App() {
     }
     return <>
       <div className="page-intro-row"><div><span className="eyebrow">LITTLE WINS, SHARED</span><h1 className="font-display">Community</h1><p>A good day gets even better when you share it.</p></div><button className="button-lime" onClick={() => setDialog('share-win')}><Plus size={17} /> Share a win</button></div>
+      <div className="community-feed-tabs" role="tablist" aria-label="Community feed"><button type="button" role="tab" aria-selected={feedMode === 'for-you'} className={feedMode === 'for-you' ? 'active' : ''} onClick={() => setFeedMode('for-you')}>For You <span>Balanced discovery</span></button><button type="button" role="tab" aria-selected={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following <span>People you follow</span></button></div>
       <div className="community-layout">
         <div className="feed-column">{posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
           <div className="feed-post-head"><Avatar initials={post.avatar} src={post.avatarUrl} alt={`${post.name}'s profile photo`} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
@@ -1229,13 +1296,16 @@ export default function App() {
           <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button><div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu">{post.handle === profile.username ? <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setPostMenuId(null); setPendingDeletePost(post) }}><Trash2 size={14} /> Delete post</button> : <><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></>}</div>}</div></div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
           <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
-        </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
+        </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">{feedMode === 'following' ? 'Your Following feed is quiet' : 'Your community starts here'}</h2><p>{feedMode === 'following' ? 'Follow people or send a follow request to see their updates here.' : 'Share a win or celebrate a session highlight.'}</p></div>}</div>
         <aside className="community-aside">
-          {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
+          {incomingFollowRequests.length > 0 && <div className="aside-card follow-requests-card"><span className="eyebrow">FOLLOW REQUESTS · {incomingFollowRequests.length}</span>{incomingFollowRequests.map(request => <div className="follow-request-row" key={request.id}><Avatar initials={(request.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={request.avatarUrl} alt={`${request.name} profile photo`} size="small" /><span><strong>{request.name}</strong><small>{request.handle}</small></span><button type="button" aria-label={`Accept ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'accept')}><Check size={15}/></button><button type="button" aria-label={`Decline ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'decline')}><X size={15}/></button></div>)}</div>}
+          <div className="aside-card people-search-card"><span className="eyebrow">FIND YOUR PEOPLE</span><form onSubmit={searchCommunityPeople}><input value={peopleSearch} onChange={event => setPeopleSearch(event.target.value)} placeholder="Search username…" aria-label="Search community members"/><button type="submit" aria-label="Search people"><Search size={16}/></button></form>{peopleResults.map(person => <div className="people-result-row" key={person.id}><Avatar initials={(person.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={person.avatarUrl} alt={`${person.name} profile photo`} size="small"/><span><strong>{person.name}</strong><small>{person.handle} · {person.visibility}</small></span><button type="button" className="follow-button" onClick={() => toggleFollow(person.handle)}>{person.following ? 'Following' : person.requestPending ? 'Requested' : outgoingFollowRequests.some(r => r.handle === person.handle) ? 'Requested' : 'Follow'}</button></div>)}{peopleSearch.trim().length >= 2 && peopleResults.length === 0 && <small className="people-search-empty">No matching members found.</small>}</div>
+          {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><Avatar initials={person.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /><span><strong>{person.name}</strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
           <div className="aside-card"><span className="aside-icon"><Heart size={17} /></span><h3 className="font-display">A little encouragement goes a long way</h3><p>Celebrate the effort, not just the outcome. That's how we grow together.</p><button onClick={() => setDialog('share-win')}>Share your progress <ArrowRight size={14} /></button></div>
           <div className="aside-card people-card"><span className="eyebrow">COMMUNITY ACTIVITY</span><div className="avatar-stack">{[...new Map(posts.map((post) => [post.handle, post])).values()].slice(0, 4).map((post) => <Avatar key={post.handle} initials={post.avatar} src={post.avatarUrl} alt={post.name + ' profile photo'} />)}</div><strong>{new Set(posts.map((post) => post.handle)).size} people sharing</strong><span>Unique people in the latest community posts.</span></div>
         </aside>
       </div>
+      {communityCursor && <div className="community-load-more"><button type="button" className="button-outline" disabled={communityLoadingMore} onClick={loadMoreCommunity}>{communityLoadingMore ? 'Loading…' : 'Load more posts'}</button></div>}
       {selectedPost && <div className="post-detail-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPostId(null) }}>
         <section className="post-detail-panel" role="dialog" aria-modal="true" aria-label="Post and comments">
           <header className="post-detail-header"><div><span className="eyebrow">COMMUNITY CONVERSATION</span><h2 className="font-display">Post</h2></div><button className="icon-btn" aria-label="Close post" onClick={() => setSelectedPostId(null)}><X size={19} /></button></header>
@@ -1247,7 +1317,7 @@ export default function App() {
             <div className="post-detail-stats"><span><Heart size={15} fill={selectedPost.liked ? 'currentColor' : 'none'} /> {selectedPost.likes} likes</span><span><MessageCircle size={15} /> {selectedPost.comments.length} comments</span></div>
             <div className="post-detail-actions"><button className={selectedPost.liked ? 'liked' : ''} onClick={() => toggleLike(selectedPost)}><Heart size={19} fill={selectedPost.liked ? 'currentColor' : 'none'} /> {selectedPost.liked ? 'Liked' : 'Like'}</button><span>Join the conversation</span></div>
             <div className="post-detail-comments"><h3>Comments <span>{selectedPost.comments.length}</span></h3>
-              {selectedPost.comments.length ? selectedPost.comments.map((comment, index) => <div className="post-detail-comment" key={`${selectedPost.id}-detail-${index}`}><Avatar initials={comment.name.split(/\\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={comment.avatarUrl} alt={`${comment.name}'s profile photo`} size="small" /><p><strong>{comment.name}</strong><span>{comment.body}</span></p></div>) : <div className="post-detail-empty"><MessageCircle size={23} /><strong>No comments yet</strong><span>Start the conversation with a kind comment.</span></div>}
+              {selectedPost.comments.length ? selectedPost.comments.map((comment, index) => <div className="post-detail-comment" key={`${selectedPost.id}-detail-${index}`}><Avatar initials={comment.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={comment.avatarUrl} alt={`${comment.name}'s profile photo`} size="small" /><p><strong>{comment.name}</strong><span>{comment.body}</span></p></div>) : <div className="post-detail-empty"><MessageCircle size={23} /><strong>No comments yet</strong><span>Start the conversation with a kind comment.</span></div>}
             </div>
           </div>
           <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>

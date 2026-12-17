@@ -4752,3 +4752,10 @@ body { color: var(--ink); }
 .pet-intro-skip { display:block; margin:12px auto 0; padding:5px 12px; border:0; background:transparent; color:var(--muted); font-size:11px; cursor:pointer; }
 .focus-pet-companion { display:block; width:104px; height:86px; object-fit:contain; margin:0 auto 6px; mix-blend-mode:multiply; }
 @media(max-width:620px){.streakling-baby-art{width:124px;height:126px}.pet-intro-dialog{padding:22px 19px 18px;border-radius:22px}.pet-intro-dialog img{height:165px}.focus-pet-companion{width:86px;height:70px}}
+
+
+/* Companion artwork: prevent dark-mode blending from hiding the creature. */
+.streakling-baby-art { mix-blend-mode: normal !important; object-fit: contain; }
+.streakling-mood-note { position:absolute; top:10px; z-index:3; padding:5px 9px; border-radius:999px; background:rgba(128,190,91,.16); color:#a8d77f; font-size:8px; font-weight:900; letter-spacing:.12em; white-space:nowrap; }
+.focus-pet-companion { mix-blend-mode:normal !important; object-fit:contain; animation:streakling-focus-breathe 2.1s ease-in-out infinite; }
+@keyframes streakling-focus-breathe { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-3px) scale(1.025); } }

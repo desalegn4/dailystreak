@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 
 const stages = [
@@ -55,6 +56,14 @@ function Creature({ stage, mood }) {
 }
 
 export default function Streakling({ xp = 0, activeSession, firstName = 'there' }) {
+  const [introOpen, setIntroOpen] = useState(false)
+  useEffect(() => {
+    if (!window.localStorage.getItem('dailystreak-pet-introduced-v1')) setIntroOpen(true)
+  }, [])
+  const meetPet = () => {
+    window.localStorage.setItem('dailystreak-pet-introduced-v1', 'yes')
+    setIntroOpen(false)
+  }
   const totalXp = Math.max(0, Number(xp) || 0)
   const stageIndex = stages.reduce((current, stage, index) => totalXp >= stage.min ? index : current, 0)
   const stage = stages[stageIndex]
@@ -76,7 +85,7 @@ export default function Streakling({ xp = 0, activeSession, firstName = 'there' 
       <div className="streakling-art">
         <span className="streakling-orbit streakling-orbit-one" />
         <span className="streakling-orbit streakling-orbit-two" />
-        <Creature stage={stageIndex} mood={mood} />
+        {stageIndex === 0 ? <motion.img className="streakling-baby-art" src="/streakling/baby.jpg" alt="Your tiny green forest companion" initial={{ y: 8, scale: .96 }} animate={{ y: [0, -4, 0], scale: 1 }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }} /> : <Creature stage={stageIndex} mood={mood} />}
         <span className="streakling-ground" />
       </div>
       <div className="streakling-copy">

@@ -4738,3 +4738,17 @@ body { color: var(--ink); }
   .streakling-creature { animation: none !important; }
   .streakling-growth-track span { transition: none; }
 }
+
+
+/* Companion introduction and illustrated newborn */
+.streakling-baby-art { position:relative; z-index:2; display:block; width:min(100%,190px); height:166px; object-fit:contain; mix-blend-mode:multiply; filter:drop-shadow(0 7px 8px rgba(52,92,35,.12)); }
+.pet-intro-backdrop { position:fixed; inset:0; z-index:1200; display:grid; place-items:center; padding:20px; background:rgba(13,20,13,.72); backdrop-filter:blur(5px); }
+.pet-intro-dialog { width:min(100%,420px); padding:27px 28px 23px; border:1px solid var(--line,rgba(160,180,160,.2)); border-radius:26px; background:var(--surface,#20271f); color:var(--text,var(--ink)); text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.28); }
+.pet-intro-kicker { display:block; color:#8fc66b; font-size:10px; font-weight:850; letter-spacing:.16em; }
+.pet-intro-dialog img { display:block; width:min(100%,245px); height:190px; object-fit:contain; margin:7px auto 8px; mix-blend-mode:multiply; }
+.pet-intro-dialog h2 { margin:0 0 9px; font-size:clamp(23px,5vw,29px); line-height:1.12; }
+.pet-intro-dialog p { max-width:330px; margin:0 auto 19px; color:var(--muted); font-size:13px; line-height:1.65; }
+.pet-intro-button { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:48px; border:0; border-radius:14px; font-weight:800; cursor:pointer; }
+.pet-intro-skip { display:block; margin:12px auto 0; padding:5px 12px; border:0; background:transparent; color:var(--muted); font-size:11px; cursor:pointer; }
+.focus-pet-companion { display:block; width:104px; height:86px; object-fit:contain; margin:0 auto 6px; mix-blend-mode:multiply; }
+@media(max-width:620px){.streakling-baby-art{width:124px;height:126px}.pet-intro-dialog{padding:22px 19px 18px;border-radius:22px}.pet-intro-dialog img{height:165px}.focus-pet-companion{width:86px;height:70px}}

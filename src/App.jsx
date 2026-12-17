@@ -4,7 +4,7 @@ import {
   ArrowDownRight, ArrowRight, Award, BarChart3, BookOpen, Check, CheckCircle2,
   ChevronDown, ChevronRight, CircleHelp, Clock3, Compass, Flame, Flower2, Heart,
   Home, ImagePlus, LockKeyhole, LogIn, MessageCircle, MoreHorizontal, Plus, Search,
-  Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users, Trash2,
+  Send, Settings2, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy, Users, Trash2, Bookmark,
   Zap, Menu, X, Crown, Medal, FlameKindling, CalendarDays, ArrowUpRight, Moon, Sun,
 } from 'lucide-react'
 import { usePersistedState } from './hooks/usePersistedState'
@@ -13,6 +13,7 @@ import {
   formatCountdown, getDateKey, getRemainingMs,
 } from './lib/session'
 import Dialog from './components/Dialog'
+import CommunityReleaseTwo from './components/CommunityReleaseTwo'
 import { motionDuration, reducedMotion, standardTransition } from './lib/motion'
 import NotFound from './pages/NotFound'
 import {
@@ -283,6 +284,8 @@ export default function App() {
   const [peopleSearch, setPeopleSearch] = useState('')
   const [peopleResults, setPeopleResults] = useState([])
   const [feedMode, setFeedMode] = useState('for-you')
+  const [communitySection, setCommunitySection] = useState('feed')
+  const [communityProfileHandle, setCommunityProfileHandle] = useState('')
   const [communityCursor, setCommunityCursor] = useState(null)
   const [communityLoadingMore, setCommunityLoadingMore] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
@@ -996,6 +999,33 @@ export default function App() {
       await refreshCommunity(feedMode)
     } catch (error) { notify(error.message) }
   }
+  const openCommunityProfile = (handle) => {
+    setCommunityProfileHandle(handle)
+    setCommunitySection('profile')
+  }
+  const openCommunityPost = async (postId) => {
+    setCommunitySection('feed')
+    const existing = posts.find((post) => post.id === postId)
+    if (existing) {
+      setSelectedPostId(postId)
+      return
+    }
+    try {
+      const { post } = await apiRequest('/api/community/post?id=' + encodeURIComponent(postId))
+      setPosts((current) => [post, ...current.filter((item) => item.id !== post.id)])
+      setSelectedPostId(post.id)
+    } catch (error) {
+      notify(error.message || 'This post is no longer available.')
+    }
+  }
+  const saveCommunityPost = async (post) => {
+    try {
+      await apiRequest('/api/community/saved', { method: 'POST', body: { postId: post.id } })
+      notify('Post saved to your private collection.')
+    } catch (error) {
+      notify(error.message || 'This post could not be saved.')
+    }
+  }
   const deleteCommunityPost = async () => {
     const post = pendingDeletePost
     if (!post || postDeleting) return
@@ -1050,6 +1080,8 @@ export default function App() {
       setFollowing([])
       setIncomingFollowRequests([])
       setOutgoingFollowRequests([])
+      setCommunitySection('feed')
+      setCommunityProfileHandle('')
       setPeopleResults([])
       setPostMenuId(null)
       setAchievements(initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
@@ -1284,16 +1316,27 @@ export default function App() {
         openPost(post)
       }
     }
-    return <>
+    return <CommunityReleaseTwo
+      profile={profile}
+      section={communitySection}
+      onSectionChange={setCommunitySection}
+      profileHandle={communityProfileHandle}
+      onProfileHandleChange={setCommunityProfileHandle}
+      following={following}
+      onFollow={toggleFollow}
+      onOpenPost={openCommunityPost}
+      onNotify={notify}
+    >
+      {communitySection === 'feed' ? <>
       <div className="page-intro-row"><div><span className="eyebrow">LITTLE WINS, SHARED</span><h1 className="font-display">Community</h1><p>A good day gets even better when you share it.</p></div><button className="button-lime" onClick={() => setDialog('share-win')}><Plus size={17} /> Share a win</button></div>
       <div className="community-feed-tabs" role="tablist" aria-label="Community feed"><button type="button" role="tab" aria-selected={feedMode === 'for-you'} className={feedMode === 'for-you' ? 'active' : ''} onClick={() => setFeedMode('for-you')}>For You <span>Balanced discovery</span></button><button type="button" role="tab" aria-selected={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following <span>People you follow</span></button></div>
       <div className="community-layout">
         <div className="feed-column">{posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
-          <div className="feed-post-head"><Avatar initials={post.avatar} src={post.avatarUrl} alt={`${post.name}'s profile photo`} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><strong>{post.name}</strong><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
+          <div className="feed-post-head"><Avatar initials={post.avatar} src={post.avatarUrl} alt={`${post.name}'s profile photo`} tone={post.avatar === 'MC' ? 'purple' : post.avatar === 'AY' ? 'coral' : 'lime'} /><div className="feed-person"><button type="button" className="community-profile-link" onClick={(event) => { event.stopPropagation(); openCommunityProfile(post.handle) }}>{post.name}</button><span>{post.handle} <i>·</i> {post.time}</span></div>{post.handle !== profile.username && <button className={`follow-button ${following.includes(post.handle) ? 'is-following' : ''}`} onClick={() => toggleFollow(post.handle)}>{following.includes(post.handle) ? 'Following' : 'Follow'}</button>}</div>
           <p className="feed-copy">{post.text}</p>{post.image && <img className="feed-highlight-image" src={post.image} alt={`${post.name}'s session highlight`} onClick={() => openPost(post)} />}
           {post.challenge && <span className="feed-challenge"><Target size={13} /> {post.challenge}</span>}
           <div className="feed-engagement-summary" onClick={() => openPost(post)}><span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span><span>{post.comments.length ? `${post.comments.length} comments` : 'Be the first to comment'}</span></div>
-          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button><div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu">{post.handle === profile.username ? <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setPostMenuId(null); setPendingDeletePost(post) }}><Trash2 size={14} /> Delete post</button> : <><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></>}</div>}</div></div>
+          <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button><button type="button" onClick={() => saveCommunityPost(post)}><Bookmark size={17} /> Save</button><div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu">{post.handle === profile.username ? <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setPostMenuId(null); setPendingDeletePost(post) }}><Trash2 size={14} /> Delete post</button> : <><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></>}</div>}</div></div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
           <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
         </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">{feedMode === 'following' ? 'Your Following feed is quiet' : 'Your community starts here'}</h2><p>{feedMode === 'following' ? 'Follow people or send a follow request to see their updates here.' : 'Share a win or celebrate a session highlight.'}</p></div>}</div>
@@ -1310,7 +1353,7 @@ export default function App() {
         <section className="post-detail-panel" role="dialog" aria-modal="true" aria-label="Post and comments">
           <header className="post-detail-header"><div><span className="eyebrow">COMMUNITY CONVERSATION</span><h2 className="font-display">Post</h2></div><button className="icon-btn" aria-label="Close post" onClick={() => setSelectedPostId(null)}><X size={19} /></button></header>
           <div className="post-detail-scroll">
-            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} src={selectedPost.avatarUrl} alt={`${selectedPost.name}'s profile photo`} /><div className="feed-person"><strong>{selectedPost.name}</strong><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
+            <div className="feed-post-head"><Avatar initials={selectedPost.avatar} src={selectedPost.avatarUrl} alt={`${selectedPost.name}'s profile photo`} /><div className="feed-person"><button type="button" className="community-profile-link" onClick={() => openCommunityProfile(selectedPost.handle)}>{selectedPost.name}</button><span>{selectedPost.handle} · {selectedPost.time}</span></div></div>
             <p className="post-detail-copy">{selectedPost.text}</p>
             {selectedPost.image && <img className="post-detail-image" src={selectedPost.image} alt={`${selectedPost.name}'s session highlight`} />}
             {selectedPost.challenge && <span className="feed-challenge"><Target size={13} /> {selectedPost.challenge}</span>}
@@ -1323,7 +1366,8 @@ export default function App() {
           <form className="post-detail-composer" onSubmit={(event) => addComment(event, selectedPost)}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input autoComplete="off" value={commentInputs[selectedPost.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [selectedPost.id]: event.target.value }))} placeholder="Add a comment…" aria-label="Add a comment" /><button type="submit" aria-label="Send comment"><Send size={17} /></button></form>
         </section>
       </div>}
-    </>
+      </> : null}
+    </CommunityReleaseTwo>
   }
 
   function renderLeaderboard() {

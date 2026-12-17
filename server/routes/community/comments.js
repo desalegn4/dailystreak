@@ -24,9 +24,14 @@ export default async function handler(req, res) {
         AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
           (b.blocker_id = ${user.id} AND b.blocked_id = author.id) OR
           (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
-      RETURNING body, created_at AS "createdAt"
+      RETURNING id, body, created_at AS "createdAt"
     `
     if (!comment) throw new ApiError(404, 'Post not found or not available to you.')
+    await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
+      SELECT p.user_id, ${user.id}, 'comment', 'post', ${comment.id}, 'comment:' || ${comment.id}::text
+      FROM community_posts p
+      WHERE p.id = ${postId}::uuid AND p.user_id <> ${user.id}
+      ON CONFLICT (dedupe_key) DO NOTHING`
     sendJson(res, 201, { comment: { ...comment, name: user.name } })
   } catch (error) {
     handleApiError(res, error)

@@ -37,8 +37,11 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
     setLoading(true)
     refresh()
     const poll = window.setInterval(() => refresh(true), 5000)
+    const heartbeat = () => apiRequest('/api/groups/room', { method: 'POST', body: { action: 'heartbeat', groupId: group.id } }).catch(() => {})
+    heartbeat()
+    const presence = window.setInterval(heartbeat, 20000)
     const tick = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => { window.clearInterval(poll); window.clearInterval(tick) }
+    return () => { window.clearInterval(poll); window.clearInterval(presence); window.clearInterval(tick) }
   }, [refresh])
 
   const members = room?.members || []
@@ -97,11 +100,11 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
                   <i className="study-status-dot" aria-label={status}/>
                 </div>
                 <strong className="study-member-name">{person.name}{person.id === profile?.id ? ' · You' : ''}</strong>
-                <span className="study-member-state">{status === 'active' ? 'Focusing' : status === 'paused' ? 'Paused' : status === 'finished' ? 'Finished' : 'Online'}</span>
+                <span className="study-member-state">{status === 'active' ? 'Focusing' : status === 'paused' ? 'On break' : status === 'finished' ? 'Finished' : status === 'offline' ? 'Offline' : 'Online'}</span>
                 {status === 'active' && <strong className="study-member-countdown" aria-label={`${countdown(remaining)} remaining`}>{countdown(remaining)} left</strong>}
-                {status === 'paused' && <span className="study-member-session-note">Taking a pause</span>}
+                {status === 'paused' && <span className="study-member-session-note">Taking a break</span>}
                 {status === 'finished' && <span className="study-member-session-note">Session completed</span>}
-                {status === 'online' && <span className="study-member-session-note">Ready when you are</span>}
+                {status === 'online' && <span className="study-member-session-note">Ready when you are</span>}{status === 'offline' && <span className="study-member-session-note">Away for now</span>}
               </article>
             })}
             {Array.from({ length: Math.max(0, 10 - members.length) }, (_, index) => <div className="study-member-empty" key={`empty-${index}`}><Users size={17}/><span>Open spot</span></div>)}

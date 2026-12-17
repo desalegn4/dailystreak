@@ -182,6 +182,15 @@ export default function CommunityReleaseTwo({
   const followPerson = async (handle) => {
     if (!onFollow) return
     await onFollow(handle)
+    if (section === 'profile') {
+      try {
+        const data = await apiRequest('/api/community/profile?handle=' + encodeURIComponent(profileHandle || profile?.username || ''))
+        setMember(data.profile || null)
+      } catch (loadError) {
+        setError(loadError.message || 'This profile could not be refreshed.')
+      }
+      return
+    }
     try {
       const data = await apiRequest('/api/community/discover?limit=20')
       setPeople(data.people || [])

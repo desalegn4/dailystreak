@@ -20,7 +20,15 @@ export default async function handler(req, res) {
       const reason = typeof body.reason === 'string' ? body.reason.trim() : 'community_guidelines'
       if (!/^[0-9a-f-]{36}$/i.test(postId)) throw new ApiError(400, 'Post id is invalid.')
       if (reason.length < 3 || reason.length > 100) throw new ApiError(400, 'Report reason must be 3–100 characters.')
-      const [post] = await sql`SELECT user_id FROM community_posts WHERE id = ${postId}::uuid`
+      const [post] = await sql`
+        SELECT p.user_id FROM community_posts p JOIN app_users author ON author.id = p.user_id
+        WHERE p.id = ${postId}::uuid
+          AND (author.profile_visibility = 'public' OR author.id = ${user.id}
+            OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = author.id))
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+            (b.blocker_id = ${user.id} AND b.blocked_id = author.id) OR
+            (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
+      `
       if (!post) throw new ApiError(404, 'This post is no longer available.')
       if (post.user_id === user.id) throw new ApiError(400, 'You cannot report your own post.')
       await sql`

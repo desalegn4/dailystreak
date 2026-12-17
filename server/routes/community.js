@@ -109,7 +109,7 @@ export default async function handler(req, res) {
         posts: pagePosts.map((post) => ({
           ...post,
           handle: post.handle.startsWith('@') ? post.handle : '@' + post.handle,
-          avatar: post.name.split(/\\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+          avatar: post.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
           avatarUrl: post.avatarUrl || '',
           time: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(
             -Math.max(0, Math.floor((Date.now() - new Date(post.createdAt).getTime()) / 60_000)),

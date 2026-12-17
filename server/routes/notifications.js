@@ -76,7 +76,28 @@ export default async function handler(req, res) {
         ORDER BY n.created_at DESC, n.id DESC
         LIMIT ${limit + 1}
       `,
-      sql`SELECT count(*)::integer AS unread_count FROM notifications WHERE recipient_id = ${user.id} AND read_at IS NULL`,
+      sql`SELECT count(*)::integer AS unread_count
+        FROM notifications n
+        WHERE n.recipient_id = ${user.id} AND n.read_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+            (b.blocker_id = ${user.id} AND b.blocked_id = n.actor_id) OR
+            (b.blocker_id = n.actor_id AND b.blocked_id = ${user.id}))
+          AND (
+            n.entity_type IS DISTINCT FROM 'post'
+            OR EXISTS (
+              SELECT 1 FROM community_posts p JOIN app_users author ON author.id = p.user_id
+              WHERE p.id = n.entity_id
+                AND (author.profile_visibility = 'public' OR author.id = ${user.id}
+                  OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = author.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+                  (b.blocker_id = ${user.id} AND b.blocked_id = author.id) OR
+                  (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
+            )
+          )
+          AND (
+            n.entity_type IS DISTINCT FROM 'follow_request'
+            OR EXISTS (SELECT 1 FROM follow_requests fr WHERE fr.id = n.entity_id AND fr.recipient_id = ${user.id} AND fr.status = 'pending')
+          )`,
     ])
     const hasMore = rows.length > limit
     const page = rows.slice(0, limit)

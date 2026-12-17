@@ -44,6 +44,13 @@ export default async function handler(req, res) {
         ON CONFLICT (blocker_id, blocked_id) DO NOTHING
       `
       await sql`
+        UPDATE follow_requests SET status = 'cancelled', responded_at = now()
+        WHERE status = 'pending' AND (
+          (requester_id = ${user.id}::uuid AND recipient_id = ${target.id}::uuid) OR
+          (requester_id = ${target.id}::uuid AND recipient_id = ${user.id}::uuid)
+        )
+      `
+      await sql`
         DELETE FROM user_follows
         WHERE (follower_id = ${user.id}::uuid AND followed_id = ${target.id}::uuid)
            OR (follower_id = ${target.id}::uuid AND followed_id = ${user.id}::uuid)

@@ -23,13 +23,23 @@ export default async function handler(req, res) {
     `
     if (!post) throw new ApiError(404, 'Post not found or not available to you.')
     if (body.liked) {
-      const [createdLike] = await sql`INSERT INTO post_likes (post_id, user_id) VALUES (${postId}::uuid, ${user.id}) ON CONFLICT DO NOTHING RETURNING post_id`
-      if (createdLike && post.user_id !== user.id) {
-        await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
-          VALUES (${post.user_id}, ${user.id}, 'like', 'post', ${postId}::uuid,
-            'like:' || ${postId}::text || ':' || ${user.id}::text || ':' || clock_timestamp()::text)
-          ON CONFLICT (dedupe_key) DO NOTHING`
-      }
+      await sql`
+        WITH created AS (
+          INSERT INTO post_likes (post_id, user_id)
+          VALUES (${postId}::uuid, ${user.id})
+          ON CONFLICT DO NOTHING
+          RETURNING post_id
+        ), notified AS (
+          INSERT INTO notifications (recipient_id, actor_id, type, entity_type, entity_id, dedupe_key)
+          SELECT ${post.user_id}, ${user.id}, 'like', 'post', ${postId}::uuid,
+            'like:' || ${postId}::text || ':' || ${user.id}::text || ':' || clock_timestamp()::text
+          FROM created
+          WHERE ${post.user_id} <> ${user.id}
+          ON CONFLICT (dedupe_key) DO NOTHING
+          RETURNING id
+        )
+        SELECT post_id FROM created
+      `
     } else {
       await sql`DELETE FROM post_likes WHERE post_id = ${postId}::uuid AND user_id = ${user.id}`
     }

@@ -19,10 +19,15 @@ export default async function handler(req, res) {
           COALESCE((
             SELECT jsonb_agg(jsonb_build_object('name', member.name, 'username', member.username, 'avatarUrl', member.avatar_url))
             FROM (
-              SELECT u.name, u.username, u.avatar_url
+              SELECT u.id, u.name, u.username, u.avatar_url
               FROM group_memberships gm
               JOIN app_users u ON u.id = gm.user_id
               WHERE gm.group_id = g.id
+                AND (u.profile_visibility = 'public' OR u.id = ${user.id}::uuid
+                  OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id}::uuid AND f.followed_id = u.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+                  (b.blocker_id = ${user.id}::uuid AND b.blocked_id = u.id) OR
+                  (b.blocker_id = u.id AND b.blocked_id = ${user.id}::uuid))
               ORDER BY gm.joined_at ASC
               LIMIT 8
             ) member

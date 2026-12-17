@@ -18,6 +18,7 @@ export default async function handler(req, res) {
       const [group] = await sql`
         SELECT g.id, g.name, g.topic, g.icon, g.visibility, g.weekly_goal_sessions AS "weeklyGoalSessions",
           COUNT(gm.user_id)::integer AS members,
+          (SELECT COUNT(*)::integer FROM focus_sessions fs JOIN group_memberships members ON members.user_id = fs.user_id AND members.group_id = g.id WHERE fs.status = 'completed' AND fs.completed_at >= now() - interval '7 days') AS "weeklyCompletedSessions",
           BOOL_OR(gm.user_id = ${user.id}::uuid) AS joined
         FROM habit_groups g
         LEFT JOIN group_memberships gm ON gm.group_id = g.id

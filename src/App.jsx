@@ -315,7 +315,8 @@ export default function App() {
   const [challengeSubmitting, setChallengeSubmitting] = useState(false)
   const [pendingDeleteChallenge, setPendingDeleteChallenge] = useState(null)
   const [challengeDeleting, setChallengeDeleting] = useState(false)
-  const [newGroup, setNewGroup] = useState({ name: '', topic: '' })
+  const [newGroup, setNewGroup] = useState({ name: '', topic: '', visibility: 'public' })
+  const [joinInviteCode, setJoinInviteCode] = useState('')
   const [groupSubmitting, setGroupSubmitting] = useState(false)
   const [timerOpen, setTimerOpen] = useState(true)
   const [passwordError, setPasswordError] = useState('')
@@ -942,13 +943,13 @@ export default function App() {
     try {
       const { group } = await apiRequest('/api/groups', {
         method: 'POST',
-        body: { name, topic: newGroup.topic.trim() },
+        body: { name, topic: newGroup.topic.trim(), visibility: newGroup.visibility },
       })
       if (!group?.id) throw new Error('The group was created but the server did not return its details. Refresh Groups to check it.')
       setGroups((current) => [group, ...current.filter((item) => item.id !== group.id)])
-      setNewGroup({ name: '', topic: '' })
+      setNewGroup({ name: '', topic: '', visibility: 'public' })
       closeDialog()
-      notify('Your group has been created and is now public.')
+      notify(newGroup.visibility === 'private' ? 'Private group created. Share its invitation code with your members.' : 'Your public study group has been created.')
       refreshGroups().catch((error) => notify(`Group created, but the list could not refresh: ${error.message}`))
     } catch (error) {
       setFormError(error.message)
@@ -965,6 +966,17 @@ export default function App() {
     } catch (error) {
       notify(error.message)
     }
+  }
+  const joinPrivateGroup = async (event) => {
+    event.preventDefault()
+    const inviteCode = joinInviteCode.trim().toUpperCase()
+    if (!inviteCode) return
+    try {
+      await apiRequest('/api/groups', { method: 'POST', body: { inviteCode } })
+      setJoinInviteCode('')
+      await refreshGroups()
+      notify('You joined the private study group.')
+    } catch (error) { notify(error.message) }
   }
   const leaveGroup = async (group) => {
     if (!group) return
@@ -1344,8 +1356,9 @@ export default function App() {
     const joinedCount = groups.filter((group) => group.joined).length
     return <><div className="page-intro-row"><div><span className="eyebrow">FIND YOUR PEOPLE</span><h1 className="font-display">Good things grow together</h1><p>Small, supportive circles to help your habits take root.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-group') }}><Plus size={17} /> Start a group</button></div>
       <div className="group-summary"><span className="group-summary-mark"><Users size={20} /></span><div><strong>{joinedCount} groups in your corner</strong><span>A little accountability makes a big difference.</span></div><span className="group-summary-count">{joinedCount}<small> joined</small></span></div>
+      <form className="study-invite-form" onSubmit={joinPrivateGroup}><label htmlFor="study-invite-code">Have a private group code?</label><div><input id="study-invite-code" value={joinInviteCode} onChange={(event) => setJoinInviteCode(event.target.value.toUpperCase().slice(0, 8))} placeholder="8-character code" maxLength={8} /><button type="submit" disabled={joinInviteCode.trim().length !== 8}>Join private group</button></div></form>
       {focusing.length > 0 && <div className="group-note focus-group-note"><Clock3 size={20} /><span><strong>Focusing now</strong> {focusing.map((person) => `${person.name} · ${formatCountdown(Math.max(0, person.endsAt - clockNow))}`).join('  ·  ')}</span></div>}
-      {groups.length ? <div className="groups-grid">{groups.map((group, index) => <article className={`group-card group-tone-${index % 4}`} key={group.id}><div className="group-card-head"><span className="group-emoji">{group.icon}</span><span className="group-members"><Users size={13} /> {group.members} members</span></div><h3 className="font-display">{group.name}</h3><p>{group.topic}</p>{group.joined && <button type="button" className="group-open-room" onClick={() => { setSelectedStudyGroup(group); setView('study-room') }}>Open study room <ArrowRight size={14} /></button>}<div className="group-card-bottom"><span className="group-member-count">{group.members} {group.members === 1 ? 'member' : 'members'}</span><button className={group.joined ? 'group-joined' : 'group-join'} onClick={() => { if (group.joined) { setPendingGroup(group); setDialog('leave-group'); return } joinGroup(group) }}>{group.joined ? <><Check size={14} /> Joined</> : <><Plus size={14} /> Join group</>}</button></div><div className="group-people"><button type="button" className="group-people-toggle" aria-expanded={expandedGroupId === group.id} onClick={() => setExpandedGroupId((current) => current === group.id ? null : group.id)}><Users size={14} /> {expandedGroupId === group.id ? 'Hide people' : 'See people'} <ChevronDown size={14} /></button>{expandedGroupId === group.id && <div className="group-people-list">{(group.people || []).length ? group.people.map((person) => <span className="group-person" key={person.username || person.name}><Avatar initials={(person.name || '?').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /><span><strong>{person.name}</strong><small>{person.username ? `@${String(person.username).replace(/^@/, '')}` : 'DailyStreak member'}</small></span></span>) : <span className="group-people-empty">Member details are not available yet.</span>}</div>}</div></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your circle starts here</h2><p>Create a group or browse to find your people.</p></div>}
+      {groups.length ? <div className="groups-grid">{groups.map((group, index) => <article className={`group-card group-tone-${index % 4}`} key={group.id}><div className="group-card-head"><span className="group-emoji">{group.icon}</span><span className="group-members"><Users size={13} /> {group.members}/10 · {group.visibility === 'private' ? 'Private' : 'Public'}</span></div><h3 className="font-display">{group.name}</h3><p>{group.topic}</p>{group.joined && <button type="button" className="group-open-room" onClick={() => { setSelectedStudyGroup(group); setView('study-room') }}>Open study room <ArrowRight size={14} /></button>}<div className="group-card-bottom"><span className="group-member-count">{group.members} {group.members === 1 ? 'member' : 'members'}</span><button className={group.joined ? 'group-joined' : 'group-join'} onClick={() => { if (group.joined) { setPendingGroup(group); setDialog('leave-group'); return } joinGroup(group) }}>{group.joined ? <><Check size={14} /> Joined</> : <><Plus size={14} /> Join group</>}</button></div><div className="group-people"><button type="button" className="group-people-toggle" aria-expanded={expandedGroupId === group.id} onClick={() => setExpandedGroupId((current) => current === group.id ? null : group.id)}><Users size={14} /> {expandedGroupId === group.id ? 'Hide people' : 'See people'} <ChevronDown size={14} /></button>{expandedGroupId === group.id && <div className="group-people-list">{(group.people || []).length ? group.people.map((person) => <span className="group-person" key={person.username || person.name}><Avatar initials={(person.name || '?').split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /><span><strong>{person.name}</strong><small>{person.username ? `@${String(person.username).replace(/^@/, '')}` : 'DailyStreak member'}</small></span></span>) : <span className="group-people-empty">Member details are not available yet.</span>}</div>}</div></article>)}</div> : <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your circle starts here</h2><p>Create a group or browse to find your people.</p></div>}
       <div className="group-note"><Flower2 size={20} /><span><strong>There’s room for every kind of growth.</strong> Whether you’re building, reading, moving, or simply finding your rhythm.</span></div>
     </>
   }
@@ -1600,7 +1613,7 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'create-group'} onClose={() => { if (!groupSubmitting) closeDialog() }} title="Create a group">
-        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Bring people together around one shared habit.</p><label className="field-label">Group name<input required minLength="2" maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What brings you together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="A shared habit or intention" /></label>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={groupSubmitting}><Users size={17} /> {groupSubmitting ? 'Creating group…' : 'Create group'}</button></form>
+        <form className="form-dialog" onSubmit={addGroup}><p className="dialog-description">Bring people together around one shared habit.</p><label className="field-label">Group name<input required minLength="2" maxLength="36" value={newGroup.name} onChange={(event) => setNewGroup((current) => ({ ...current, name: event.target.value }))} placeholder="e.g. The daily doodlers" /></label><label className="field-label">What will you study together?<input maxLength="60" value={newGroup.topic} onChange={(event) => setNewGroup((current) => ({ ...current, topic: event.target.value }))} placeholder="e.g. Calculus and problem solving" /></label><label className="field-label">Who can join?<select value={newGroup.visibility} onChange={(event) => setNewGroup((current) => ({ ...current, visibility: event.target.value }))}><option value="public">Public — anyone can discover and join</option><option value="private">Private — invitation code required</option></select></label>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={groupSubmitting}><Users size={17} /> {groupSubmitting ? 'Creating group…' : 'Create group'}</button></form>
       </Dialog>
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">

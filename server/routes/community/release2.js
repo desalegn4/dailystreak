@@ -149,7 +149,7 @@ export default async function handler(req, res) {
         SELECT * FROM candidates c
         WHERE NOT ${Boolean(cursor)}
           OR (c."sharedCount", c."mutualCount", c.id) < (${sharedCount}, ${mutualCount}, ${cursorId}::uuid)
-        ORDER BY c."sharedCount" DESC, c."mutualCount" DESC, c."lastActive" DESC, c.id
+        ORDER BY c."sharedCount" DESC, c."mutualCount" DESC, c.id ASC
         LIMIT ${limit + 1}
       `
       const hasMore = people.length > limit
@@ -195,7 +195,7 @@ export default async function handler(req, res) {
       const [stats] = await sql`
         SELECT p.total_xp AS "totalXp", p.streak AS "currentStreak", p.best_streak AS "longestStreak",
           (SELECT count(*)::integer FROM focus_sessions s WHERE s.user_id = ${member.id} AND s.status = 'completed') AS "sessionCount",
-          (SELECT COALESCE(sum(EXTRACT(EPOCH FROM (s.ends_at - s.started_at) - s.paused_seconds)), 0)::bigint
+          (SELECT COALESCE(sum(EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds), 0)::bigint
             FROM focus_sessions s WHERE s.user_id = ${member.id} AND s.status = 'completed') AS "totalFocusSeconds",
           (SELECT count(*)::integer FROM user_challenges uc WHERE uc.user_id = ${member.id} AND uc.joined AND uc.completed) AS "completedChallenges",
           (SELECT count(*)::integer FROM achievement_awards aa WHERE aa.user_id = ${member.id}) AS "achievementCount"

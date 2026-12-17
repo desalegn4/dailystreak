@@ -11,6 +11,7 @@ import communityLikes from './routes/community/likes.js'
 import communityActions from './routes/community/actions.js'
 import health from './routes/health.js'
 import groups from './routes/groups.js'
+import groupRoom from './routes/group-room.js'
 import follows from './routes/follows.js'
 import achievements from './routes/achievements.js'
 import leaderboard from './routes/leaderboard.js'
@@ -33,6 +34,7 @@ const routeHandlers = new Map([
   ['community/actions', communityActions],
   ['health', health],
   ['groups', groups],
+  ['groups/room', groupRoom],
   ['follows', follows],
   ['achievements', achievements],
   ['leaderboard', leaderboard],

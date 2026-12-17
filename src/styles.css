@@ -4798,3 +4798,8 @@ body { color: var(--ink); }
 .study-member-online .study-status-dot{display:none}
 .study-member-offline .study-status-dot{background:#89918a}
 .study-member-finished .study-status-dot{background:#89918a}
+
+.study-weekly-goal{margin-top:17px;padding-top:15px;border-top:1px solid var(--border)}
+.study-weekly-goal>div:first-child{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.study-weekly-goal>div:first-child strong{color:var(--text);font-size:13px}
+.study-weekly-goal p{margin:8px 0 0;color:var(--text-muted);font-size:10px;line-height:1.5}

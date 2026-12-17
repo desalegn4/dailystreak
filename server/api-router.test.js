@@ -19,7 +19,7 @@ const routePaths = [
   '/api/community/profile',
   '/api/community/post',
   '/api/community/saved',
-  '/api/notifications',
+  '/api/community/notifications',
   '/api/health',
   '/api/groups',
   '/api/follows',

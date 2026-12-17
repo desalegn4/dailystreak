@@ -70,6 +70,18 @@ export default async function handler(req, res) {
             )
           )
           AND (
+            n.entity_type IS DISTINCT FROM 'activity'
+            OR EXISTS (
+              SELECT 1 FROM community_activities ca JOIN app_users activity_author ON activity_author.id = ca.user_id
+              WHERE ca.id = n.entity_id
+                AND (activity_author.profile_visibility = 'public'
+                  OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = activity_author.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+                  (b.blocker_id = ${user.id} AND b.blocked_id = activity_author.id) OR
+                  (b.blocker_id = activity_author.id AND b.blocked_id = ${user.id}))
+            )
+          )
+          AND (
             n.entity_type IS DISTINCT FROM 'follow_request'
             OR EXISTS (SELECT 1 FROM follow_requests fr WHERE fr.id = n.entity_id AND fr.recipient_id = ${user.id} AND fr.status = 'pending')
           )
@@ -92,6 +104,18 @@ export default async function handler(req, res) {
                 AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
                   (b.blocker_id = ${user.id} AND b.blocked_id = author.id) OR
                   (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
+            )
+          )
+          AND (
+            n.entity_type IS DISTINCT FROM 'activity'
+            OR EXISTS (
+              SELECT 1 FROM community_activities ca JOIN app_users activity_author ON activity_author.id = ca.user_id
+              WHERE ca.id = n.entity_id
+                AND (activity_author.profile_visibility = 'public'
+                  OR EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = ${user.id} AND f.followed_id = activity_author.id))
+                AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE
+                  (b.blocker_id = ${user.id} AND b.blocked_id = activity_author.id) OR
+                  (b.blocker_id = activity_author.id AND b.blocked_id = ${user.id}))
             )
           )
           AND (

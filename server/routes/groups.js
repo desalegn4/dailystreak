@@ -53,6 +53,21 @@ export default async function handler(req, res) {
     const body = await readJson(req)
     const groupId = typeof body.groupId === 'string' ? body.groupId : ''
 
+    if (req.method === 'POST' && !groupId && typeof body.inviteCode === 'string') {
+      const code = body.inviteCode.trim().toUpperCase()
+      if (!/^[A-Z0-9]{8}$/.test(code)) throw new ApiError(400, 'Enter a valid 8-character invitation code.')
+      const [group] = await sql`SELECT id FROM habit_groups WHERE visibility = 'private' AND invite_code = ${code}`
+      if (!group) throw new ApiError(404, 'That invitation code is not valid.')
+      const [membership] = await sql`SELECT 1 FROM group_memberships WHERE group_id = ${group.id} AND user_id = ${user.id}::uuid`
+      if (membership) { sendJson(res, 200, { joined: true, groupId: group.id }); return }
+      await sql`SELECT id FROM habit_groups WHERE id = ${group.id}::uuid FOR UPDATE`
+      const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${group.id}::uuid`
+      if (Number(count.members) >= 10) throw new ApiError(409, 'This study group is full (10 members).')
+      await sql`INSERT INTO group_memberships (group_id, user_id, role) VALUES (${group.id}::uuid, ${user.id}::uuid, 'member') ON CONFLICT DO NOTHING`
+      sendJson(res, 200, { joined: true, groupId: group.id })
+      return
+    }
+
     if (req.method === 'POST' && !groupId) {
       const name = typeof body.name === 'string' ? body.name.trim() : ''
       const topic = typeof body.topic === 'string' ? body.topic.trim() : ''
@@ -76,21 +91,6 @@ export default async function handler(req, res) {
         FROM new_group g JOIN owner_membership m ON m.group_id = g.id
       `
       sendJson(res, 201, { group: { ...created, members: 1, joined: true, createdByMe: true, people: created.people || [] } })
-      return
-    }
-
-    if (req.method === 'POST' && !groupId && typeof body.inviteCode === 'string') {
-      const code = body.inviteCode.trim().toUpperCase()
-      if (!/^[A-Z0-9]{8}$/.test(code)) throw new ApiError(400, 'Enter a valid 8-character invitation code.')
-      const [group] = await sql`SELECT id FROM habit_groups WHERE visibility = 'private' AND invite_code = ${code}`
-      if (!group) throw new ApiError(404, 'That invitation code is not valid.')
-      const [membership] = await sql`SELECT 1 FROM group_memberships WHERE group_id = ${group.id} AND user_id = ${user.id}::uuid`
-      if (membership) { sendJson(res, 200, { joined: true, groupId: group.id }); return }
-      await sql`SELECT id FROM habit_groups WHERE id = ${group.id}::uuid FOR UPDATE`
-      const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${group.id}::uuid`
-      if (Number(count.members) >= 10) throw new ApiError(409, 'This study group is full (10 members).')
-      await sql`INSERT INTO group_memberships (group_id, user_id, role) VALUES (${group.id}::uuid, ${user.id}::uuid, 'member') ON CONFLICT DO NOTHING`
-      sendJson(res, 200, { joined: true, groupId: group.id })
       return
     }
 

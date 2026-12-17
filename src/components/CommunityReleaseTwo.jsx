@@ -97,6 +97,19 @@ export default function CommunityReleaseTwo({
   }, [section, selectedCount, selectedIds.join(',')])
 
   useEffect(() => {
+    let active = true
+    const loadUnreadCount = async () => {
+      try {
+        const data = await apiRequest('/api/notifications?limit=1')
+        if (active) setUnreadCount(Number(data.unreadCount || 0))
+      } catch { /* The notification destination will show a retryable error if needed. */ }
+    }
+    void loadUnreadCount()
+    const timer = window.setInterval(loadUnreadCount, 45000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [])
+
+  useEffect(() => {
     if (section !== 'notifications') return undefined
     let active = true
     let busy = false

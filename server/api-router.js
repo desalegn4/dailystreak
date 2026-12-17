@@ -39,7 +39,7 @@ const routeHandlers = new Map([
   ['community/profile', communityReleaseTwo],
   ['community/post', communityReleaseTwo],
   ['community/saved', communityReleaseTwo],
-  ['notifications', notifications],
+  ['community/notifications', notifications],
   ['health', health],
   ['groups', groups],
   ['follows', follows],

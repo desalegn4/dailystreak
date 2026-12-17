@@ -10,6 +10,7 @@ export default async function handler(req, res) {
     const body = await readJson(req)
     const postId = typeof body.postId === 'string' ? body.postId : ''
     if (!/^[0-9a-f-]{36}$/i.test(postId)) throw new ApiError(400, 'Post id is invalid.')
+    if (typeof body.liked !== 'boolean') throw new ApiError(400, 'Reaction state is invalid.')
     const sql = getDb()
     const [post] = await sql`
       SELECT p.id FROM community_posts p JOIN app_users author ON author.id = p.user_id
@@ -21,19 +22,18 @@ export default async function handler(req, res) {
           (b.blocker_id = author.id AND b.blocked_id = ${user.id}))
     `
     if (!post) throw new ApiError(404, 'Post not found or not available to you.')
-    const [existing] = await sql`
-      DELETE FROM post_likes WHERE post_id = ${postId}::uuid AND user_id = ${user.id}
-      RETURNING post_id
-    `
-    const liked = !existing
-    if (liked) await sql`INSERT INTO post_likes (post_id, user_id) VALUES (${postId}::uuid, ${user.id}) ON CONFLICT DO NOTHING`
+    if (body.liked) {
+      await sql`INSERT INTO post_likes (post_id, user_id) VALUES (${postId}::uuid, ${user.id}) ON CONFLICT DO NOTHING`
+    } else {
+      await sql`DELETE FROM post_likes WHERE post_id = ${postId}::uuid AND user_id = ${user.id}`
+    }
     const [updated] = await sql`
       UPDATE community_posts
       SET likes = (SELECT count(*)::integer FROM post_likes WHERE post_id = ${postId}::uuid)
       WHERE id = ${postId}::uuid
       RETURNING likes
     `
-    sendJson(res, 200, { liked, likes: Number(updated.likes) })
+    sendJson(res, 200, { liked: body.liked, likes: Number(updated.likes) })
   } catch (error) {
     handleApiError(res, error)
   }

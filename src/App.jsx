@@ -689,13 +689,16 @@ export default function App() {
     }
   }
   const toggleLike = async (post) => {
+    const desiredLiked = !post.liked
+    setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: desiredLiked, likes: Math.max(0, item.likes + (desiredLiked ? 1 : -1)) } : item))
     try {
       const { liked, likes } = await apiRequest('/api/community/likes', {
         method: 'POST',
-        body: { postId: post.id },
+        body: { postId: post.id, liked: desiredLiked },
       })
-      setPosts((current) => current.map((item) => item.id === post.id ? { ...item, liked, likes } : item))
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, liked, likes } : item))
     } catch (error) {
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: post.liked, likes: post.likes } : item))
       notify(error.message)
     }
   }
@@ -1027,6 +1030,9 @@ export default function App() {
       setFocusing([])
       setGroups([])
       setFollowing([])
+      setIncomingFollowRequests([])
+      setOutgoingFollowRequests([])
+      setPeopleResults([])
       setPostMenuId(null)
       setAchievements(initialAchievements.map((badge) => ({ ...badge, unlocked: false })))
       setLeaderboardRows([])
@@ -1272,7 +1278,7 @@ export default function App() {
           <div className="feed-actions"><button className={post.liked ? 'liked' : ''} onClick={() => toggleLike(post)}><Heart size={19} fill={post.liked ? 'currentColor' : 'none'} /> Like</button><button onClick={() => openPost(post)}><MessageCircle size={19} /> Comment</button><div className="post-options-wrap"><button type="button" aria-label={`More options for ${post.name}'s post`} aria-expanded={postMenuId === post.id} onClick={() => setPostMenuId((current) => current === post.id ? null : post.id)}><MoreHorizontal size={18} /></button>{postMenuId === post.id && <div className="post-options-menu" role="menu">{post.handle === profile.username ? <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setPostMenuId(null); setPendingDeletePost(post) }}><Trash2 size={14} /> Delete post</button> : <><button type="button" role="menuitem" onClick={() => reportPost(post)}><ShieldCheck size={14} /> Report post</button><button type="button" role="menuitem" onClick={() => blockUser(post)}><X size={14} /> Block {post.name}</button></>}</div>}</div></div>
           {post.comments.length > 0 && <button className="feed-view-comments" onClick={() => openPost(post)}>View all {post.comments.length} comments</button>}
           <form className="comment-form" onSubmit={(event) => { event.stopPropagation(); addComment(event, post) }} onClick={(event) => event.stopPropagation()}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" size="small" /><input id={`comment-${post.id}`} value={commentInputs[post.id] || ''} onChange={(event) => setCommentInputs((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a comment…" aria-label={`Comment on ${post.name}'s post`} /><button aria-label="Post comment"><Send size={16} /></button></form>
-        </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">Your community starts here</h2><p>Share a win or celebrate a session highlight.</p></div>}</div>
+        </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">{feedMode === 'following' ? 'Your Following feed is quiet' : 'Your community starts here'}</h2><p>{feedMode === 'following' ? 'Follow people or send a follow request to see their updates here.' : 'Share a win or celebrate a session highlight.'}</p></div>}</div>
         <aside className="community-aside">
           {incomingFollowRequests.length > 0 && <div className="aside-card follow-requests-card"><span className="eyebrow">FOLLOW REQUESTS · {incomingFollowRequests.length}</span>{incomingFollowRequests.map(request => <div className="follow-request-row" key={request.id}><Avatar initials={(request.name || '?').split(/\\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={request.avatarUrl} alt={`${request.name} profile photo`} size="small" /><span><strong>{request.name}</strong><small>{request.handle}</small></span><button type="button" aria-label={`Accept ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'accept')}><Check size={15}/></button><button type="button" aria-label={`Decline ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'decline')}><X size={15}/></button></div>)}</div>}
           <div className="aside-card people-search-card"><span className="eyebrow">FIND YOUR PEOPLE</span><form onSubmit={searchCommunityPeople}><input value={peopleSearch} onChange={event => setPeopleSearch(event.target.value)} placeholder="Search username…" aria-label="Search community members"/><button type="submit" aria-label="Search people"><Search size={16}/></button></form>{peopleResults.map(person => <div className="people-result-row" key={person.id}><Avatar initials={(person.name || '?').split(/\\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={person.avatarUrl} alt={`${person.name} profile photo`} size="small"/><span><strong>{person.name}</strong><small>{person.handle} · {person.visibility}</small></span><button type="button" className="follow-button" onClick={() => toggleFollow(person.handle)}>{person.following ? 'Following' : person.requestPending ? 'Requested' : outgoingFollowRequests.some(r => r.handle === person.handle) ? 'Requested' : 'Follow'}</button></div>)}{peopleSearch.trim().length >= 2 && peopleResults.length === 0 && <small className="people-search-empty">No matching members found.</small>}</div>

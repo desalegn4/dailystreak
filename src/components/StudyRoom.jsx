@@ -11,7 +11,7 @@ function countdown(seconds) {
   return `${String(minutes).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
 }
 
-export default function StudyRoom({ group, profile, onBack, notify }) {
+export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
   const [room, setRoom] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -68,7 +68,7 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
   if (error && !room) return <section className="study-room-error"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><h2>We couldn't open this room</h2><p>{error}</p><button className="button-lime" onClick={() => refresh()}>Try again</button></section>
 
   return <section className="study-room">
-    <button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button>
+    <div className="study-room-top-actions"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><button type="button" className="study-leave-button" onClick={() => { if (window.confirm(`Leave ${group.name}?${group.createdByMe ? " Ownership will transfer to the longest-standing member, or the room will be deleted if you are the only member." : ""}`)) onLeave?.() }}>Leave room</button></div>
     <header className="study-room-header">
       <div className="study-room-emblem"><BookOpen size={30}/></div>
       <div className="study-room-title">

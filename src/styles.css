@@ -4773,7 +4773,6 @@ body { color: var(--ink); }
 .study-discussion-empty strong{color:var(--text);font-size:13px}
 .study-discussion-empty span{font-size:11px}
 .study-composer{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px;border:1px solid var(--border);border-radius:13px;background:var(--surface-raised)}
-.study-composer select{max-width:105px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:11px;outline:none}
 .study-composer input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px;padding:8px 4px}
 .study-composer input::placeholder{color:var(--text-muted)}
 .study-composer button{width:36px;height:36px;display:grid;place-items:center;flex:none;border:0;border-radius:10px;background:#21ad5c;color:white;cursor:pointer}
@@ -4992,8 +4991,7 @@ button, .button-dark, .button-lime, .button-outline, .button-full,
 }
 .button-dark, .button-lime, .button-outline { min-height: 42px; }
 .search-field input, .people-search-card form input, .comment-form input,
-.study-composer input, .study-composer select { font-size: 1rem; }
-.session-countdown, .study-member-countdown { font-variant-numeric: tabular-nums; }
+.study-composer input, .session-countdown, .study-member-countdown { font-variant-numeric: tabular-nums; }
 .focus-timer, .focus-timer-display, .focus-timer-time, .timer-display,
 .timer-value, .focus-clock {
   font-family: var(--font-ui);

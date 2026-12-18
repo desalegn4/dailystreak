@@ -5519,3 +5519,83 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 :root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-rules {
   border-top-color: #394337;
 }
+
+
+/* Light-mode leaderboard: warm ivory and grounded forest-green contrast.
+   Scoped to this screen so the rest of the light theme and all dark mode
+   surfaces remain untouched. */
+:root[data-theme="light"] .app-shell .leaderboard-upgraded {
+  --text: #203b2c;
+  --muted: #627365;
+  --border: #d4dfd1;
+  color: #203b2c;
+  background: #f0f2e9;
+  border-color: #d3ddcf;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-head h2,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-list-heading strong,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-name,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-xp,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-person strong,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-person strong a,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-xp,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-rules summary {
+  color: #203b2c;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-head p,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-list-heading span,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-xp small,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-person small,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-streak,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-xp small,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-rules,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number {
+  color: #627365;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leader-tabs {
+  background: #e2e8dd;
+  border-color: #cbd7c8;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leader-tabs button {
+  color: #536858;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leader-tabs button.selected {
+  color: #f5f5eb;
+  background: #385b42;
+  box-shadow: none;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-rank-1 .podium-base {
+  color: #59491e;
+  background: #e8d9a9;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-rank-2 .podium-base {
+  color: #43564e;
+  background: #d9e1dc;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .podium-rank-3 .podium-base {
+  color: #714d35;
+  background: #e8d8c9;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-personal {
+  border-color: #c5d5bd;
+  background: #e2eadb;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-personal .eyebrow {
+  color: #526c55;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-personal-top > strong {
+  color: #315d38;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-personal-bottom,
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .leaderboard-personal-bottom small {
+  color: #526b58;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-row {
+  border-top-color: #d7e0d3;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .ranking-you {
+  background: #e6edde;
+}
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-1 { color: #92701c; }
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-2 { color: #61756c; }
+:root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-3 { color: #986342; }

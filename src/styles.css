@@ -5658,3 +5658,89 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
   .public-home .public-hero-stamp { top: 5px; right: 2%; width: 66px; height: 66px; }
 }
 @media (prefers-reduced-motion: reduce) { .public-home .public-primary { transition: none; } }
+
+
+/* Desktop navigation rail: compact by default, expands over the page when
+   hovered or keyboard-focused so the full action labels are easy to reach. */
+@media (min-width: 901px) {
+  .app-shell .sidebar {
+    width: 76px;
+    align-items: center;
+    padding: 24px 9px 16px;
+    overflow-x: hidden;
+    transition: width .22s ease, box-shadow .22s ease, padding .22s ease;
+  }
+  .app-shell .sidebar:hover,
+  .app-shell .sidebar:focus-within {
+    width: 248px;
+    align-items: stretch;
+    padding: 28px 17px 18px;
+    box-shadow: 18px 0 42px rgba(0,0,0,.14);
+  }
+  .app-shell .brand-lockup { justify-content: center; padding: 0; white-space: nowrap; }
+  .app-shell .brand-lockup > .font-display {
+    display: none;
+  }
+  .app-shell .sidebar:hover .brand-lockup,
+  .app-shell .sidebar:focus-within .brand-lockup {
+    justify-content: flex-start;
+    padding: 0 11px;
+  }
+  .app-shell .sidebar:hover .brand-lockup > .font-display,
+  .app-shell .sidebar:focus-within .brand-lockup > .font-display {
+    display: inline;
+  }
+  .app-shell .sidebar-section-label {
+    overflow: hidden;
+    width: 0;
+    height: 0;
+    margin: 25px 0 10px;
+    white-space: nowrap;
+  }
+  .app-shell .sidebar:hover .sidebar-section-label,
+  .app-shell .sidebar:focus-within .sidebar-section-label {
+    width: auto;
+    height: auto;
+    margin: 48px 12px 12px;
+  }
+  .app-shell .side-nav { width: 100%; }
+  .app-shell .nav-item {
+    justify-content: center;
+    gap: 13px;
+    padding: 12px 5px;
+    white-space: nowrap;
+  }
+  .app-shell .nav-item span { display: none; }
+  .app-shell .sidebar:hover .nav-item,
+  .app-shell .sidebar:focus-within .nav-item {
+    justify-content: flex-start;
+    padding: 12px 13px;
+  }
+  .app-shell .sidebar:hover .nav-item span,
+  .app-shell .sidebar:focus-within .nav-item span { display: inline; }
+  .app-shell .nav-item .nav-indicator { position: absolute; top: 8px; right: 12px; }
+  .app-shell .sidebar-streak-card { display: none; }
+  .app-shell .sidebar:hover .sidebar-streak-card,
+  .app-shell .sidebar:focus-within .sidebar-streak-card { display: block; }
+  .app-shell .sidebar-profile {
+    justify-content: center;
+    width: auto;
+    padding: 11px 0 4px;
+  }
+  .app-shell .sidebar-profile > span:nth-child(2),
+  .app-shell .sidebar-profile > svg { display: none; }
+  .app-shell .sidebar:hover .sidebar-profile,
+  .app-shell .sidebar:focus-within .sidebar-profile {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 11px 5px 4px;
+  }
+  .app-shell .sidebar:hover .sidebar-profile > span:nth-child(2),
+  .app-shell .sidebar:focus-within .sidebar-profile > span:nth-child(2) { display: grid; }
+  .app-shell .sidebar:hover .sidebar-profile > svg,
+  .app-shell .sidebar:focus-within .sidebar-profile > svg { display: block; }
+  .app-shell .main-shell { margin-left: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sidebar { transition: none; }
+}

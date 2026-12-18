@@ -460,6 +460,15 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   .dashboard-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 680px) {
+  /* On phones, let the page header scroll away instead of remaining pinned
+     above the content on every screen. The bottom navigation stays available. */
+  .topbar {
+    position: static;
+    top: auto;
+    z-index: auto;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
   body { padding-bottom: 66px; }
   .sidebar { display: none; }
   .main-shell { margin-left: 0; }

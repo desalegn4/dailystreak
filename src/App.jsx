@@ -350,6 +350,8 @@ export default function App() {
   const [formError, setFormError] = useState('')
   const [publicProfileHandle, setPublicProfileHandle] = useState(profileHandleFromPath)
   const [view, setView] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+  const viewRef = useRef(view)
+  viewRef.current = view
   const [profileSocial, setProfileSocial] = useState({ followers: [], followerCount: 0, followingCount: 0 })
   const [toast, setToast] = useState('')
   const [dialog, setDialog] = useState('')
@@ -391,7 +393,15 @@ export default function App() {
     const syncLocation = () => {
       const handle = profileHandleFromPath()
       setPublicProfileHandle(handle)
-      setView(handle ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+      if (handle) {
+        setView('public-profile')
+      } else if (window.location.pathname === '/') {
+        // Restore the in-app screen that was open before visiting a profile.
+        // This makes the browser back button behave like normal app navigation.
+        setView(window.history.state?.dailyStreakReturnView || 'dashboard')
+      } else {
+        setView('not-found')
+      }
     }
     const handleProfileNavigation = (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -404,7 +414,9 @@ export default function App() {
       })()
       if (!handle) return
       event.preventDefault()
-      if (destination.pathname !== window.location.pathname) window.history.pushState({}, '', destination.pathname)
+      if (destination.pathname !== window.location.pathname) {
+        window.history.pushState({ dailyStreakReturnView: viewRef.current }, '', destination.pathname)
+      }
       setPublicProfileHandle(handle)
       setView('public-profile')
       setProfileSocial({ followers: [], followerCount: 0, followingCount: 0 })

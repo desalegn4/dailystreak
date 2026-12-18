@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
 import { apiRequest } from '../lib/api'
+import Dialog from './Dialog'
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
@@ -18,6 +19,8 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [now, setNow] = useState(Date.now())
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false)
+  const [leaving, setLeaving] = useState(false)
 
   const refresh = useCallback(async (quiet = false) => {
     if (!group?.id) return
@@ -68,7 +71,17 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
   if (error && !room) return <section className="study-room-error"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><h2>We couldn't open this room</h2><p>{error}</p><button className="button-lime" onClick={() => refresh()}>Try again</button></section>
 
   return <section className="study-room">
-    <div className="study-room-top-actions"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><button type="button" className="study-leave-button" onClick={() => { if (window.confirm(`Leave ${group.name}?${group.createdByMe ? " Ownership will transfer to the longest-standing member, or the room will be deleted if you are the only member." : ""}`)) onLeave?.() }}>Leave room</button></div>
+    <div className="study-room-top-actions"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><button type="button" className="study-leave-button" onClick={() => setLeaveDialogOpen(true)} disabled={leaving}>Leave room</button></div>
+    <Dialog open={leaveDialogOpen} onClose={() => { if (!leaving) setLeaveDialogOpen(false) }} title="Leave this study room?">
+      <div className="form-dialog study-leave-dialog">
+        <p className="dialog-description">You'll no longer be a member of {group.name} or have access to its discussions and study activity.</p>
+        {group.createdByMe && <p className="study-leave-note">{members.length <= 1 ? 'You are the only member. Leaving will delete this study room.' : 'As the room owner, ownership will transfer to the longest-standing member.'}</p>}
+        <div className="study-leave-dialog-actions">
+          <button type="button" className="button-outline" onClick={() => setLeaveDialogOpen(false)} disabled={leaving}>Stay here</button>
+          <button type="button" className="study-leave-confirm" disabled={leaving} onClick={async () => { if (leaving) return; setLeaving(true); try { const success = await onLeave?.(); if (success) setLeaveDialogOpen(false) } finally { setLeaving(false) } }}>{leaving ? 'Leaving…' : 'Leave room'}</button>
+        </div>
+      </div>
+    </Dialog>
     <header className="study-room-header">
       <div className="study-room-emblem"><BookOpen size={30}/></div>
       <div className="study-room-title">

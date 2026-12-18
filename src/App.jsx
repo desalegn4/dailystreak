@@ -88,9 +88,15 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 }
 
 function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = false }) {
-  const defaultMusicUrl = 'https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM'
+  const defaultMusicUrl = 'https://youtu.be/zmeHQsFYOYg?si=T0EtK4Rp7Q0hCBS-'
   const [musicUrl, setMusicUrl] = usePersistedState('dailystreak-spotify-url', defaultMusicUrl)
   const [musicInput, setMusicInput] = useState(musicUrl)
+  useEffect(() => {
+    if (musicUrl === 'https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM') {
+      setMusicUrl(defaultMusicUrl)
+      setMusicInput(defaultMusicUrl)
+    }
+  }, [musicUrl, defaultMusicUrl, setMusicUrl])
   const [musicOpen, setMusicOpen] = useState(true)
   const [musicError, setMusicError] = useState('')
   const music = resolveMusicLink(musicUrl)
@@ -122,12 +128,12 @@ function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = fals
         <label htmlFor="music-link">Paste a YouTube, Spotify, SoundCloud or direct audio link</label>
         <div><input id="music-link" value={musicInput} onChange={(event) => { setMusicInput(event.target.value); setMusicError('') }} placeholder="Paste your music link here…" /><button type="submit">{music ? 'Change' : 'Add music'}</button></div>
         {musicError && <p role="alert">{musicError}</p>}
-        {musicUrl !== defaultMusicUrl && <button type="button" className="focus-music-reset" onClick={resetMusic}>Back to Lofi Girl default</button>}
+        {musicUrl !== defaultMusicUrl && <button type="button" className="focus-music-reset" onClick={resetMusic}>Back to Jazz default</button>}
       </form>}
       {music && musicOpen && (music.kind === 'audio'
         ? <audio className="focus-music-audio" controls preload="none" src={music.embedUrl}>Your browser does not support audio playback.</audio>
         : <iframe title={`${music.provider} study music player`} src={music.embedUrl} style={{ height: music.height }} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />)}
-      {music && musicOpen && <span className="focus-music-saved">{music.provider} player. Playback availability depends on the source, account, region and embedding permissions. <a href={music.externalUrl} target="_blank" rel="noreferrer">Open in {music.provider}</a>{musicUrl !== defaultMusicUrl && <> · <button type="button" className="focus-music-reset-inline" onClick={resetMusic}>Use Lofi Girl</button></>}</span>}
+      {music && musicOpen && <span className="focus-music-saved">{music.provider} player. Playback availability depends on the source, account, region and embedding permissions. <a href={music.externalUrl} target="_blank" rel="noreferrer">Open in {music.provider}</a>{musicUrl !== defaultMusicUrl && <> · <button type="button" className="focus-music-reset-inline" onClick={resetMusic}>Use Jazz default</button></>}</span>}
       {music && !musicOpen && <span className="focus-music-saved">Music player hidden. Your saved link is ready when you are.</span>}
     </section>
   </div>

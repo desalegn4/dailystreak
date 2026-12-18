@@ -380,8 +380,29 @@ export default function App() {
       setPublicProfileHandle(handle)
       setView(handle ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
     }
+    const handleProfileNavigation = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = event.target.closest?.('a[href]')
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+      const destination = new URL(anchor.href, window.location.href)
+      if (destination.origin !== window.location.origin || !/^\/profile\/[^/]+\/?$/.test(destination.pathname)) return
+      const handle = (() => {
+        try { return decodeURIComponent(destination.pathname.split('/')[2]).replace(/^@/, '') } catch { return '' }
+      })()
+      if (!handle) return
+      event.preventDefault()
+      if (destination.pathname !== window.location.pathname) window.history.pushState({}, '', destination.pathname)
+      setPublicProfileHandle(handle)
+      setView('public-profile')
+      setProfileSocial({ followers: [], followerCount: 0, followingCount: 0 })
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
     window.addEventListener('popstate', syncLocation)
-    return () => window.removeEventListener('popstate', syncLocation)
+    document.addEventListener('click', handleProfileNavigation)
+    return () => {
+      window.removeEventListener('popstate', syncLocation)
+      document.removeEventListener('click', handleProfileNavigation)
+    }
   }, [])
   const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
 

@@ -1045,15 +1045,19 @@ export default function App() {
     } catch (error) { notify(error.message) }
   }
   const leaveGroup = async (group) => {
-    if (!group) return
+    if (!group) return false
     try {
       await apiRequest('/api/groups', { method: 'DELETE', body: { groupId: group.id } })
       await refreshGroups()
       setPendingGroup(null)
+      setSelectedStudyGroup(null)
+      setView('groups')
       closeDialog()
       notify(`You left ${group.name}.`)
+      return true
     } catch (error) {
-      notify(error.message)
+      notify(error.message || 'The study room could not be left. Please try again.')
+      return false
     }
   }
   const toggleFollow = async (handle) => {

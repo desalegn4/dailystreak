@@ -6061,3 +6061,10 @@ body { background: var(--canvas); color: var(--ink); }
     animation: none !important;
   }
 }
+
+/* Keep the active mobile tab clean: no inset green edge stripe. */
+@media (max-width: 700px) {
+  .app-shell .mobile-nav button.mobile-active {
+    box-shadow: none !important;
+  }
+}

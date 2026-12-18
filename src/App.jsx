@@ -447,7 +447,8 @@ export default function App() {
     finally { setCommunityLoadingMore(false) }
   }
   const refreshLeaderboard = async (range = leaderboardTab) => {
-    const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${range === 'Weekly' ? 'weekly' : 'all'}`)
+    const rangeKey = range === 'Weekly' ? 'weekly' : range === 'Monthly' ? 'monthly' : 'all'
+    const { leaderboard: rows } = await apiRequest(`/api/leaderboard?range=${rangeKey}`)
     setLeaderboardRows(rows)
   }
   const refreshGroups = async () => {
@@ -1411,13 +1412,21 @@ export default function App() {
   }
 
   function renderLeaderboard() {
+    const topThree = leaderboardRows.filter((person) => Number(person.rank) <= 3).sort((a, b) => Number(a.rank) - Number(b.rank))
+    const remainingRows = leaderboardRows.filter((person) => Number(person.rank) > 3)
+    const currentUser = leaderboardRows.find((person) => person.you)
+    const periodLabel = leaderboardTab === 'Weekly' ? 'This week' : leaderboardTab === 'Monthly' ? 'This month' : 'All time'
+    const profileUrl = (person) => `/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`
     return <>
-      <div className="page-intro-row"><div><span className="eyebrow">REAL PROGRESS, SHARED</span><h1 className="font-display">Community leaderboard</h1><p>See how the community is showing up. Choose weekly or all-time XP.</p></div></div>
-      <div className="leaderboard-card">
-        <div className="leaderboard-head"><div><h2 className="font-display">Standings</h2><p>Ranked by recorded focus-session XP.</p></div><div className="leader-tabs">{['Weekly', 'All time'].map((tab) => <button className={leaderboardTab === tab ? 'selected' : ''} key={tab} onClick={() => setLeaderboardTab(tab)}>{tab}</button>)}</div></div>
-        <div className="ranking-list">{leaderboardRows.map((person, index) => <div className={`ranking-row ${person.you ? 'ranking-you' : ''}`} key={person.handle}><span className={`rank-number ${index < 3 ? `rank-${index + 1}` : ''}`}>{index + 1}</span><a className="community-profile-avatar-link" href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}><Avatar initials={person.avatar} src={person.avatarUrl} alt={`${person.name}'s profile photo`} /></a><span className="ranking-person"><strong><a href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`}>{person.name}</a>{person.you && <i>YOU</i>}</strong><small><a href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`}>{person.handle}</a></small></span><span className="ranking-streak"><Flame size={14} /> {person.streak} days</span><strong className="ranking-xp">{person.xp.toLocaleString()} <small>XP</small></strong></div>)}
+      <div className="page-intro-row"><div><span className="eyebrow">REAL PROGRESS, SHARED</span><h1 className="font-display">Community leaderboard</h1><p>Celebrate the work you're putting in, one focus session at a time.</p></div></div>
+      <div className="leaderboard-card leaderboard-upgraded">
+        <div className="leaderboard-head"><div><h2 className="font-display">Standings</h2><p>{periodLabel} · Ranked by earned XP</p></div><div className="leader-tabs" role="group" aria-label="Leaderboard period">{['Weekly', 'Monthly', 'All time'].map((tab) => <button type="button" className={leaderboardTab === tab ? 'selected' : ''} aria-pressed={leaderboardTab === tab} key={tab} onClick={() => setLeaderboardTab(tab)}>{tab}</button>)}</div></div>
+        {topThree.length > 0 && <section className="leaderboard-podium" aria-label="Top three students">{[2,1,3].map((rank) => { const person = topThree.find((entry) => Number(entry.rank) === rank); if (!person) return <div className={`podium-slot podium-empty podium-rank-${rank}`} key={rank} aria-hidden="true" />; return <div className={`podium-slot podium-rank-${rank}`} key={person.handle}><span className="podium-medal">{rank === 1 ? '👑' : rank === 2 ? '🥈' : '🥉'}</span><a href={profileUrl(person)} className="podium-avatar-link" aria-label={`Open ${person.name}'s study profile`}><Avatar initials={person.avatar} src={person.avatarUrl} alt={`${person.name}'s profile photo`} /></a><a className="podium-name" href={profileUrl(person)}>{person.name}</a><strong className="podium-xp">{person.xp.toLocaleString()} <small>XP</small></strong><span className="podium-base">#{person.rank}</span></div> })}</section>}
+        {currentUser && <section className="leaderboard-personal" aria-label="Your leaderboard position"><div className="leaderboard-personal-top"><span className="eyebrow">YOUR POSITION</span><strong>#{currentUser.rank}</strong></div><div className="leaderboard-personal-bottom"><span>{currentUser.xp.toLocaleString()} XP earned {leaderboardTab === 'All time' ? 'in total' : leaderboardTab === 'Monthly' ? 'this month' : 'this week'}</span>{currentUser.xpToNext > 0 ? <small>{Number(currentUser.xpToNext).toLocaleString()} XP to catch the next rank</small> : <small>{Number(currentUser.rank) === 1 ? "You're leading the leaderboard!" : "You're tied at this XP score."}</small>}</div></section>}
+        <div className="ranking-list"><div className="ranking-list-heading"><strong>Community rankings</strong><span>Top 50 + your position</span></div>{remainingRows.map((person) => <div className={`ranking-row ${person.you ? 'ranking-you' : ''}`} key={person.handle}><span className="rank-number">{person.rank}</span><a className="community-profile-avatar-link" href={profileUrl(person)} aria-label={`Open ${person.name}'s study profile`}><Avatar initials={person.avatar} src={person.avatarUrl} alt={`${person.name}'s profile photo`} /></a><span className="ranking-person"><strong><a href={profileUrl(person)}>{person.name}</a>{person.you && <i>YOU</i>}</strong><small><a href={profileUrl(person)}>{person.handle}</a></small></span><span className="ranking-streak"><Flame size={14} /> {person.streak} days</span><strong className="ranking-xp">{person.xp.toLocaleString()} <small>XP</small></strong></div>)}
           {leaderboardRows.length === 0 && <div className="empty-inline">No standings are available yet. Complete a focus session to start building your score.</div>}
         </div>
+        <details className="leaderboard-rules"><summary>How rankings work</summary><p>Weekly and monthly standings count XP awarded through completed focus sessions during the current calendar period. All-time standings use lifetime XP. Equal XP scores share the same rank; ties are ordered consistently by lifetime XP and name. The week starts Monday, and the month starts on the first day.</p></details>
       </div>
     </>
   }

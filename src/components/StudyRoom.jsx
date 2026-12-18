@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BookOpen, CheckCircle2, Clock3, MessageCircle, Send, Users, RefreshCw, CircleHelp, FileText, Megaphone } from 'lucide-react'
+import { ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 
 function initials(name = '') {
@@ -16,7 +16,6 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
-  const [postType, setPostType] = useState('update')
   const [sending, setSending] = useState(false)
   const [now, setNow] = useState(Date.now())
 
@@ -53,7 +52,7 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
     if (!body || sending) return
     setSending(true)
     try {
-      await apiRequest('/api/groups/room', { method: 'POST', body: { groupId: group.id, body, type: postType } })
+      await apiRequest('/api/groups/room', { method: 'POST', body: { groupId: group.id, body } })
       setMessage('')
       await refresh(true)
     } catch (err) {
@@ -63,11 +62,7 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
     }
   }
 
-  const postMeta = useMemo(() => ({
-    question: { label: 'Question', Icon: CircleHelp },
-    note: { label: 'Note', Icon: FileText },
-    update: { label: 'Update', Icon: Megaphone },
-  }), [])
+
 
   if (loading) return <section className="study-room-loading"><RefreshCw size={20} /> Opening your study room…</section>
   if (error && !room) return <section className="study-room-error"><button className="study-back-button" onClick={onBack}><ArrowLeft size={17}/> Back to groups</button><h2>We couldn't open this room</h2><p>{error}</p><button className="button-lime" onClick={() => refresh()}>Try again</button></section>
@@ -120,19 +115,14 @@ export default function StudyRoom({ group, profile, onBack, notify }) {
         <section className="study-panel study-discussion">
           <div className="study-panel-heading"><div><span className="eyebrow">LEARN OUT LOUD</span><h2 className="font-display">Group discussion</h2></div><span className="study-panel-count">{posts.length} posts</span></div>
           <div className="study-post-list">
-            {posts.length ? posts.map(post => {
-              const meta = postMeta[post.type] || postMeta.update
-              const Icon = meta.Icon
-              return <article className="study-post" key={post.id}>
+            {posts.length ? posts.map(post => <article className="study-post" key={post.id}>
                 <a className="study-post-avatar-link" href={`/profile/${encodeURIComponent(String(post.username || '').replace(/^@/, ''))}`} aria-label={`Open ${post.name}'s study profile`}><span className="study-post-avatar">{post.avatarUrl ? <img src={post.avatarUrl} alt=""/> : initials(post.name)}</span></a>
-                <div className="study-post-content"><div className="study-post-byline"><strong><a href={`/profile/${encodeURIComponent(String(post.username || '').replace(/^@/, ''))}`}>{post.name}</a></strong><span>{meta.label}</span><time>{new Date(post.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time></div><p>{post.body}</p></div>
-                <Icon className="study-post-type-icon" size={16}/>
+                <div className="study-post-content"><div className="study-post-byline"><strong><a href={`/profile/${encodeURIComponent(String(post.username || '').replace(/^@/, ''))}`}>{post.name}</a></strong><time>{new Date(post.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time></div><p>{post.body}</p></div>
               </article>
-            }) : <div className="study-discussion-empty"><MessageCircle size={22}/><strong>Start the conversation</strong><span>Ask a question, share a note, or post a small study update.</span></div>}
+            ) : <div className="study-discussion-empty"><MessageCircle size={22}/><strong>Start the conversation</strong><span>Share a comment with your group.</span></div>}
           </div>
           <form className="study-composer" onSubmit={sendPost}>
-            <select aria-label="Message type" value={postType} onChange={event => setPostType(event.target.value)}><option value="update">Update or encouragement</option><option value="question">Question</option><option value="note">Note</option></select>
-            <input value={message} onChange={event => setMessage(event.target.value)} maxLength={500} placeholder="Share something study-related…" aria-label="Write a group message"/>
+            <input value={message} onChange={event => setMessage(event.target.value)} maxLength={500} placeholder="Write a comment…" aria-label="Write a comment"/>
             <button type="submit" disabled={!message.trim() || sending} aria-label="Send message"><Send size={17}/></button>
           </form>
         </section>

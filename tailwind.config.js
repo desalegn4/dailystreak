@@ -13,7 +13,7 @@ export default {
         ink: '#202124',
         border: '#E7E3D7',
       },
-      fontFamily: { sans: ['DM Sans', 'sans-serif'], display: ['Manrope', 'sans-serif'] },
+      fontFamily: { sans: ['Nunito Sans', 'sans-serif'], display: ['Nunito Sans', 'sans-serif'] },
       boxShadow: { card: '0 12px 35px rgba(62, 49, 21, .055)', float: '0 22px 60px rgba(62, 49, 21, .12)' },
     },
   },

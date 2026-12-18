@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { motionDuration, motionEase, reducedMotion } from '../lib/motion'
 
-export default function Dialog({ open, onClose, title, children, size = 'regular', fullscreen = false }) {
+export default function Dialog({ open, onClose, title, children, size = 'regular', fullscreen = false, className = '' }) {
   const closeRef = useRef(null)
   const panelRef = useRef(null)
   const onCloseRef = useRef(onClose)
@@ -44,7 +44,7 @@ export default function Dialog({ open, onClose, title, children, size = 'regular
     <AnimatePresence>
       {open && (
         <motion.div className={`dialog-scrim ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-          <motion.section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={`dialog-panel ${size === 'wide' ? 'dialog-wide' : ''} ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0, y: reducedMotion ? 0 : 20, scale: reducedMotion ? 1 : .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : 14, scale: reducedMotion ? 1 : .98 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen, ease: motionEase }}>
+          <motion.section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={`dialog-panel ${size === 'wide' ? 'dialog-wide' : ''} ${fullscreen ? 'dialog-fullscreen' : ''} ${className}`} initial={{ opacity: 0, y: reducedMotion ? 0 : 20, scale: reducedMotion ? 1 : .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : 14, scale: reducedMotion ? 1 : .98 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen, ease: motionEase }}>
             <header className="dialog-header">
               <h2 id="dialog-title" className="font-display">{title}</h2>
               <button ref={closeRef} type="button" className="icon-btn" aria-label="Close dialog" onClick={onClose}><X size={19} /></button>

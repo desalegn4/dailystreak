@@ -6068,3 +6068,21 @@ body { background: var(--canvas); color: var(--ink); }
     box-shadow: none !important;
   }
 }
+
+
+/* Remove every possible left-edge active indicator from mobile navigation. */
+@media (max-width: 700px) {
+  .app-shell .mobile-nav button.mobile-active {
+    box-shadow: none !important;
+    border-left: 0 !important;
+    outline: 0 !important;
+    background-image: none !important;
+  }
+  .app-shell .mobile-nav button.mobile-active::before,
+  .app-shell .mobile-nav button.mobile-active::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}

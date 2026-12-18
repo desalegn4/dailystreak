@@ -24,10 +24,10 @@ import {
 
 const navigation = [
   { id: 'dashboard', label: 'Home', icon: Home },
-  { id: 'challenges', label: 'Quests', icon: Target },
-  { id: 'leaderboard', label: 'Ranks', icon: Trophy },
-  { id: 'community', label: 'Social', icon: Users },
-
+  { id: 'challenges', label: 'Challenges', icon: Target },
+  { id: 'community', label: 'Community', icon: Users },
+  { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
+  { id: 'groups', label: 'Groups', icon: Sprout },
 ]
 
 const transition = standardTransition

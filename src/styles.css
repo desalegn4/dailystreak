@@ -5744,3 +5744,320 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 @media (prefers-reduced-motion: reduce) {
   .app-shell .sidebar { transition: none; }
 }
+
+
+/* --------------------------------------------------------------------------
+   DailyStreak — Playful Energy design system
+   Solid surfaces, lively green + sunshine + coral, expressive Nunito Sans.
+   -------------------------------------------------------------------------- */
+:root {
+  font-family: 'Nunito Sans', sans-serif;
+  --canvas: #FFF9EE;
+  --ink: #20271F;
+  --text: #20271F;
+  --muted: #6F786D;
+  --border: #E8E2D5;
+  --lime: #23864B;
+  --gold: #F4C84A;
+  --orange: #E97952;
+  --coral: #E97952;
+  --purple: #7B8E5A;
+  --surface: #FFFFFF;
+  --surface-raised: #F5F0E5;
+  --card-border: #E8E2D5;
+  --card-radius: 16px;
+  --card-shadow: 0 3px 12px rgba(40,48,34,.055), 0 12px 28px rgba(40,48,34,.045);
+  --card-shadow-hover: 0 6px 18px rgba(40,48,34,.085), 0 16px 32px rgba(40,48,34,.06);
+  --btn-primary-bg: #23864B;
+  --btn-primary-hover: #176D3A;
+  --btn-primary-text: #FFFFFF;
+  --btn-secondary-bg: #FFFFFF;
+  --btn-secondary-hover: #F2F5EC;
+  --btn-secondary-text: #263629;
+  --btn-secondary-border: #D5DDCF;
+  --btn-quiet-text: #267447;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--canvas);
+}
+:root[data-theme="dark"] {
+  --canvas: #151B16;
+  --ink: #F6F3E9;
+  --text: #F6F3E9;
+  --muted: #B5C0B4;
+  --border: #354439;
+  --lime: #55C878;
+  --gold: #FFD166;
+  --orange: #FF8968;
+  --coral: #FF8968;
+  --purple: #A9C98D;
+  --surface: #202B23;
+  --surface-raised: #29372C;
+  --card-border: #394B3D;
+  --card-shadow: 0 4px 14px rgba(0,0,0,.16), 0 12px 26px rgba(0,0,0,.10);
+  --card-shadow-hover: 0 7px 20px rgba(0,0,0,.22);
+  --btn-primary-bg: #2D9857;
+  --btn-primary-hover: #38AD67;
+  --btn-primary-text: #FFFFFF;
+  --btn-secondary-bg: #26342A;
+  --btn-secondary-hover: #304333;
+  --btn-secondary-text: #F0F4EA;
+  --btn-secondary-border: #4B604F;
+  --btn-quiet-text: #8BE0A5;
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--canvas);
+}
+html, body, #root { min-height: 100%; }
+body, button, input, textarea, select { font-family: 'Nunito Sans', sans-serif; }
+.font-display, .brand-lockup > .font-display, .public-brand, .public-hero h1,
+.public-section-heading h2, .public-progress-number, .starter-quest-heading h2 {
+  font-family: 'Nunito Sans', sans-serif;
+  letter-spacing: -.045em;
+}
+body { background: var(--canvas); color: var(--ink); }
+:root:not([data-theme="dark"]) body,
+:root:not([data-theme="dark"]) #root,
+:root:not([data-theme="dark"]) .app-shell,
+:root:not([data-theme="dark"]) .main-shell,
+:root:not([data-theme="dark"]) .page-content { background: var(--canvas); color: var(--ink); }
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #root,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-shell,
+:root[data-theme="dark"] .page-content { background: var(--canvas); color: var(--ink); }
+
+/* No glass, blur, translucent panels, or neon/glow treatments. */
+*, *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.app-shell :is(.topbar,.mobile-nav,.sidebar,.dialog-panel,.toast,.challenge-menu-popover,
+  .notifications-panel,.notification-panel,.popover,.dropdown-menu,.modal-panel,.sheet-panel) {
+  background-image: none !important;
+}
+.app-shell :is(.topbar,.mobile-nav) {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+.app-shell :is(.sidebar,.main-shell) { background-color: var(--canvas); }
+.app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,
+  .group-card,.aside-card,.profile-card,.stat-card,.detail-card,.achievement-card,
+  .session-status-card,.checkin-top-button,.create-banner,.empty-state-card,
+  .challenge-detail-card,.starter-quest-card,.focus-now-card,.player-hud,
+  .group-summary,.group-note,.league-hero,.profile-hero,.auth-gate-card,
+  .dialog-panel,.toast,.sidebar-streak-card,.challenge-library-toolbar) {
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  border-color: var(--card-border) !important;
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+}
+.app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,
+  .group-card,.aside-card,.profile-card,.stat-card,.detail-card,.achievement-card,
+  .session-status-card,.checkin-top-button,.create-banner,.empty-state-card,
+  .challenge-detail-card,.starter-quest-card,.focus-now-card,.player-hud,
+  .group-summary,.group-note,.league-hero,.profile-hero,.auth-gate-card,
+  .dialog-panel,.toast,.sidebar-streak-card,.challenge-library-toolbar):hover {
+  box-shadow: var(--card-shadow-hover);
+}
+:root[data-theme="dark"] .app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,
+  .feed-card,.leaderboard-card,.group-card,.aside-card,.profile-card,.stat-card,.detail-card,
+  .achievement-card,.session-status-card,.checkin-top-button,.create-banner,
+  .empty-state-card,.challenge-detail-card,.starter-quest-card,.focus-now-card,
+  .player-hud,.group-summary,.group-note,.league-hero,.profile-hero,.auth-gate-card,
+  .dialog-panel,.toast,.sidebar-streak-card,.challenge-library-toolbar) {
+  background-color: var(--surface) !important;
+  border-color: var(--card-border) !important;
+}
+
+/* Brand and navigation */
+.app-shell .sidebar { background: var(--surface) !important; border-right: 1px solid var(--border); }
+.app-shell .topbar { background: var(--surface) !important; border-bottom: 1px solid var(--border); }
+.app-shell .brand-mark { background: var(--lime) !important; border-radius: 9px 9px 9px 3px; }
+.app-shell .brand-lockup > .font-display span { color: var(--lime) !important; }
+.app-shell .nav-item { color: var(--muted); border-radius: 11px; font-weight: 750; }
+.app-shell .nav-item:hover { color: var(--ink); background: var(--surface-raised); }
+.app-shell .nav-item.nav-active,
+.app-shell .mobile-nav button.mobile-active {
+  color: var(--ink) !important;
+  background: color-mix(in srgb, var(--lime) 17%, var(--surface)) !important;
+  box-shadow: inset 3px 0 var(--lime);
+}
+.app-shell .nav-active > svg { color: var(--lime) !important; }
+.app-shell .sidebar-section-label,
+.app-shell .breadcrumbs,
+.app-shell .date-line,
+.app-shell .eyebrow { color: var(--muted); }
+.app-shell .welcome-row h1,
+.app-shell .page-intro-row h1,
+.app-shell .section-title h2,
+.app-shell .starter-quest-heading h2 { color: var(--ink) !important; }
+.app-shell .welcome-copy,
+.app-shell :is(.streak-caption span,.path-heading p,.challenge-card p,.feed-card p,
+  .group-card p,.aside-card p,.profile-main p,.ranking-person small,.ranking-streak,
+  .dialog-description,.detail-description,.mock-note) { color: var(--muted) !important; }
+
+/* Color has a job: green = action/progress, yellow = reward, coral = streak/attention. */
+.app-shell :is(.button-lime,.button-dark,.session-start-button,.dashboard-start-button,
+  .starter-quest-action,.group-join,.button-full[type="submit"]) {
+  color: #FFFFFF !important;
+  background: var(--btn-primary-bg) !important;
+  border: 1px solid var(--btn-primary-bg) !important;
+  border-bottom: 1px solid var(--btn-primary-bg) !important;
+  border-radius: 11px;
+  box-shadow: none !important;
+  font-weight: 850;
+}
+.app-shell :is(.button-lime,.button-dark,.session-start-button,.dashboard-start-button,
+  .starter-quest-action,.group-join,.button-full[type="submit"]):hover {
+  color: #FFFFFF !important;
+  background: var(--btn-primary-hover) !important;
+  border-color: var(--btn-primary-hover) !important;
+  box-shadow: none !important;
+  filter: none;
+}
+.app-shell :is(.button-outline,.session-return-button,.topbar-signin,.icon-btn,
+  .theme-toggle,.challenge-menu-trigger,.select-button) {
+  color: var(--btn-secondary-text) !important;
+  background: var(--btn-secondary-bg) !important;
+  border: 1px solid var(--btn-secondary-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .app-shell :is(.button-outline,.session-return-button,.topbar-signin,
+  .icon-btn,.theme-toggle,.challenge-menu-trigger,.select-button) {
+  color: var(--btn-secondary-text) !important;
+  background: var(--btn-secondary-bg) !important;
+  border-color: var(--btn-secondary-border) !important;
+}
+.app-shell :is(.button-outline,.session-return-button,.topbar-signin,.icon-btn,
+  .theme-toggle,.challenge-menu-trigger,.select-button):hover {
+  background: var(--btn-secondary-hover) !important;
+  border-color: var(--lime) !important;
+}
+.app-shell :is(.text-button,.auth-switch,.path-bottom > button,.xp-bottom > button,
+  .create-banner > button,.aside-card button,.empty-inline button,.group-people-toggle) {
+  color: var(--btn-quiet-text) !important;
+}
+.app-shell .dashboard-start-button {
+  min-height: 58px;
+  color: #FFFFFF !important;
+  background: var(--btn-primary-bg) !important;
+  border: 1px solid var(--btn-primary-bg) !important;
+  border-radius: 14px;
+  box-shadow: none !important;
+}
+.app-shell .dashboard-start-button:hover { background: var(--btn-primary-hover) !important; }
+.app-shell .dashboard-start-copy strong { color: #FFFFFF !important; }
+.app-shell .dashboard-start-copy small { color: #EAF8EE !important; }
+.app-shell .dashboard-start-icon,
+.app-shell .dashboard-start-arrow { color: #FFFFFF !important; background: rgba(255,255,255,.16) !important; }
+
+/* Progress, streaks and rewards */
+.app-shell .streak-count { color: var(--coral) !important; }
+.app-shell .week-day.week-done b { color: #176D3A; border-color: #9BD5A9; background: #DDF3E2; }
+:root[data-theme="dark"] .app-shell .week-day.week-done b { color: #DFF8E5; border-color: #438E5C; background: #28583A; }
+.app-shell .week-day.week-today b { color: #292313; border-color: var(--gold); background: var(--gold); box-shadow: none; }
+.app-shell .xp-card { background: #FFF4CC !important; border-color: #F0D77E !important; }
+:root[data-theme="dark"] .app-shell .xp-card { background: #3A3420 !important; border-color: #62532A !important; }
+.app-shell .xp-card h2,
+.app-shell .xp-numbers strong { color: #72520A !important; }
+:root[data-theme="dark"] .app-shell .xp-card h2,
+:root[data-theme="dark"] .app-shell .xp-numbers strong { color: #FFE18A !important; }
+.app-shell .level-icon,.app-shell .xp-coin {
+  color: #76570A !important; background: #FFE18A !important; border: 0 !important;
+}
+.app-shell :is(.progress-track,.xp-bar,.xp-card .progress-track) { background: #E5E8DD !important; }
+:root[data-theme="dark"] .app-shell :is(.progress-track,.xp-bar,.xp-card .progress-track) { background: #3A4A3D !important; }
+.app-shell :is(.progress-track > span,.xp-bar > span,.xp-card .progress-track > span) { background: var(--lime) !important; }
+.app-shell .reward-label,.app-shell .topbar-level { color: #A87908 !important; }
+:root[data-theme="dark"] .app-shell .reward-label,
+:root[data-theme="dark"] .app-shell .topbar-level { color: #FFD166 !important; }
+.app-shell .challenge-symbol { color: #176D3A; background: #E2F3E5; border: 0; }
+:root[data-theme="dark"] .app-shell .challenge-symbol { color: #BDF1CA; background: #294C34; }
+.app-shell .challenge-purple .challenge-symbol,
+.app-shell .challenge-orange .challenge-symbol,
+.app-shell .challenge-coral .challenge-symbol,
+.app-shell .challenge-gold .challenge-symbol {
+  color: #9B4C34; background: #FCE6D9;
+}
+.app-shell .challenge-purple .progress-track > span,
+.app-shell .challenge-orange .progress-track > span,
+.app-shell .challenge-coral .progress-track > span,
+.app-shell .challenge-gold .progress-track > span { background: var(--coral) !important; }
+.app-shell .category-chip { color: #53634F; background: #EDF2E8; }
+:root[data-theme="dark"] .app-shell .category-chip { color: #D6E6D5; background: #2C3C30; }
+
+/* Form controls, tabs, notification and dialog surfaces */
+.app-shell :is(input,textarea,select,.search-field,.field-label input,.field-label textarea,
+  .field-label select) {
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+.app-shell :is(input,textarea,select)::placeholder { color: var(--muted) !important; opacity: 1; }
+.app-shell .search-field { background: var(--surface) !important; border-color: var(--border) !important; }
+.app-shell .search-field input { background: transparent !important; }
+.app-shell :is(.leader-tabs,.challenge-scope-tabs) { background: var(--surface-raised) !important; }
+.app-shell :is(.leader-tabs button,.challenge-scope-tabs button) { color: var(--muted); }
+.app-shell :is(.leader-tabs button.selected,.challenge-scope-tabs button.is-active) {
+  color: #FFFFFF !important; background: var(--lime) !important;
+}
+.app-shell .mobile-nav {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--border) !important;
+  box-shadow: 0 -5px 16px rgba(20,30,20,.08);
+}
+.app-shell .dialog-scrim { backdrop-filter: none !important; }
+.app-shell .dialog-panel { background: var(--surface) !important; border-color: var(--border) !important; }
+.app-shell .session-status-card { background: color-mix(in srgb, var(--lime) 13%, var(--surface)) !important; }
+.app-shell .session-status-label,
+.app-shell .session-countdown { color: var(--lime) !important; }
+.app-shell .completed-banner,
+.app-shell .promotion-zone { color: #176D3A !important; background: #DDF3E2 !important; border-color: #9BD5A9 !important; }
+.app-shell .demotion-zone { color: #9A3F32 !important; background: #FCE5DF !important; border-color: #E9B4A8 !important; }
+:root[data-theme="dark"] .app-shell .completed-banner,
+:root[data-theme="dark"] .app-shell .promotion-zone { color: #DFF8E5 !important; background: #28583A !important; border-color: #438E5C !important; }
+:root[data-theme="dark"] .app-shell .demotion-zone { color: #FFD8CE !important; background: #542F2A !important; border-color: #875047 !important; }
+
+/* Landing page: keep its cinematic dark canvas, but make the accents playful and solid. */
+.public-home { color: #F6F3E9; background: #151B16 !important; }
+.public-home .public-brand > span:last-child span,
+.public-home .public-footer > span:first-child span,
+.public-home .public-hero h1 em { color: #65D58A !important; }
+.public-home .public-primary { color: #FFFFFF !important; background: #27864D !important; border: 1px solid #43A966 !important; box-shadow: none !important; }
+.public-home .public-primary:hover { background: #329B5D !important; }
+.public-home .public-progress-card,
+.public-home .public-feature-grid article,
+.public-home .public-floating-note {
+  color: #F6F3E9 !important;
+  background: #202B23 !important;
+  background-image: none !important;
+  border: 1px solid #394B3D !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18) !important;
+}
+.public-home .public-progress-top span:last-child,
+.public-home .public-progress-foot svg { color: #FFD166 !important; }
+.public-home .public-week-grid span { color: #17271B; border-color: #65D58A; background: #65D58A; }
+.public-home .public-week-grid span:nth-last-child(-n+2) { color: #B5C0B4; border-color: #526456; background: #29372C; }
+.public-home .public-art-orbit { box-shadow: none !important; border-color: #405B46; }
+.public-home .public-feature-grid article > small { color: #FFD166; }
+.public-home .public-feature-grid article > p,
+.public-home .public-floating-note small { color: #B5C0B4; }
+
+/* Keep the playful identity responsive and respect reduced-motion preferences. */
+@media (max-width: 700px) {
+  .app-shell .mobile-nav { background: var(--surface) !important; }
+  .app-shell .page-content { padding-left: 18px; padding-right: 18px; }
+  .app-shell .welcome-row h1 { font-size: clamp(27px, 7vw, 36px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(.streak-card,.xp-card,.path-card,.challenge-card,.feed-card,.leaderboard-card,
+    .group-card,.aside-card,.profile-card,.stat-card,.detail-card,.achievement-card,
+    .session-status-card,.button-lime,.button-dark,.button-outline,.session-start-button,
+    .dashboard-start-button,.starter-quest-action) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

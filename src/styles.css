@@ -5441,3 +5441,7 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 @media (prefers-reduced-motion: reduce) {
   .notification-trigger { transition: none; }
 }
+
+
+.focus-music-audio { display: block; width: 100%; margin-top: 12px; border-radius: 8px; }
+.focus-music iframe { max-width: 100%; }

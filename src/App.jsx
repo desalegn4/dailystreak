@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { usePersistedState } from './hooks/usePersistedState'
 import { apiRequest } from './lib/api'
-import { spotifyEmbedUrl } from './lib/spotify'
+import { resolveMusicLink } from './lib/spotify'
 import {
   formatCountdown, getDateKey, getRemainingMs,
 } from './lib/session'
@@ -88,27 +88,27 @@ function SectionTitle({ eyebrow, title, action, onAction }) {
 }
 
 function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = false }) {
-  const defaultSpotifyUrl = 'https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM'
-  const [spotifyUrl, setSpotifyUrl] = usePersistedState('dailystreak-spotify-url', defaultSpotifyUrl)
-  const [spotifyInput, setSpotifyInput] = useState(spotifyUrl)
+  const defaultMusicUrl = 'https://open.spotify.com/playlist/0vvXsWCC9xrXsKd4FyS8kM'
+  const [musicUrl, setMusicUrl] = usePersistedState('dailystreak-spotify-url', defaultMusicUrl)
+  const [musicInput, setMusicInput] = useState(musicUrl)
   const [musicOpen, setMusicOpen] = useState(true)
-  const [spotifyError, setSpotifyError] = useState('')
-  const embedUrl = spotifyEmbedUrl(spotifyUrl)
-  const saveSpotify = (event) => {
+  const [musicError, setMusicError] = useState('')
+  const music = resolveMusicLink(musicUrl)
+  const saveMusic = (event) => {
     event.preventDefault()
-    const parsedUrl = spotifyEmbedUrl(spotifyInput.trim())
-    if (!parsedUrl) {
-      setSpotifyError('Paste a valid Spotify track, album, or playlist link.')
+    const nextMusic = resolveMusicLink(musicInput.trim())
+    if (!nextMusic) {
+      setMusicError('That link is not supported yet. Try YouTube, Spotify, SoundCloud, or a direct audio URL.')
       return
     }
-    setSpotifyUrl(spotifyInput.trim())
-    setSpotifyError('')
+    setMusicUrl(musicInput.trim())
+    setMusicError('')
     setMusicOpen(true)
   }
-  const resetSpotify = () => {
-    setSpotifyUrl(defaultSpotifyUrl)
-    setSpotifyInput(defaultSpotifyUrl)
-    setSpotifyError('')
+  const resetMusic = () => {
+    setMusicUrl(defaultMusicUrl)
+    setMusicInput(defaultMusicUrl)
+    setMusicError('')
     setMusicOpen(true)
   }
   const durationMs = Math.max(1, Number(session.durationSeconds || 0) * 1000 || session.endsAt - session.startedAt)
@@ -117,17 +117,21 @@ function FocusTimer({ session, remainingMs, onGiveUp, onPauseResume, busy = fals
   const circumference = 2 * Math.PI * radius
   return <div className="focus-timer-view"><div className="focus-timer-ring" role="timer" aria-label={`${formatCountdown(remainingMs)} remaining`}><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r={radius} className="focus-ring-track" /><motion.circle cx="120" cy="120" r={radius} className="focus-ring-progress" strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - progress) }} transition={{ duration: reducedMotion ? 0 : 1.05, ease: 'linear' }} /></svg><div className="focus-timer-readout"><strong>{formatCountdown(remainingMs)}</strong><span>{remainingMs <= 0 ? 'SAVING SESSION' : 'TIME LEFT'}</span></div></div><span className="focus-timer-label">FOCUS SESSION</span><h2 className="font-display">{session.challengeTitle || 'Stay in your zone'}</h2><p>{session.status === 'paused' ? 'Your focus is on hold. Resume when you are ready.' : 'One thing at a time. You’ve got this.'}</p><div className="focus-timer-actions"><button className="button-lime focus-pause-resume" type="button" onClick={() => onPauseResume(session)} disabled={busy}>{busy ? 'Saving…' : session.status === 'paused' ? 'Resume focus' : 'Pause timer'}</button><button className="button-outline focus-give-up" onClick={() => onGiveUp(session)}>Give up</button></div>
     <section className="focus-music" aria-label="Optional study music">
-      <div className="focus-music-heading"><div><span className="eyebrow">OPTIONAL STUDY MUSIC</span><strong>Listen while you focus</strong></div>{embedUrl && <button type="button" className="text-button" onClick={() => setMusicOpen((open) => !open)}>{musicOpen ? 'Hide player' : 'Show player'}</button>}</div>
-      {!embedUrl || musicOpen
-        ? <form onSubmit={saveSpotify}><label htmlFor="spotify-link">Choose your own Spotify track, album, or playlist</label><div><input id="spotify-link" value={spotifyInput} onChange={(event) => { setSpotifyInput(event.target.value); setSpotifyError('') }} placeholder="https://open.spotify.com/playlist/…" /><button type="submit">{embedUrl ? 'Change' : 'Add music'}</button></div>{spotifyError && <p role="alert">{spotifyError}</p>}{spotifyUrl !== defaultSpotifyUrl && <button type="button" className="focus-music-reset" onClick={resetSpotify}>Back to Lofi Girl default</button>}</form>
-        : null}
-      {embedUrl && musicOpen && <iframe title="Spotify study music player" src={embedUrl} style={{ height: embedUrl.includes('/playlist/') ? 352 : 152 }} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />}
-      {embedUrl && musicOpen && <span className="focus-music-saved">Playback can depend on Spotify account, region, and browser settings. <a href={spotifyUrl} target="_blank" rel="noreferrer">Open in Spotify</a>{spotifyUrl !== defaultSpotifyUrl && <> · <button type="button" className="focus-music-reset-inline" onClick={resetSpotify}>Use Lofi Girl</button></>}</span>}
-      {embedUrl && !musicOpen && <span className="focus-music-saved">Spotify player hidden. Your saved link is ready when you are.</span>}
+      <div className="focus-music-heading"><div><span className="eyebrow">OPTIONAL STUDY MUSIC</span><strong>Listen while you focus</strong></div>{music && <button type="button" className="text-button" onClick={() => setMusicOpen((open) => !open)}>{musicOpen ? 'Hide player' : 'Show player'}</button>}</div>
+      {(!music || musicOpen) && <form onSubmit={saveMusic}>
+        <label htmlFor="music-link">Paste a YouTube, Spotify, SoundCloud or direct audio link</label>
+        <div><input id="music-link" value={musicInput} onChange={(event) => { setMusicInput(event.target.value); setMusicError('') }} placeholder="Paste your music link here…" /><button type="submit">{music ? 'Change' : 'Add music'}</button></div>
+        {musicError && <p role="alert">{musicError}</p>}
+        {musicUrl !== defaultMusicUrl && <button type="button" className="focus-music-reset" onClick={resetMusic}>Back to Lofi Girl default</button>}
+      </form>}
+      {music && musicOpen && (music.kind === 'audio'
+        ? <audio className="focus-music-audio" controls preload="none" src={music.embedUrl}>Your browser does not support audio playback.</audio>
+        : <iframe title={`${music.provider} study music player`} src={music.embedUrl} style={{ height: music.height }} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />)}
+      {music && musicOpen && <span className="focus-music-saved">{music.provider} player. Playback availability depends on the source, account, region and embedding permissions. <a href={music.externalUrl} target="_blank" rel="noreferrer">Open in {music.provider}</a>{musicUrl !== defaultMusicUrl && <> · <button type="button" className="focus-music-reset-inline" onClick={resetMusic}>Use Lofi Girl</button></>}</span>}
+      {music && !musicOpen && <span className="focus-music-saved">Music player hidden. Your saved link is ready when you are.</span>}
     </section>
   </div>
 }
-
 function SessionCountdown({ session, remainingMs, onGiveUp, compact = false }) {
   return <div className={`session-status-card ${compact ? 'session-status-compact' : ''}`} role="status">
     <div><span className="session-status-label"><Clock3 size={14} /> {session.status === 'completing' ? 'Saving session' : session.status === 'paused' ? 'Session paused' : 'Session in progress'}</span><strong className="session-countdown">{session.status === 'completing' ? 'Finishing…' : formatCountdown(remainingMs)}</strong></div>

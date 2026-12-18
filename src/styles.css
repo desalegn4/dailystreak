@@ -5599,3 +5599,53 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 :root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-1 { color: #92701c; }
 :root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-2 { color: #61756c; }
 :root[data-theme="light"] .app-shell .leaderboard-upgraded .rank-number.rank-3 { color: #986342; }
+
+
+/* Landing page hero refresh: bolder editorial composition, without changing
+   the authenticated application or the existing auth flow. */
+.public-home .public-hero {
+  position: relative; isolation: isolate; max-width: 1320px; min-height: 680px;
+  padding-top: 78px; padding-bottom: 92px;
+}
+.public-home .public-hero::before {
+  content: ""; position: absolute; z-index: -1; width: 58%; height: 78%;
+  right: 2%; top: 9%; border-radius: 48% 52% 43% 57%;
+  background: radial-gradient(ellipse at center, rgba(112,157,78,.16), rgba(112,157,78,0) 68%);
+  pointer-events: none;
+}
+.public-home .public-hero-copy { position: relative; z-index: 1; }
+.public-home .public-kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .2em; }
+.public-home .public-kicker::before { content: ""; width: 24px; height: 2px; background: var(--public-accent); }
+.public-home .public-hero h1 { max-width: 700px; margin-top: 27px; font-size: clamp(62px, 8vw, 104px); line-height: .91; letter-spacing: -.085em; }
+.public-home .public-hero h1 em { display: inline-block; padding-bottom: .08em; }
+.public-home .public-hero-copy > p { max-width: 430px; margin-top: 24px; font-size: 16px; line-height: 1.85; }
+.public-home .public-primary { min-height: 54px; padding-inline: 23px; border-radius: 10px; box-shadow: 0 5px 0 rgba(33,91,32,.3); transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.public-home .public-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 0 rgba(33,91,32,.24); filter: saturate(1.06); }
+.public-home .public-hero-art { min-height: 490px; }
+.public-home .public-art-orbit { width: min(37vw, 450px); height: min(37vw, 450px); border-color: rgba(112,157,78,.32); box-shadow: 0 0 0 28px rgba(112,157,78,.055), 0 0 0 62px rgba(112,157,78,.035); }
+.public-home .public-progress-card { z-index: 1; width: min(100%, 390px); padding: 30px; border-radius: 22px; transform: rotate(-4deg); box-shadow: 0 34px 85px rgba(8,24,15,.2); }
+.public-home .public-progress-number { margin-top: 30px; font-size: clamp(64px, 7vw, 82px); }
+.public-home .public-progress-number span { font-size: 17px; letter-spacing: -.02em; }
+.public-home .public-week-grid { gap: 10px; }
+.public-home .public-week-grid span { height: 39px; font-size: 13px; font-weight: 800; }
+.public-home .public-floating-note { z-index: 2; right: -1%; bottom: 42px; padding: 16px 19px; transform: rotate(3deg); }
+.public-home .public-hero-stamp {
+  position: absolute; z-index: 2; top: 42px; right: 1%; display: grid;
+  width: 82px; height: 82px; place-content: center; border: 1px solid var(--public-line);
+  border-radius: 50%; color: var(--public-muted); background: var(--public-panel);
+  text-align: center; line-height: 1.05; transform: rotate(11deg);
+}
+.public-home .public-hero-stamp span { font-size: 8px; font-weight: 850; letter-spacing: .16em; }
+.public-home .public-hero-stamp strong { color: var(--public-accent); font-size: 22px; letter-spacing: -.08em; }
+:root[data-theme="dark"] .public-home .public-hero-stamp { color: #b2c0b5; }
+@media (max-width: 760px) {
+  .public-home .public-hero { min-height: 0; padding: 48px 25px 55px; }
+  .public-home .public-hero h1 { font-size: clamp(56px, 14vw, 78px); }
+  .public-home .public-hero-copy > p { font-size: 14px; }
+  .public-home .public-hero-art { min-height: 390px; margin-top: 12px; }
+  .public-home .public-art-orbit { width: min(78vw, 370px); height: min(78vw, 370px); }
+  .public-home .public-progress-card { width: min(86%, 370px); padding: 24px; }
+  .public-home .public-floating-note { right: -1%; bottom: 16px; }
+  .public-home .public-hero-stamp { top: 5px; right: 2%; width: 66px; height: 66px; }
+}
+@media (prefers-reduced-motion: reduce) { .public-home .public-primary { transition: none; } }

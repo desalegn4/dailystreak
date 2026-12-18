@@ -324,6 +324,7 @@ export default function App() {
   const [incomingFollowRequests, setIncomingFollowRequests] = useState([])
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notificationsLoading, setNotificationsLoading] = useState(false)
+  const [notificationFilter, setNotificationFilter] = useState('all')
   const [outgoingFollowRequests, setOutgoingFollowRequests] = useState([])
   const [peopleSearch, setPeopleSearch] = useState('')
   const [peopleResults, setPeopleResults] = useState([])
@@ -507,19 +508,38 @@ export default function App() {
       notify(action === 'accept' ? 'Follow request accepted.' : 'Follow request declined.')
     } catch (error) { notify(error.message) }
   }
-  const openNotifications = async () => {
-    setNotificationsOpen((open) => !open)
-    if (notificationsOpen || notificationsLoading) return
+  const openNotifications = () => setNotificationsOpen((open) => !open)
+  const markFollowRequestRead = async (requestId) => {
+    const request = incomingFollowRequests.find((item) => item.id === requestId)
+    if (!request || request.readAt) return
     setNotificationsLoading(true)
     try {
-      const unread = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id)
-      if (unread.length) {
-        await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: unread } })
-        setIncomingFollowRequests((current) => current.map((request) => unread.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request))
-      }
-    } catch (error) { notify(`Notifications could not be marked as read: ${error.message}`) }
-    finally { setNotificationsLoading(false) }
+      await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: [requestId] } })
+      setIncomingFollowRequests((current) => current.map((item) => item.id === requestId ? { ...item, readAt: new Date().toISOString() } : item))
+    } catch (error) {
+      notify(`This notification could not be marked as read: ${error.message}`)
+    } finally {
+      setNotificationsLoading(false)
+    }
   }
+  useEffect(() => {
+    setNotificationsOpen(false)
+  }, [view])
+  useEffect(() => {
+    if (!notificationsOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setNotificationsOpen(false)
+    }
+    const onPointerDown = (event) => {
+      if (!event.target.closest?.('.notification-wrap')) setNotificationsOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [notificationsOpen])
   const refreshAchievements = async () => {
     const { achievements: rows } = await apiRequest('/api/achievements')
     setAchievements(rows)
@@ -1686,7 +1706,42 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap"><button className="notification-trigger" type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen}><Bell size={18}/>{incomingFollowRequests.some((request) => !request.readAt) && <span className="notification-count">{incomingFollowRequests.filter((request) => !request.readAt).length > 9 ? '9+' : incomingFollowRequests.filter((request) => !request.readAt).length}</span>}</button>{notificationsOpen && <div className="notification-panel" role="dialog" aria-label="Notifications"><div className="notification-panel-head"><strong>Notifications</strong><span>{incomingFollowRequests.length} requests</span></div>{notificationsLoading && <p className="notification-empty">Updating…</p>}{incomingFollowRequests.length ? incomingFollowRequests.map((request) => <div className={`notification-item${request.readAt ? '' : ' is-unread'}`} key={request.id}><Avatar initials={(request.name || '?').split(/\s+/).map((part) => part[0]).join('').slice(0,2).toUpperCase()} src={request.avatarUrl} alt={`${request.name} profile photo`} size="small"/><div className="notification-item-copy"><strong>New follow request</strong><span>{request.name} wants to follow you.</span><small>{request.createdAt ? new Date(request.createdAt).toLocaleString() : 'Recently'}</small><div className="notification-item-actions"><button type="button" onClick={() => respondToFollowRequest(request.id, 'accept')}><Check size={13}/> Accept</button><button type="button" onClick={() => respondToFollowRequest(request.id, 'decline')}><X size={13}/> Decline</button></div></div></div>) : <p className="notification-empty">You’re all caught up. New follow requests will appear here.</p>}</div>}</div><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+            <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
+              <Bell size={18}/>
+              {incomingFollowRequests.some((request) => !request.readAt) && <span className="notification-count">{incomingFollowRequests.filter((request) => !request.readAt).length > 9 ? '9+' : incomingFollowRequests.filter((request) => !request.readAt).length}</span>}
+            </button>
+            <AnimatePresence>
+              {notificationsOpen && <motion.div className="notification-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" />}
+            </AnimatePresence>
+            <AnimatePresence>
+              {notificationsOpen && <motion.section className="notification-panel" role="dialog" aria-modal="true" aria-label="Notifications"
+                initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={reducedMotion ? { duration: 0 } : { duration: 0.18 }}>
+                <div className="notification-panel-head">
+                  <div><span className="eyebrow">YOUR ACTIVITY</span><h2 className="font-display">Notifications</h2><p>{incomingFollowRequests.length ? `${incomingFollowRequests.length} follow request${incomingFollowRequests.length === 1 ? '' : 's'}` : 'You’re all caught up'}</p></div>
+                  <button className="notification-close" type="button" onClick={() => setNotificationsOpen(false)} aria-label="Close notifications"><X size={19}/></button>
+                </div>
+                <div className="notification-filter-row" role="tablist" aria-label="Notification filters">
+                  {[['all','All'],['social','Social'],['achievements','Achievements']].map(([key,label]) => <button key={key} type="button" role="tab" aria-selected={notificationFilter === key} className={notificationFilter === key ? 'is-active' : ''} onClick={() => setNotificationFilter(key)}>{label}{key === 'social' && incomingFollowRequests.length > 0 && <span>{incomingFollowRequests.length}</span>}</button>)}
+                </div>
+                <div className="notification-feed">
+                  {notificationFilter !== 'achievements' && incomingFollowRequests.length > 0 && <>
+                    <h3 className="notification-day-label">SOCIAL ACTIVITY</h3>
+                    {incomingFollowRequests.map((request) => <article className={`notification-item${request.readAt ? '' : ' is-unread'}`} key={request.id}>
+                      <div className="notification-avatar"><Avatar initials={(request.name || '?').split(/\s+/).map((part) => part[0]).join('').slice(0,2).toUpperCase()} src={request.avatarUrl} alt={`${request.name} profile photo`} size="small"/></div>
+                      <div className="notification-item-copy"><strong>New follow request</strong><span><b>{request.name}</b> wants to follow you.</span><small>{request.createdAt ? new Date(request.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recently'}</small>
+                        <div className="notification-item-actions"><button type="button" onClick={() => respondToFollowRequest(request.id, 'accept')}><Check size={14}/> Accept</button><button type="button" onClick={() => respondToFollowRequest(request.id, 'decline')}><X size={14}/> Decline</button></div>
+                      </div>
+                      {!request.readAt && <button className="notification-unread-dot" type="button" aria-label="Mark notification as read" onClick={() => markFollowRequestRead(request.id)}/>}
+                    </article>)}
+                  </>}
+                  {notificationFilter === 'achievements' && <div className="notification-empty-state"><span className="notification-empty-icon"><Trophy size={24}/></span><strong>Milestones belong here</strong><p>Achievement activity will appear here when the app records a newly unlocked milestone.</p></div>}
+                  {notificationFilter !== 'achievements' && incomingFollowRequests.length === 0 && <div className="notification-empty-state"><span className="notification-empty-icon"><Bell size={23}/></span><strong>You’re all caught up</strong><p>When someone follows you or sends a request, you’ll see it here.</p></div>}
+                </div>
+                <div className="notification-panel-foot"><span>{notificationsLoading ? 'Updating activity…' : 'Your DailyStreak activity'}</span>{incomingFollowRequests.some((request) => !request.readAt) && <button type="button" onClick={async () => { const ids = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id); try { await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: ids } }); setIncomingFollowRequests((current) => current.map((request) => ids.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request)) } catch (error) { notify(error.message) } }}>Mark all as read</button>}</div>
+              </motion.section>}
+            </AnimatePresence>
+          </div><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
         <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={() => setView('groups')} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}<button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={20} /><span>Profile</span></button></nav>

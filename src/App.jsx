@@ -307,6 +307,9 @@ function SessionFireworks() {
 export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
   const [theme, setTheme] = usePersistedState('dailystreak-theme-v2', 'dark')
+  const [palette, setPalette] = usePersistedState('dailystreak-palette-v1', 'forest-night')
+  const [customColors, setCustomColors] = usePersistedState('dailystreak-custom-colors-v1', { background: '#f3efe5', surface: '#fffaf0', text: '#26382d', accent: '#356247' })
+  const [fontChoice, setFontChoice] = usePersistedState('dailystreak-font-v1', 'nunito')
   const [challenges, setChallenges] = useState([])
   const [activityDays, setActivityDays] = useState([])
   const [posts, setPosts] = useState([])
@@ -386,9 +389,23 @@ export default function App() {
   const audioContextRef = useRef(null)
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171a16' : '#ffffff')
-  }, [theme])
+    const root = document.documentElement
+    const paletteModes = { 'warm-ivory': 'light', 'forest-night': 'dark', 'sage-garden': 'light', terracotta: 'light', midnight: 'dark', custom: theme }
+    const activeMode = palette === 'custom' ? theme : (paletteModes[palette] || theme)
+    if (activeMode !== theme) setTheme(activeMode)
+    root.dataset.theme = activeMode
+    root.dataset.palette = palette
+    root.dataset.font = fontChoice
+    if (palette === 'custom') {
+      root.style.setProperty('--custom-canvas', customColors.background)
+      root.style.setProperty('--custom-surface', customColors.surface)
+      root.style.setProperty('--custom-ink', customColors.text)
+      root.style.setProperty('--custom-accent', customColors.accent)
+    } else {
+      ;['--custom-canvas','--custom-surface','--custom-ink','--custom-accent'].forEach((property) => root.style.removeProperty(property))
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', activeMode === 'dark' ? '#171a16' : '#f3efe5')
+  }, [theme, palette, customColors, fontChoice, setTheme])
   useEffect(() => {
     const syncLocation = () => {
       const handle = profileHandleFromPath()
@@ -429,7 +446,41 @@ export default function App() {
       document.removeEventListener('click', handleProfileNavigation)
     }
   }, [])
-  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
+  const toggleTheme = () => {
+    setTheme((current) => current === 'dark' ? 'light' : 'dark')
+    setPalette('custom')
+  }
+  const choosePalette = (nextPalette) => {
+    setPalette(nextPalette)
+    if (nextPalette === 'warm-ivory' || nextPalette === 'sage-garden' || nextPalette === 'terracotta') setTheme('light')
+    if (nextPalette === 'forest-night' || nextPalette === 'midnight') setTheme('dark')
+  }
+  function renderAppearanceSettings() {
+    const themes = [
+      { id: 'warm-ivory', name: 'Warm Ivory', mode: 'light', canvas: '#f3efe5', surface: '#fffaf0', ink: '#26382d', accent: '#356247', note: 'Soft, warm and easy on the eyes' },
+      { id: 'forest-night', name: 'Forest Night', mode: 'dark', canvas: '#17231c', surface: '#223329', ink: '#edf2e9', accent: '#a9cf83', note: 'Deep green with fresh highlights' },
+      { id: 'sage-garden', name: 'Sage Garden', mode: 'light', canvas: '#e5ece3', surface: '#f1f5ed', ink: '#294438', accent: '#557d65', note: 'Quiet, natural and balanced' },
+      { id: 'terracotta', name: 'Terracotta', mode: 'light', canvas: '#f2e7dc', surface: '#fff7ef', ink: '#4a3028', accent: '#a9573d', note: 'Warm clay with earthy contrast' },
+      { id: 'midnight', name: 'Midnight', mode: 'dark', canvas: '#1b2029', surface: '#282f3b', ink: '#eef0f4', accent: '#a7b8dc', note: 'Cool charcoal and muted blue' },
+    ]
+    return <section className="appearance-settings">
+      <div className="appearance-heading"><span className="eyebrow">MAKE DAILY STREAK YOURS</span><h1 className="font-display">Appearance</h1><p>Choose a look that makes your study space feel right. Your choice is saved on this device.</p></div>
+      <section className="appearance-section"><div className="appearance-section-title"><div><h2 className="font-display">Ready-made themes</h2><p>Carefully balanced palettes with readable text and solid surfaces.</p></div><span className="appearance-current">{themes.find((item) => item.id === palette)?.name || 'Custom'}</span></div>
+        <div className="appearance-theme-grid">{themes.map((item) => <button type="button" key={item.id} className={`appearance-theme-option ${palette === item.id ? 'is-selected' : ''}`} onClick={() => choosePalette(item.id)} aria-pressed={palette === item.id}>
+          <span className="appearance-theme-preview" style={{ '--preview-bg': item.canvas, '--preview-surface': item.surface, '--preview-ink': item.ink, '--preview-accent': item.accent }}><i/><i/><i/><b/></span><strong>{item.name}</strong><small>{item.note}</small>{palette === item.id && <span className="appearance-selected-mark"><Check size={13}/> Selected</span>}
+        </button>)}</div>
+      </section>
+      <section className="appearance-section"><div className="appearance-section-title"><div><h2 className="font-display">Custom theme</h2><p>Fine-tune the main colors. Changes preview immediately.</p></div><button className="button-outline appearance-reset" type="button" onClick={() => { setCustomColors({ background: '#f3efe5', surface: '#fffaf0', text: '#26382d', accent: '#356247' }); choosePalette('custom') }}>Reset colors</button></div>
+        <div className="appearance-custom-grid">{[['background','Page background'],['surface','Cards and surfaces'],['text','Main text'],['accent','Accent color']].map(([key,label]) => <label className="appearance-color-control" key={key}><span>{label}</span><input type="color" value={customColors[key]} onChange={(event) => { setCustomColors((current) => ({ ...current, [key]: event.target.value })); setPalette('custom') }}/><code>{customColors[key].toUpperCase()}</code></label>)}</div>
+      </section>
+      <section className="appearance-section"><div className="appearance-section-title"><div><h2 className="font-display">Typography</h2><p>Choose a readable type style across the app.</p></div></div><div className="appearance-font-options">
+        <button type="button" className={fontChoice === 'nunito' ? 'is-selected' : ''} onClick={() => setFontChoice('nunito')}><strong className="font-preview-nunito">Aa</strong><span><b>Nunito Sans</b><small>Friendly and rounded</small></span></button>
+        <button type="button" className={fontChoice === 'inter' ? 'is-selected' : ''} onClick={() => setFontChoice('inter')}><strong className="font-preview-inter">Aa</strong><span><b>Inter</b><small>Clean and contemporary</small></span></button>
+        <button type="button" className={fontChoice === 'serif' ? 'is-selected' : ''} onClick={() => setFontChoice('serif')}><strong className="font-preview-serif">Aa</strong><span><b>Editorial Serif</b><small>Expressive and literary</small></span></button>
+      </div></section>
+      <div className="appearance-footer"><button className="button-outline" type="button" onClick={() => setView('profile')}>Back to profile</button><span>Theme changes apply instantly.</span></div>
+    </section>
+  }
 
   const notify = (message) => setToast(message)
   const closeDialog = () => setDialog('')
@@ -1603,6 +1654,7 @@ export default function App() {
           <div className="profile-header-actions">
             <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
             <button className="button-outline profile-control-button" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
+            <button className="button-outline profile-control-button" onClick={() => setView('settings')}><Settings2 size={15} /> Appearance</button>
           </div>
           <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
             {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
@@ -1724,7 +1776,7 @@ export default function App() {
         <div className="sidebar-section-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'nav-active' : ''}`} onClick={() => setView(id)}><Icon size={18} strokeWidth={view === id ? 2.4 : 1.9} /><span>{label}</span>{id === 'community' && <i className="nav-indicator" />}</button>)}</nav>
         <div className="sidebar-bottom">
-          <button className="sidebar-profile" onClick={() => setView('profile')}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
+          <button className={`sidebar-profile ${view === 'settings' ? 'is-active' : ''}`} onClick={() => setView('profile')}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
         </div>
       </aside>
       <main className="main-shell">
@@ -1763,10 +1815,10 @@ export default function App() {
                 <div className="notification-panel-foot"><span>{notificationsLoading ? 'Updating activity…' : 'Your DailyStreak activity'}</span>{incomingFollowRequests.some((request) => !request.readAt) && <button type="button" onClick={async () => { const ids = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id); try { await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: ids } }); setIncomingFollowRequests((current) => current.map((request) => ids.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request)) } catch (error) { notify(error.message) } }}>Mark all as read</button>}</div>
               </motion.section>}
             </AnimatePresence>
-          </div><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
-        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={() => setView('groups')} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
+          </div><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="theme-toggle appearance-shortcut" type="button" onClick={() => setView('settings')} aria-label="Open appearance settings" title="Appearance settings"><Settings2 size={18}/></button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>
+        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={() => setView('groups')} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'settings' ? renderAppearanceSettings() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
-      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}<button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={20} /><span>Profile</span></button></nav>
+      <nav className="mobile-nav" aria-label="Mobile navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={20} /><span>{label}</span></button>)}<button className={view === 'profile' || view === 'settings' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={20} /><span>Profile</span></button></nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
       <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time"><div className="form-dialog focus-duration-dialog"><p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p><label className="field-label">Session length<select value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Number(event.target.value))}>{[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`}</option>)}</select></label><button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button></div></Dialog>

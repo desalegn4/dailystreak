@@ -33,6 +33,7 @@ export default async function handler(req, res) {
       ranked AS (
         SELECT *,
           DENSE_RANK() OVER (ORDER BY xp DESC) AS rank_num,
+          ROW_NUMBER() OVER (ORDER BY xp DESC, total_xp DESC, name ASC, id ASC) AS row_num,
           LAG(xp) OVER (ORDER BY xp DESC, total_xp DESC, name ASC, id ASC) AS previous_xp
         FROM base
       )
@@ -40,7 +41,7 @@ export default async function handler(req, res) {
         rank_num AS rank,
         CASE WHEN you THEN GREATEST(0, COALESCE(previous_xp, xp) - xp) ELSE 0 END AS "xpToNext"
       FROM ranked
-      WHERE rank_num <= 50 OR you
+      WHERE row_num <= 50 OR you
       ORDER BY rank_num, total_xp DESC, name ASC, handle ASC
     `
 

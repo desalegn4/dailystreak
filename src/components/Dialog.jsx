@@ -43,7 +43,7 @@ export default function Dialog({ open, onClose, title, children, size = 'regular
   return (
     <AnimatePresence>
       {(open || keepMounted) && (
-        <motion.div hidden={!open} className={`dialog-scrim ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+        <motion.div style={{ display: open ? 'block' : 'none' }} className={`dialog-scrim ${fullscreen ? 'dialog-fullscreen' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
           <motion.section ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={`dialog-panel ${size === 'wide' ? 'dialog-wide' : ''} ${fullscreen ? 'dialog-fullscreen' : ''} ${className}`} initial={{ opacity: 0, y: reducedMotion ? 0 : 20, scale: reducedMotion ? 1 : .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : 14, scale: reducedMotion ? 1 : .98 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen, ease: motionEase }}>
             <header className="dialog-header">
               <h2 id="dialog-title" className="font-display">{title}</h2>

@@ -5445,3 +5445,77 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 
 .focus-music-audio { display: block; width: 100%; margin-top: 12px; border-radius: 8px; }
 .focus-music iframe { max-width: 100%; }
+
+
+/* Dark-mode leaderboard palette: keep podium accents and personal progress
+   within the same deep-green visual system as the rest of DailyStreak. */
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-head p,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-list-heading span,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-xp small,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-person small,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-streak,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-xp small,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-rules {
+  color: #aeb9aa;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leader-tabs {
+  background: #293128;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leader-tabs button {
+  color: #b9c4b3;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leader-tabs button.selected {
+  color: #f1f4e9;
+  background: #435239;
+  box-shadow: inset 0 0 0 1px #5b7049;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-name,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-xp,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-list-heading strong,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-person strong,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-person strong a,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-xp,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-rules summary {
+  color: #f0f3e9;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-rank-1 .podium-base {
+  color: #f3dfaa;
+  background: #5a4b2b;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-rank-2 .podium-base {
+  color: #dce5df;
+  background: #39443e;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .podium-rank-3 .podium-base {
+  color: #efd4bc;
+  background: #4d3b30;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal {
+  border-color: #46583d;
+  background: #293522;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal .eyebrow {
+  color: #b9c8aa;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal-top > strong {
+  color: #d2edaa;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal-bottom,
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal-bottom small {
+  color: #c3cfb8;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-row {
+  border-top-color: #394337;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .rank-number {
+  color: #aeb9aa;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .rank-number.rank-1 { color: #e7c66b; }
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .rank-number.rank-2 { color: #c5d0d0; }
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .rank-number.rank-3 { color: #d9a17a; }
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-you {
+  background: #293522;
+}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-rules {
+  border-top-color: #394337;
+}

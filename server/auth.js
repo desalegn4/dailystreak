@@ -122,7 +122,7 @@ export async function currentUser(req, res) {
     try {
       authUser = await supabaseAuth('/auth/v1/user', { token })
     } catch (error) {
-      if (error.status !== 401 && error.status !== 400) throw error
+      if (![400, 401, 403].includes(error.status)) throw error
     }
   }
 
@@ -136,7 +136,7 @@ export async function currentUser(req, res) {
       token = session.access_token
       authUser = session.user
     } catch (error) {
-      if (error.status !== 400 && error.status !== 401) throw error
+      if (![400, 401, 403].includes(error.status)) throw error
       clearAuthCookies(res)
       return null
     }

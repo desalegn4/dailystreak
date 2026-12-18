@@ -1,0 +1,1 @@
+-- Persist whether the recipient has seen each pending follow request.\nALTER TABLE follow_requests ADD COLUMN IF NOT EXISTS read_at timestamptz;\n

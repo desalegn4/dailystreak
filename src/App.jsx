@@ -1712,7 +1712,7 @@ export default function App() {
               {incomingFollowRequests.some((request) => !request.readAt) && <span className="notification-count">{incomingFollowRequests.filter((request) => !request.readAt).length > 9 ? '9+' : incomingFollowRequests.filter((request) => !request.readAt).length}</span>}
             </button>
             <AnimatePresence>
-              {notificationsOpen && <motion.div className="notification-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" />}
+              {notificationsOpen && <motion.div className="notification-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" onClick={() => setNotificationsOpen(false)} />}
             </AnimatePresence>
             <AnimatePresence>
               {notificationsOpen && <motion.section className="notification-panel" role="dialog" aria-modal="true" aria-label="Notifications"

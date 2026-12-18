@@ -6,7 +6,7 @@ export function spotifyEmbedUrl(value) {
     if (parts[0]?.startsWith('intl-')) parts.shift()
     if (parts[0] === 'embed') parts.shift()
     const [type, id] = parts
-    if (!['track', 'playlist'].includes(type) || !/^[A-Za-z0-9]{10,40}$/.test(id || '')) return ''
+    if (!['track', 'playlist', 'album'].includes(type) || !/^[A-Za-z0-9]{10,40}$/.test(id || '')) return ''
     return `https://open.spotify.com/embed/${type}/${id}`
   } catch {
     return ''

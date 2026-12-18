@@ -5039,3 +5039,142 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+
+/* Focus-session fullscreen layout: keep the dialog header in flow and let the
+   dialog itself scroll, rather than centering a taller-than-viewport timer. */
+.dialog-panel.focus-session-dialog {
+  justify-content: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: max(18px, env(safe-area-inset-top)) clamp(18px, 5vw, 48px) calc(28px + env(safe-area-inset-bottom));
+}
+.dialog-panel.focus-session-dialog .dialog-header {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: min(100%, 560px);
+  min-height: 48px;
+  margin: 0 auto 12px;
+  padding: 0;
+}
+.dialog-panel.focus-session-dialog .dialog-header h2 {
+  max-width: calc(100% - 56px);
+  margin: 0 auto;
+  font-size: clamp(22px, 4vw, 32px);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.dialog-panel.focus-session-dialog .dialog-header .icon-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.focus-session-dialog .focus-timer-view {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  width: min(100%, 560px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+}
+.focus-session-dialog .focus-timer-ring {
+  flex: 0 0 auto;
+  width: min(76vw, 300px, 38svh);
+  min-width: min(220px, 76vw);
+  margin: 8px auto 20px;
+}
+.focus-session-dialog .focus-timer-view h2,
+.focus-session-dialog .focus-timer-view > p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.focus-session-dialog .focus-timer-view > p {
+  line-height: 1.5;
+}
+.focus-session-dialog .focus-timer-actions {
+  width: min(100%, 440px);
+  flex-wrap: wrap;
+}
+.focus-session-dialog .focus-music {
+  flex: 0 0 auto;
+  width: min(100%, 560px);
+  min-width: 0;
+  margin: 22px auto 0;
+}
+.focus-session-dialog .focus-music form > div {
+  min-width: 0;
+}
+.focus-session-dialog .focus-music input {
+  width: 100%;
+  min-width: 0;
+}
+.focus-session-dialog .focus-music iframe {
+  max-width: 100%;
+}
+.focus-music-reset,
+.focus-music-reset-inline {
+  color: #c5e6ad;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.focus-music-reset {
+  justify-self: start;
+  padding: 5px 0;
+  font-size: 12px;
+}
+.focus-music-reset-inline { padding: 0; text-decoration: underline; }
+@media (max-width: 680px) {
+  .dialog-scrim.dialog-fullscreen { align-items: stretch; overflow: hidden; }
+  .dialog-panel.focus-session-dialog {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100svh;
+    max-height: none;
+    padding: max(14px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+  .dialog-panel.focus-session-dialog .dialog-header {
+    margin-bottom: 8px;
+  }
+  .focus-session-dialog .focus-timer-ring {
+    width: min(76vw, 280px, 36svh);
+    min-width: min(210px, 76vw);
+    margin: 6px auto 16px;
+  }
+  .focus-session-dialog .focus-timer-view h2 {
+    font-size: clamp(22px, 6vw, 30px);
+    line-height: 1.2;
+  }
+  .focus-session-dialog .focus-timer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .focus-session-dialog .focus-timer-actions > button {
+    min-width: 0;
+    width: 100%;
+  }
+  .focus-session-dialog .focus-music {
+    padding: 14px;
+  }
+  .focus-session-dialog .focus-music-heading {
+    align-items: flex-start;
+  }
+  .focus-session-dialog .focus-music form > div {
+    flex-wrap: wrap;
+  }
+  .focus-session-dialog .focus-music form button {
+    min-height: 42px;
+  }
+}

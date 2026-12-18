@@ -47,7 +47,7 @@ export default async function handler(req, res) {
           ORDER BY f.created_at DESC
         `,
         sql`
-          SELECT fr.id, fr.created_at AS "createdAt", u.name, u.username,
+          SELECT fr.id, fr.created_at AS "createdAt", fr.read_at AS "readAt", u.name, u.username,
             u.avatar_url AS "avatarUrl"
           FROM follow_requests fr JOIN app_users u ON u.id = fr.requester_id
           WHERE fr.recipient_id = ${user.id} AND fr.status = 'pending'
@@ -76,6 +76,12 @@ export default async function handler(req, res) {
 
     assertSameOrigin(req)
     const body = await readJson(req)
+    if (body.action === 'mark-read') {
+      const requestIds = Array.isArray(body.requestIds) ? body.requestIds.filter((id) => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)).slice(0, 30) : []
+      if (requestIds.length) await sql`UPDATE follow_requests SET read_at = COALESCE(read_at, now()) WHERE recipient_id = ${user.id} AND status = 'pending' AND id = ANY(${requestIds}::uuid[])`
+      sendJson(res, 200, { markedRead: requestIds.length })
+      return
+    }
     if (body.action) {
       const requestId = typeof body.requestId === 'string' ? body.requestId : ''
       if (!/^[0-9a-f-]{36}$/i.test(requestId)) throw new ApiError(400, 'Follow request is invalid.')

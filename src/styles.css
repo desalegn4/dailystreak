@@ -5176,3 +5176,38 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
     min-height: 42px;
   }
 }
+
+
+.study-room-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.study-room-top-actions .study-back-button { margin: 0; }
+.study-leave-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted, inherit);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.study-leave-button:hover {
+  color: var(--danger, #d66b5e);
+  border-color: currentColor;
+  background: rgba(214,107,94,.08);
+}
+@media (max-width: 600px) {
+  .study-room-top-actions { margin-bottom: 14px; }
+  .study-leave-button { min-height: 38px; padding-inline: 12px; }
+}

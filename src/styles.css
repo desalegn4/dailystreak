@@ -4922,3 +4922,120 @@ body { color: var(--ink); }
 .study-weekly-goal>div:first-child{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .study-weekly-goal>div:first-child strong{color:var(--text);font-size:13px}
 .study-weekly-goal p{margin:8px 0 0;color:var(--text-muted);font-size:10px;line-height:1.5}
+
+
+/* DailyStreak typography system — Nunito Sans, mobile-first and accessible. */
+:root {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 100%;
+  --font-ui: "Nunito Sans", sans-serif;
+  --type-hero: 2.25rem;
+  --type-page: 1.875rem;
+  --type-section: 1.375rem;
+  --type-card: 1.1875rem;
+  --type-body: 1rem;
+  --type-support: .9375rem;
+  --type-button: 1rem;
+  --type-nav: .875rem;
+  --type-label: .8125rem;
+  --type-timer: clamp(4rem, 12vw, 5rem);
+  --weight-body: 400;
+  --weight-support: 500;
+  --weight-action: 600;
+  --weight-heading: 700;
+  --weight-display: 800;
+  --leading-body: 1.55;
+  --leading-heading: 1.22;
+}
+html { font-family: var(--font-ui); }
+body, button, input, textarea, select {
+  font-family: var(--font-ui);
+  font-size: var(--type-body);
+  font-weight: var(--weight-body);
+}
+body { line-height: var(--leading-body); }
+* { font-family: inherit; }
+.font-display { font-family: var(--font-ui) !important; letter-spacing: -.035em; }
+h1, h2, h3, h4, h5, h6 { line-height: var(--leading-heading); font-family: var(--font-ui); }
+.welcome-row h1, .page-intro-row h1, .study-room-title h1 { font-size: var(--type-page); font-weight: var(--weight-display); letter-spacing: -.035em; }
+.section-title h2, .streak-head h2, .xp-card-top h2, .study-panel-heading h2, .study-progress-panel h2 { font-size: var(--type-section); font-weight: var(--weight-display); }
+.path-heading h3, .challenge-card h3, .community-callout h2, .aside-card h3 { font-size: var(--type-card); font-weight: var(--weight-heading); }
+p, .feed-copy, .study-post-content p, .study-room-title p, .study-panel-subtitle {
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+.welcome-copy, .page-intro-row p, .empty-state p, .aside-card p,
+.public-profile-identity p, .public-profile-private p, .public-profile-state p,
+.study-room-guidelines p { font-size: var(--type-support); line-height: var(--leading-body); }
+button, .button-dark, .button-lime, .button-outline, .button-full,
+.dashboard-start-copy strong, .topbar-signin { font-size: var(--type-button); font-weight: var(--weight-action); }
+.nav-item { font-size: var(--type-nav); font-weight: var(--weight-action); }
+.sidebar-section-label, .eyebrow, .date-line, .field-label, .focus-timer-label,
+.home-stat-label, .profile-summary-label, .profile-calendar-month-labels,
+.profile-calendar-month-labels-mobile, .sidebar-streak-card .eyebrow {
+  font-size: var(--type-label);
+  font-weight: var(--weight-support);
+  letter-spacing: .035em;
+}
+.sidebar-streak-card > strong, .streak-caption strong, .feed-person strong,
+.people-result-row strong, .follow-request-row strong, .study-member-name,
+.study-post-byline strong { font-size: var(--type-support); font-weight: var(--weight-heading); }
+.sidebar-streak-card p, .sidebar-streak-card > button, .streak-caption span,
+.streak-foot, .xp-numbers, .xp-bottom, .text-button, .path-heading p,
+.path-bottom > span, .path-bottom > button, .category-chip, .reward-label,
+.join-mini, .feed-person span, .feed-actions button, .comments-list p,
+.comment-form input, .people-result-row small, .follow-request-row small,
+.study-room-meta, .study-member-state, .study-member-session-note,
+.study-post-byline time, .study-discussion-empty span, .study-room-stat,
+.study-room-guidelines p, .study-composer select, .study-composer input {
+  font-size: var(--type-label);
+}
+.button-dark, .button-lime, .button-outline { min-height: 42px; }
+.search-field input, .people-search-card form input, .comment-form input,
+.study-composer input, .study-composer select { font-size: 1rem; }
+.session-countdown, .study-member-countdown { font-variant-numeric: tabular-nums; }
+.focus-timer, .focus-timer-display, .focus-timer-time, .timer-display,
+.timer-value, .focus-clock {
+  font-family: var(--font-ui);
+  font-size: var(--type-timer);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+.session-countdown { font-size: 1.125rem; font-weight: var(--weight-heading); }
+.brand-lockup > .font-display { font-family: var(--font-ui); font-weight: var(--weight-display); }
+button, a, input, textarea, select { max-width: 100%; }
+p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhere; }
+.nav-item, .button-dark, .button-lime, .button-outline { line-height: 1.25; }
+@media (min-width: 701px) {
+  :root {
+    --type-hero: 3rem;
+    --type-page: 2.25rem;
+    --type-section: 1.5rem;
+    --type-card: 1.25rem;
+    --type-body: 1.0625rem;
+    --type-support: 1rem;
+    --type-nav: .9375rem;
+    --type-label: .875rem;
+    --type-timer: clamp(5.5rem, 8vw, 6.5rem);
+  }
+  .welcome-row h1, .page-intro-row h1 { font-size: var(--type-page); }
+}
+@media (max-width: 700px) {
+  .page-content { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .welcome-row h1, .page-intro-row h1, .study-room-title h1 { font-size: var(--type-page); }
+  .sidebar-section-label { font-size: var(--type-label); }
+  .mobile-nav a, .mobile-nav button { font-size: var(--type-nav); }
+  .dashboard-grid { min-width: 0; }
+  .streak-card, .xp-card, .path-card, .challenge-card, .feed-card { min-width: 0; }
+  .challenge-card h3 { white-space: normal; overflow: visible; }
+  .feed-person strong, .people-result-row strong, .follow-request-row strong { white-space: normal; }
+}
+@media (max-width: 380px) {
+  :root { --type-page: 1.75rem; --type-section: 1.25rem; --type-card: 1.125rem; }
+  .page-content { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -27,7 +27,7 @@ const navigation = [
   { id: 'challenges', label: 'Quests', icon: Target },
   { id: 'leaderboard', label: 'Ranks', icon: Trophy },
   { id: 'community', label: 'Social', icon: Users },
-  { id: 'profile', label: 'Profile', icon: Settings2 },
+  { id: 'groups', label: 'Groups', icon: Sprout },
 ]
 
 const transition = standardTransition

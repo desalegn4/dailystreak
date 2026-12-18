@@ -5211,3 +5211,32 @@ p, h1, h2, h3, h4, label, button, a, small, strong, span { overflow-wrap: anywhe
   .study-room-top-actions { margin-bottom: 14px; }
   .study-leave-button { min-height: 38px; padding-inline: 12px; }
 }
+
+
+/* Study room leave confirmation and stable destructive-action states. */
+.study-leave-button,
+.study-leave-button:hover,
+.study-leave-button:focus-visible,
+.study-leave-button:active {
+  color: var(--text-muted, inherit);
+  background: transparent;
+}
+.study-leave-button:hover { color: var(--danger, #d66b5e); border-color: var(--danger, #d66b5e); background: rgba(214,107,94,.08); }
+.study-leave-button:focus-visible,
+.study-leave-confirm:focus-visible {
+  outline: 3px solid rgba(128, 183, 86, .45);
+  outline-offset: 3px;
+}
+.study-leave-button:disabled { opacity: .55; cursor: not-allowed; }
+.study-leave-dialog { display: grid; gap: 14px; }
+.study-leave-dialog .dialog-description { margin: 0; }
+.study-leave-note { margin: 0; padding: 11px 13px; border-radius: 9px; color: var(--text-muted); background: var(--surface-soft, rgba(128, 183, 86, .10)); font-size: 13px; line-height: 1.5; }
+.study-leave-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.study-leave-dialog-actions > button { min-width: 118px; min-height: 44px; }
+.study-leave-confirm { display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid #b75a50; border-radius: 999px; color: #fff; background: #a9473e; font: inherit; font-weight: 700; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+.study-leave-confirm:hover:not(:disabled) { border-color: #963a32; color: #fff; background: #963a32; }
+.study-leave-confirm:disabled { opacity: .65; cursor: wait; }
+@media(max-width: 480px) {
+  .study-leave-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .study-leave-dialog-actions > button { min-width: 0; width: 100%; }
+}

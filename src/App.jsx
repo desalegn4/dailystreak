@@ -1412,8 +1412,9 @@ export default function App() {
   }
 
   function renderLeaderboard() {
-    const topThree = leaderboardRows.filter((person) => Number(person.rank) <= 3).sort((a, b) => Number(a.rank) - Number(b.rank))
-    const remainingRows = leaderboardRows.filter((person) => Number(person.rank) > 3)
+    const topThree = leaderboardRows.filter((person) => Number(person.rank) <= 3).sort((a, b) => Number(a.rank) - Number(b.rank)).filter((person, index, rows) => rows.findIndex((entry) => Number(entry.rank) === Number(person.rank)) === index)
+    const podiumHandles = new Set(topThree.map((person) => person.handle))
+    const remainingRows = leaderboardRows.filter((person) => !podiumHandles.has(person.handle))
     const currentUser = leaderboardRows.find((person) => person.you)
     const periodLabel = leaderboardTab === 'Weekly' ? 'This week' : leaderboardTab === 'Monthly' ? 'This month' : 'All time'
     const profileUrl = (person) => `/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`

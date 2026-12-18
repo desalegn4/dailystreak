@@ -34,11 +34,12 @@ export default async function handler(req, res) {
         SELECT *,
           DENSE_RANK() OVER (ORDER BY xp DESC) AS rank_num,
           ROW_NUMBER() OVER (ORDER BY xp DESC, total_xp DESC, name ASC, id ASC) AS row_num,
+          COUNT(*) OVER (PARTITION BY xp) AS tie_count,
           LAG(xp) OVER (ORDER BY xp DESC, total_xp DESC, name ASC, id ASC) AS previous_xp
         FROM base
       )
       SELECT name, handle, avatar_url AS "avatarUrl", xp, streak, you,
-        rank_num AS rank,
+        rank_num AS rank, tie_count AS "tieCount",
         CASE WHEN you THEN GREATEST(0, COALESCE(previous_xp, xp) - xp) ELSE 0 END AS "xpToNext"
       FROM ranked
       WHERE row_num <= 50 OR you
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
       leaderboard: rows.map((row) => ({
         ...row,
         rank: Number(row.rank),
+        tieCount: Number(row.tieCount),
         xp: Number(row.xp),
         xpToNext: Number(row.xpToNext),
         streak: Number(row.streak),

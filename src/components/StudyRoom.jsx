@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import Dialog from './Dialog'
+import StudyCamera from './StudyCamera'
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
@@ -95,6 +96,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
 
     <div className="study-room-layout">
       <div className="study-room-main">
+        <StudyCamera groupId={group.id} notify={notify}/>
         <section className="study-panel">
           <div className="study-panel-heading"><div><span className="eyebrow">TOGETHER, IN FOCUS</span><h2 className="font-display">Live study room</h2></div><span className="study-panel-count">{members.length} members</span></div>
           <p className="study-panel-subtitle">Everyone follows their own focus rhythm. Timers appear when a member starts studying.</p>

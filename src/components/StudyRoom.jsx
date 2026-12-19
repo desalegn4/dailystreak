@@ -113,7 +113,6 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
                 </div>}
                 {person.id === profile?.id && <button type="button" className="study-tile-camera-toggle" onClick={cameraControls.toggle} aria-label={cameraControls.state === 'off' ? 'Turn your camera on' : 'Turn your camera off'} title={cameraControls.state === 'off' ? 'Turn camera on' : 'Turn camera off'}>
                   {cameraControls.state === 'off' ? <CameraOff size={18}/> : <Camera size={18}/>}
-                  <span>{cameraControls.state === 'off' ? 'Camera on' : 'Camera off'}</span>
                 </button>}
                 <span className={'study-member-camera-status' + (camera ? ' is-sharing' : '')}>{camera ? '● Video live' : 'No video'}</span>
                 <strong className="study-member-name">{person.username && person.id !== profile?.id

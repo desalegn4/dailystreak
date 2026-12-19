@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import Dialog from './Dialog'
-import StudyCamera from './StudyCamera'
+import StudyCamera, { CameraVideo } from './StudyCamera'
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
@@ -96,23 +96,22 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
 
     <div className="study-room-layout">
       <div className="study-room-main">
-        <StudyCamera groupId={group.id} notify={notify}/>
-        <section className="study-panel">
-          <div className="study-panel-heading"><div><span className="eyebrow">TOGETHER, IN FOCUS</span><h2 className="font-display">Live study room</h2></div><span className="study-panel-count">{members.length} members</span></div>
-          <p className="study-panel-subtitle">Everyone follows their own focus rhythm. Timers appear when a member starts studying.</p>
+        <StudyCamera key={group.id} groupId={group.id} notify={notify}>{tracks => <>
           <div className="study-member-grid">
             {members.map(person => {
               const status = person.status || 'online'
               const remaining = status === 'active' ? Math.max(0, Number(person.remainingSeconds) - Math.floor((now - (room?.loadedAt || now)) / 1000)) : Number(person.remainingSeconds || 0)
-              return <article className={`study-member-card study-member-${status}`} key={person.id}>
-                <div className="study-member-avatar-wrap">
+              const camera = tracks[person.id]
+              return <article className={`study-member-card study-gallery-member study-member-${status}`} key={person.id}>
+                {camera ? <div className="study-member-video"><CameraVideo track={camera.track} local={camera.local}/></div> : <div className="study-member-avatar-wrap">
                   {person.username && person.id !== profile?.id
                     ? <a href={`/profile/${encodeURIComponent(String(person.username).replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}>
                         {person.avatarUrl ? <img className="study-member-avatar" src={person.avatarUrl} alt={person.name}/> : <span className="study-member-avatar study-member-initials">{initials(person.name)}</span>}
                       </a>
                     : person.avatarUrl ? <img className="study-member-avatar" src={person.avatarUrl} alt={person.name}/> : <span className="study-member-avatar study-member-initials">{initials(person.name)}</span>}
                   <i className="study-status-dot" aria-label={status}/>
-                </div>
+                </div>}
+                <span className={'study-member-camera-status' + (camera ? ' is-sharing' : '')}>{camera ? '● Video live' : 'No video'}</span>
                 <strong className="study-member-name">{person.username && person.id !== profile?.id
                   ? <a href={`/profile/${encodeURIComponent(String(person.username).replace(/^@/, ''))}`}>{person.name}</a>
                   : person.name}{person.id === profile?.id ? ' · You' : ''}</strong>
@@ -125,7 +124,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
             })}
             {Array.from({ length: Math.max(0, 10 - members.length) }, (_, index) => <div className="study-member-empty" key={`empty-${index}`}><Users size={17}/><span>Open spot</span></div>)}
           </div>
-        </section>
+        </>}</StudyCamera>
 
         <section className="study-panel study-discussion">
           <div className="study-panel-heading"><div><span className="eyebrow">LEARN OUT LOUD</span><h2 className="font-display">Group discussion</h2></div><span className="study-panel-count">{posts.length} posts</span></div>

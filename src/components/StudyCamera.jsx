@@ -21,11 +21,39 @@ export default function StudyCamera({ groupId, notify, children }) {
   const clearPreview = () => { streamRef.current?.getTracks().forEach(t=>t.stop()); streamRef.current=null }
   const stop = () => {
     generation.current++; clearPreview()
-    const room=roomRef.current; roomRef.current=null
-    if(room) room.disconnect()
-    setTracks({}); setState('off'); setError(''); setExpanded(false)
+    const room=roomRef.current
+    if(room?.localParticipant) room.localParticipant.setCameraEnabled(false).catch(()=>{})
+    setState('off'); setError(''); setExpanded(false)
   }
-  useEffect(()=>()=>{ generation.current++; clearPreview(); const room=roomRef.current; roomRef.current=null; if(room) room.disconnect() },[groupId])
+  useEffect(()=>{
+    let cancelled=false, room
+    async function connect(){
+      try {
+        const {token,url}=await apiRequest('/api/groups/camera',{method:'POST',body:{groupId}})
+        const sdk=await import(/* @vite-ignore */ sdkUrl)
+        if(cancelled)return
+        room=new sdk.Room({adaptiveStream:true,dynacast:true}); roomRef.current=room
+        const update=()=>{
+          if(cancelled||roomRef.current!==room)return
+          const next={}
+          for(const p of [room.localParticipant,...room.remoteParticipants.values()]){
+            for(const pub of p.videoTrackPublications.values()){
+              if(pub.track && !pub.isMuted && pub.source===sdk.Track.Source.Camera)
+                next[p.identity]={track:pub.track,local:p===room.localParticipant}
+            }
+          }
+          setTracks(next)
+        }
+        for(const event of [sdk.RoomEvent.TrackSubscribed,sdk.RoomEvent.TrackUnsubscribed,sdk.RoomEvent.LocalTrackPublished,sdk.RoomEvent.LocalTrackUnpublished,sdk.RoomEvent.TrackMuted,sdk.RoomEvent.TrackUnmuted,sdk.RoomEvent.ParticipantDisconnected]) room.on(event,update)
+        room.on(sdk.RoomEvent.Disconnected,()=>{if(!cancelled&&roomRef.current===room){roomRef.current=null;setTracks({});setState('off');setError('Video room disconnected. Reopen the study room to reconnect.')}})
+        await room.connect(url,token)
+        if(cancelled){room.disconnect();return}
+        update()
+      } catch(err){if(!cancelled){roomRef.current=null;setError('Video room unavailable. Reopen the study room to retry.')}}
+    }
+    connect()
+    return ()=>{cancelled=true;generation.current++;clearPreview();roomRef.current=null;if(room)room.disconnect()}
+  },[groupId])
   useEffect(()=>{ if(state==='preview' && previewRef.current && streamRef.current) previewRef.current.srcObject=streamRef.current },[state,facing])
   async function preview(direction=facing) {
     const attempt=++generation.current
@@ -41,35 +69,16 @@ export default function StudyCamera({ groupId, notify, children }) {
     }
   }
   async function share() {
-    const attempt=++generation.current; setState('connecting'); setError('')
-    clearPreview(); let room
+    const room=roomRef.current
+    if(!room || room.state!=='connected'){setError('Video room is not connected yet. Please try again.');return}
+    const attempt=++generation.current; setState('connecting'); setError(''); clearPreview()
     try {
-      const {token,url}=await apiRequest('/api/groups/camera',{method:'POST',body:{groupId}})
-      const sdk=await import(/* @vite-ignore */ sdkUrl)
-      if(attempt!==generation.current)return
-      room=new sdk.Room({adaptiveStream:true,dynacast:true}); roomRef.current=room
-      const update=()=>{
-        if(roomRef.current!==room)return
-        const next={}
-        for(const p of [room.localParticipant,...room.remoteParticipants.values()]){
-          for(const pub of p.videoTrackPublications.values()){
-            if(pub.track && !pub.isMuted && pub.source===sdk.Track.Source.Camera)
-              next[p.identity]={track:pub.track,local:p===room.localParticipant}
-          }
-        }
-        setTracks(next)
-      }
-      for(const event of [sdk.RoomEvent.TrackSubscribed,sdk.RoomEvent.TrackUnsubscribed,sdk.RoomEvent.LocalTrackPublished,sdk.RoomEvent.LocalTrackUnpublished,sdk.RoomEvent.TrackMuted,sdk.RoomEvent.TrackUnmuted,sdk.RoomEvent.ParticipantDisconnected]) room.on(event,update)
-      room.on(sdk.RoomEvent.Disconnected,()=>{if(roomRef.current===room){roomRef.current=null;setTracks({});setState('off');setError('Camera disconnected. Try again.')}})
-      await room.connect(url,token)
-      if(attempt!==generation.current){room.disconnect();return}
       await room.localParticipant.setCameraEnabled(true,{facingMode:facing})
-      if(attempt!==generation.current){room.disconnect();return}
-      update(); setState('on')
-    } catch(err) {
-      if(room)room.disconnect()
+      if(attempt!==generation.current){await room.localParticipant.setCameraEnabled(false);return}
+      setState('on')
+    } catch(err){
       if(attempt!==generation.current)return
-      roomRef.current=null;setTracks({});setState('off');setError(err.message||'Could not share camera.');notify?.('Could not start camera.')
+      setState('off');setError(err.message||'Could not share camera.');notify?.('Could not start camera.')
     }
   }
   return <section className={'study-panel study-gallery'+(expanded?' study-gallery-expanded':'')}>
@@ -87,7 +96,7 @@ export default function StudyCamera({ groupId, notify, children }) {
     {state==='preview'&&<div className="study-camera-preview" role="dialog" aria-label="Camera preview">
       <strong>Camera preview</strong>
       <video ref={previewRef} autoPlay playsInline muted className={facing==='user'?'is-local':''}/>
-      <p>Only you can see this preview. Start sharing to show video to camera participants in this group. Microphone stays off.</p>
+      <p>Only you can see this preview. Start sharing to show video to other members connected to this room. Microphone stays off.</p>
       <div className="study-gallery-controls">
         <button type="button" className="button-outline" onClick={()=>preview(facing==='user'?'environment':'user')}><SwitchCamera size={16}/> Switch camera</button>
         <button type="button" className="button-lime" onClick={share}>Start sharing</button>

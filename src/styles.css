@@ -6086,3 +6086,17 @@ body { background: var(--canvas); color: var(--ink); }
     box-shadow: none !important;
   }
 }
+
+/* Desktop sidebar: remove the active left-edge stripe, including theme overrides. */
+.app-shell .sidebar .nav-item.nav-active,
+:root[data-theme="dark"] .app-shell .sidebar .nav-item.nav-active,
+:root:not([data-theme="dark"]) .app-shell .sidebar .nav-item.nav-active {
+  box-shadow: none !important;
+  border-left: 0 !important;
+  background-image: none !important;
+}
+.app-shell .sidebar .nav-item.nav-active::before,
+.app-shell .sidebar .nav-item.nav-active::after {
+  content: none !important;
+  display: none !important;
+}

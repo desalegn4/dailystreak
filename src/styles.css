@@ -6100,3 +6100,34 @@ body { background: var(--canvas); color: var(--ink); }
   content: none !important;
   display: none !important;
 }
+
+/* Light mode: soft neutral canvas, olive accents and sunshine rewards. */
+:root:not([data-theme="dark"]) {
+  --canvas:#F8F8F8; --surface:#FAFAFA; --surface-raised:#F0F2E9;
+  --ink:#202424; --text:#202424; --muted:#737772; --border:#D8DAD5;
+  --card-border:#D6D8D3; --lime:#63822D; --gold:#F5B900;
+  --orange:#E56A18; --coral:#E56A18; --purple:#718B40;
+  --btn-primary-bg:#63822D; --btn-primary-hover:#506B24;
+  --btn-primary-text:#FFFFFF; --btn-secondary-bg:#FAFAFA;
+  --btn-secondary-hover:#F0F2E9; --btn-secondary-text:#242824;
+  --btn-secondary-border:#D8DAD5; --btn-quiet-text:#536D2D;
+  --card-shadow:0 3px 0 rgba(40,45,37,.15);
+  --card-shadow-hover:0 4px 0 rgba(40,45,37,.17);
+}
+:root:not([data-theme="dark"]) .app-shell .xp-card {
+  background:#FAFAFA !important; border-color:#D6D8D3 !important;
+}
+:root:not([data-theme="dark"]) .app-shell .xp-card h2,
+:root:not([data-theme="dark"]) .app-shell .xp-numbers strong { color:#202424 !important; }
+:root:not([data-theme="dark"]) .app-shell .level-icon,
+:root:not([data-theme="dark"]) .app-shell .xp-coin { background:#F5B900 !important; color:#765600 !important; }
+:root:not([data-theme="dark"]) .app-shell .streak-count { color:#E56A18 !important; }
+:root:not([data-theme="dark"]) .app-shell .week-day.week-done b { background:#00A5D9; color:white; border-color:#00A5D9; }
+:root:not([data-theme="dark"]) .app-shell .week-day.week-today b { background:#F5B900; color:#302600; border-color:#F5B900; }
+:root:not([data-theme="dark"]) .app-shell .mobile-nav button.mobile-active,
+:root:not([data-theme="dark"]) .app-shell .nav-item.nav-active {
+  background:#EAF0DF !important; color:#52732B !important; box-shadow:none !important;
+}
+:root:not([data-theme="dark"]) .app-shell .nav-active > svg { color:#52732B !important; }
+:root:not([data-theme="dark"]) .app-shell .home-welcome h1,
+:root:not([data-theme="dark"]) .app-shell .welcome-row h1 { color:#202424 !important; }

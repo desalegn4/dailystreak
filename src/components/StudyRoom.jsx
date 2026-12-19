@@ -111,7 +111,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
                     : person.avatarUrl ? <img className="study-member-avatar" src={person.avatarUrl} alt={person.name}/> : <span className="study-member-avatar study-member-initials">{initials(person.name)}</span>}
                   <i className="study-status-dot" aria-label={status}/>
                 </div>}
-                <span className={'study-member-camera-status' + (camera ? ' is-sharing' : '')}>{camera ? '● Camera on' : 'Camera off'}</span>
+                <span className={'study-member-camera-status' + (camera ? ' is-sharing' : '')}>{camera ? '● Video live' : 'No video'}</span>
                 <strong className="study-member-name">{person.username && person.id !== profile?.id
                   ? <a href={`/profile/${encodeURIComponent(String(person.username).replace(/^@/, ''))}`}>{person.name}</a>
                   : person.name}{person.id === profile?.id ? ' · You' : ''}</strong>

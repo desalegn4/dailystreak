@@ -85,6 +85,10 @@ export default function StudyCamera({ groupId, notify, children }) {
     <div className="study-panel-heading"><div><span className="eyebrow">TOGETHER, IN FOCUS</span><h2 className="font-display">Live study room</h2></div></div>
     <p className="study-panel-subtitle">Study together at your own pace. Camera sharing is optional.</p>
     <div className="study-gallery-controls">
+      <button type="button" className="button-outline" onClick={state==='off'?()=>preview():stop}>
+        {state==='off'?<Camera size={18}/>:<CameraOff size={18}/>}
+        {state==='off'?'Turn camera on':state==='on'?'Turn camera off':'Cancel camera'}
+      </button>
       <button type="button" className="button-outline" onClick={()=>setExpanded(v=>!v)} aria-label={expanded?'Exit expanded room':'Expand room'}>{expanded?<Minimize2 size={18}/>:<Maximize2 size={18}/>}</button>
       {state==='on'&&<span className="study-camera-live">● Sharing video</span>}
     </div>
@@ -100,6 +104,6 @@ export default function StudyCamera({ groupId, notify, children }) {
     </div>}
     {state==='opening'&&<p role="status">Opening camera…</p>}
     {state==='connecting'&&<p role="status">Connecting to camera room…</p>}
-    {children(tracks, { state, toggle: () => state === "off" ? preview() : stop() })}
+    {children(tracks)}
   </section>
 }

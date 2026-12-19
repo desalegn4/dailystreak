@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
+import { Camera, CameraOff, ArrowLeft, BookOpen, CheckCircle2, MessageCircle, Send, Users, RefreshCw } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 import Dialog from './Dialog'
 import StudyCamera, { CameraVideo } from './StudyCamera'
@@ -96,7 +96,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
 
     <div className="study-room-layout">
       <div className="study-room-main">
-        <StudyCamera key={group.id} groupId={group.id} notify={notify}>{tracks => <>
+        <StudyCamera key={group.id} groupId={group.id} notify={notify}>{(tracks, cameraControls) => <>
           <div className="study-member-grid">
             {members.map(person => {
               const status = person.status || 'online'
@@ -111,6 +111,9 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
                     : person.avatarUrl ? <img className="study-member-avatar" src={person.avatarUrl} alt={person.name}/> : <span className="study-member-avatar study-member-initials">{initials(person.name)}</span>}
                   <i className="study-status-dot" aria-label={status}/>
                 </div>}
+                {person.id === profile?.id && <button type="button" className="study-tile-camera-toggle" onClick={cameraControls.toggle} aria-label={cameraControls.state === 'off' ? 'Turn your camera on' : 'Turn your camera off'} title={cameraControls.state === 'off' ? 'Turn camera on' : 'Turn camera off'}>
+                  {cameraControls.state === 'off' ? <CameraOff size={18}/> : <Camera size={18}/>}
+                </button>}
                 <span className={'study-member-camera-status' + (camera ? ' is-sharing' : '')}>{camera ? '● Video live' : 'No video'}</span>
                 <strong className="study-member-name">{person.username && person.id !== profile?.id
                   ? <a href={`/profile/${encodeURIComponent(String(person.username).replace(/^@/, ''))}`}>{person.name}</a>

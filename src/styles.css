@@ -6131,3 +6131,5 @@ body { background: var(--canvas); color: var(--ink); }
 :root:not([data-theme="dark"]) .app-shell .nav-active > svg { color:#52732B !important; }
 :root:not([data-theme="dark"]) .app-shell .home-welcome h1,
 :root:not([data-theme="dark"]) .app-shell .welcome-row h1 { color:#202424 !important; }
+
+.study-camera-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-top:16px}.study-camera-tile{position:relative;overflow:hidden;border-radius:12px;background:#171717;aspect-ratio:4/3}.study-camera-tile video{width:100%;height:100%;object-fit:cover}.study-camera-tile span{position:absolute;bottom:8px;left:8px;background:#222;color:white;padding:4px 8px;border-radius:5px;font-size:12px}.study-camera .button-outline{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}

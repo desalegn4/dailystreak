@@ -1,53 +1,100 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, CameraOff } from 'lucide-react'
+import { Camera, CameraOff, Maximize2, Minimize2, SwitchCamera } from 'lucide-react'
 import { apiRequest } from '../lib/api'
 const sdkUrl = 'https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/+esm'
-function Tile({ track, name, local }) {
+
+export function CameraVideo({ track, local }) {
   const ref = useRef(null)
-  useEffect(() => { const el=ref.current; if (!el || !track) return; track.attach(el); return () => { track.detach(el) } }, [track])
-  return <div className="study-camera-tile"><video ref={ref} autoPlay playsInline muted/><span>{name}{local ? ' · You' : ''}</span></div>
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !track) return
+    track.attach(el)
+    return () => { track.detach(el) }
+  }, [track])
+  return <video ref={ref} className={'study-live-video' + (local ? ' is-local' : '')} autoPlay playsInline muted />
 }
-export default function StudyCamera({ groupId, notify }) {
-  const roomRef=useRef(null), generation=useRef(0)
-  const [state,setState]=useState('off'), [tiles,setTiles]=useState([]), [error,setError]=useState('')
-  const stop=()=>{ generation.current++; const r=roomRef.current; roomRef.current=null; if(r) r.disconnect(); setTiles([]); setState('off') }
-  useEffect(()=>()=>{ generation.current++; const r=roomRef.current; roomRef.current=null; if(r) r.disconnect() },[groupId])
-  async function start(){
-    const attempt=++generation.current; setState('connecting'); setError(''); let room
+
+export default function StudyCamera({ groupId, notify, children }) {
+  const roomRef = useRef(null), generation = useRef(0), previewRef = useRef(null), streamRef = useRef(null)
+  const [state,setState] = useState('off'), [tracks,setTracks] = useState({}), [error,setError] = useState('')
+  const [facing,setFacing] = useState('user'), [expanded,setExpanded] = useState(false)
+  const clearPreview = () => { streamRef.current?.getTracks().forEach(t=>t.stop()); streamRef.current=null }
+  const stop = () => {
+    generation.current++; clearPreview()
+    const room=roomRef.current; roomRef.current=null
+    if(room) room.disconnect()
+    setTracks({}); setState('off'); setError(''); setExpanded(false)
+  }
+  useEffect(()=>()=>{ generation.current++; clearPreview(); const room=roomRef.current; roomRef.current=null; if(room) room.disconnect() },[groupId])
+  useEffect(()=>{ if(state==='preview' && previewRef.current && streamRef.current) previewRef.current.srcObject=streamRef.current },[state,facing])
+  async function preview(direction=facing) {
+    const attempt=++generation.current
+    clearPreview(); setState('opening'); setError('')
+    try {
+      if(!navigator.mediaDevices?.getUserMedia) throw new Error('Camera requires a supported browser and HTTPS.')
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:direction}},audio:false})
+      if(attempt!==generation.current){stream.getTracks().forEach(t=>t.stop());return}
+      streamRef.current=stream; setFacing(direction); setState('preview')
+    } catch(err) {
+      if(attempt!==generation.current)return
+      setState('off'); setError(err.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings.':err.message||'Could not open camera.')
+    }
+  }
+  async function share() {
+    const attempt=++generation.current; setState('connecting'); setError('')
+    clearPreview(); let room
     try {
       const {token,url}=await apiRequest('/api/groups/camera',{method:'POST',body:{groupId}})
       const sdk=await import(/* @vite-ignore */ sdkUrl)
-      if(attempt!==generation.current) return
+      if(attempt!==generation.current)return
       room=new sdk.Room({adaptiveStream:true,dynacast:true}); roomRef.current=room
       const update=()=>{
-        if(roomRef.current!==room) return
-        const next=[]
+        if(roomRef.current!==room)return
+        const next={}
         for(const p of [room.localParticipant,...room.remoteParticipants.values()]){
           for(const pub of p.videoTrackPublications.values()){
             if(pub.track && !pub.isMuted && pub.source===sdk.Track.Source.Camera)
-              next.push({id:p.identity+':'+pub.trackSid,name:p.name||'Member',local:p===room.localParticipant,track:pub.track})
+              next[p.identity]={track:pub.track,local:p===room.localParticipant}
           }
         }
-        setTiles(next)
+        setTracks(next)
       }
       for(const event of [sdk.RoomEvent.TrackSubscribed,sdk.RoomEvent.TrackUnsubscribed,sdk.RoomEvent.LocalTrackPublished,sdk.RoomEvent.LocalTrackUnpublished,sdk.RoomEvent.TrackMuted,sdk.RoomEvent.TrackUnmuted,sdk.RoomEvent.ParticipantDisconnected]) room.on(event,update)
-      room.on(sdk.RoomEvent.Disconnected,()=>{ if(roomRef.current===room){roomRef.current=null;setTiles([]);setState('off');setError('Camera room disconnected.')} })
+      room.on(sdk.RoomEvent.Disconnected,()=>{if(roomRef.current===room){roomRef.current=null;setTracks({});setState('off');setError('Camera disconnected. Try again.')}})
       await room.connect(url,token)
       if(attempt!==generation.current){room.disconnect();return}
-      await room.localParticipant.setCameraEnabled(true)
+      await room.localParticipant.setCameraEnabled(true,{facingMode:facing})
       if(attempt!==generation.current){room.disconnect();return}
-      update();setState('on')
-    } catch(err){
-      if(room) room.disconnect()
+      update(); setState('on')
+    } catch(err) {
+      if(room)room.disconnect()
       if(attempt!==generation.current)return
-      roomRef.current=null;setTiles([]);setState('off');setError(err.message||'Could not start camera.');notify?.('Could not start camera.')
+      roomRef.current=null;setTracks({});setState('off');setError(err.message||'Could not share camera.');notify?.('Could not start camera.')
     }
   }
-  return <section className="study-panel study-camera">
-    <div className="study-panel-heading"><div><span className="eyebrow">OPTIONAL VIDEO</span><h2 className="font-display">Study camera</h2></div>
-    <button type="button" className="button-outline" onClick={state==='off'?start:stop}>{state==='off'?<Camera size={16}/>:<CameraOff size={16}/>} {state==='off'?'Turn camera on':state==='connecting'?'Cancel':'Turn camera off'}</button></div>
-    <p className="study-panel-subtitle">Camera is off by default. Turning it on shares live video with camera-room participants in this group. Microphone is not used.</p>
-    {error&&<p role="alert">{error}</p>}
-    {state==='on'&&<div className="study-camera-grid">{tiles.map(t=><Tile key={t.id} {...t}/>)}</div>}
+  return <section className={'study-panel study-gallery'+(expanded?' study-gallery-expanded':'')}>
+    <div className="study-panel-heading"><div><span className="eyebrow">TOGETHER, IN FOCUS</span><h2 className="font-display">Live study room</h2></div></div>
+    <p className="study-panel-subtitle">Study together at your own pace. Camera sharing is optional.</p>
+    <div className="study-gallery-controls">
+      <button type="button" className="button-outline" onClick={state==='off'?()=>preview():stop}>
+        {state==='off'?<Camera size={18}/>:<CameraOff size={18}/>}
+        {state==='off'?'Turn camera on':state==='on'?'Turn camera off':'Cancel camera'}
+      </button>
+      <button type="button" className="button-outline" onClick={()=>setExpanded(v=>!v)} aria-label={expanded?'Exit expanded room':'Expand room'}>{expanded?<Minimize2 size={18}/>:<Maximize2 size={18}/>}</button>
+      {state==='on'&&<span className="study-camera-live">● Sharing video</span>}
+    </div>
+    {error&&<p role="alert" className="study-camera-error">{error}</p>}
+    {state==='preview'&&<div className="study-camera-preview" role="dialog" aria-label="Camera preview">
+      <strong>Camera preview</strong>
+      <video ref={previewRef} autoPlay playsInline muted className={facing==='user'?'is-local':''}/>
+      <p>Only you can see this preview. Start sharing to show video to camera participants in this group. Microphone stays off.</p>
+      <div className="study-gallery-controls">
+        <button type="button" className="button-outline" onClick={()=>preview(facing==='user'?'environment':'user')}><SwitchCamera size={16}/> Switch camera</button>
+        <button type="button" className="button-lime" onClick={share}>Start sharing</button>
+      </div>
+    </div>}
+    {state==='opening'&&<p role="status">Opening camera…</p>}
+    {state==='connecting'&&<p role="status">Connecting to camera room…</p>}
+    {children(tracks)}
   </section>
 }

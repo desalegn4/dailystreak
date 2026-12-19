@@ -168,7 +168,6 @@ export async function revokeSession(req) {
 
 export function accountProfile(user) {
   return {
-    id: user.id,
     name: user.name,
     username: user.username.startsWith('@') ? user.username : `@${user.username}`,
     email: user.email,

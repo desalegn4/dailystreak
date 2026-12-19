@@ -102,7 +102,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
               const status = person.status || 'online'
               const remaining = status === 'active' ? Math.max(0, Number(person.remainingSeconds) - Math.floor((now - (room?.loadedAt || now)) / 1000)) : Number(person.remainingSeconds || 0)
               const camera = tracks[person.id]
-              return <article className={`study-member-card study-gallery-member study-member-${status}`} key={person.id}>
+              return <article className={`study-member-card study-gallery-member ${camera ? "has-live-video" : ""} study-member-${status}`} key={person.id}>
                 {camera ? <div className="study-member-video"><CameraVideo track={camera.track} local={camera.local}/></div> : <div className="study-member-avatar-wrap">
                   {person.username && person.id !== profile?.id
                     ? <a href={`/profile/${encodeURIComponent(String(person.username).replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}>
@@ -122,7 +122,7 @@ export default function StudyRoom({ group, profile, onBack, onLeave, notify }) {
                 {status === 'online' && <span className="study-member-session-note">Ready when you are</span>}{status === 'offline' && <span className="study-member-session-note">Away for now</span>}
               </article>
             })}
-            {Array.from({ length: Math.max(0, 10 - members.length) }, (_, index) => <div className="study-member-empty" key={`empty-${index}`}><Users size={17}/><span>Open spot</span></div>)}
+
           </div>
         </>}</StudyCamera>
 

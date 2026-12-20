@@ -307,7 +307,7 @@ function SessionFireworks() {
 
 export default function App() {
   const [profile, setProfile] = useState(emptyProfile)
-  const [theme, setTheme] = usePersistedState('dailystreak-theme-v2', 'dark')
+  const [theme, setTheme] = usePersistedState('dailystreak-theme-v3', 'light')
   const [challenges, setChallenges] = useState([])
   const [activityDays, setActivityDays] = useState([])
   const [posts, setPosts] = useState([])
@@ -1339,25 +1339,32 @@ export default function App() {
       : 0
 
     return <>
-      <section className="ember-home-hero" aria-label="Your daily momentum">
-        <div className="ember-hero-copy">
-          <p className="ember-kicker">{todayLabel} · DAILY BRIEF</p>
-          <h1>{profile.streak > 0 ? 'Your streak is alive.' : 'Start your streak.'}</h1>
-          <p className="ember-subtitle">{greeting}, {firstName}. {profile.checkedInToday ? 'You showed up today. Keep the fire going.' : 'One focused session can change the shape of your day.'}</p>
-          <div className="ember-hero-actions">
-            <button className="ember-primary" onClick={() => {
-              if (['running', 'paused'].includes(activeSession?.status)) { setTimerOpen(true); return }
-              if (featured && !featured.completed) { startSession(featured); return }
-              focusAction()
-            }}><Zap size={18} fill="currentColor" /> {['running', 'paused'].includes(activeSession?.status) ? 'Return to session' : featured && !featured.completed ? 'Start focus session' : 'Explore challenges'}</button>
-            <button className="ember-secondary" onClick={() => featured ? openChallenge(featured) : setView('challenges')}>{featured ? 'View challenge' : 'Choose a goal'} <ArrowRight size={16}/></button>
+      <section className="game-home" aria-label="Your study journey">
+        <div className="game-heading">
+          <div><p>{greeting}, {firstName}!</p><h1>Your study path</h1></div>
+          <div className="game-stats">
+            <button onClick={() => setView('profile')}><Flame size={21} fill="currentColor"/><strong>{profile.streak}</strong><span>streak</span></button>
+            <button onClick={() => setView('profile')}><Zap size={21} fill="currentColor"/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>XP</span></button>
+            <button onClick={() => setView('profile')}><ShieldCheck size={21}/><strong>Lv {profile.level || 1}</strong></button>
           </div>
         </div>
-        <div className="ember-hero-art"><div className="ember-orbit ember-orbit-one"/><div className="ember-orbit ember-orbit-two"/><Ember className="ember-character" mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
-        <div className="ember-hero-stats">
-          <button onClick={() => setView('profile')}><Flame size={19}/><strong>{profile.streak}</strong><span>day streak</span></button>
-          <button onClick={() => setView('profile')}><Zap size={19}/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>total XP</span></button>
-          <button onClick={() => setView('profile')}><ShieldCheck size={19}/><strong>{profile.level || 1}</strong><span>level</span></button>
+        <div className="game-path">
+          <div className="game-path-banner"><span>DAILY JOURNEY</span><strong>Build your momentum</strong><p>One session at a time.</p></div>
+          <div className="game-step game-step-current">
+            <div className="game-node"><Zap size={29} fill="currentColor"/></div>
+            <div className="game-mascot"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
+            <div className="game-step-copy"><strong>{['running', 'paused'].includes(activeSession?.status) ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Choose a challenge'}</strong>
+              <button className="game-start" onClick={() => {
+                if (['running', 'paused'].includes(activeSession?.status)) { setTimerOpen(true); return }
+                if (featured && !featured.completed) { startSession(featured); return }
+                focusAction()
+              }}>{['running', 'paused'].includes(activeSession?.status) ? 'RETURN' : featured && !featured.completed ? 'START' : 'EXPLORE'}</button>
+            </div>
+          </div>
+          <div className="game-step"><button className="game-node" onClick={() => setView('challenges')} aria-label="Explore challenges"><Target size={25}/></button><div className="game-step-copy"><strong>Challenges</strong><small>Choose your next goal</small></div></div>
+          <div className="game-step"><button className="game-node" onClick={() => setView('groups')} aria-label="Explore study groups"><Users size={25}/></button><div className="game-step-copy"><strong>Study together</strong><small>Explore your groups</small></div></div>
+          <div className="game-step"><button className="game-node" onClick={() => setView('community')} aria-label="Visit community"><MessageCircle size={25}/></button><div className="game-step-copy"><strong>Community</strong><small>Share a little win</small></div></div>
+          <div className="game-step"><button className="game-node" onClick={() => setView('leaderboard')} aria-label="View leaderboard"><Trophy size={25}/></button><div className="game-step-copy"><strong>Leaderboard</strong><small>See the rankings</small></div></div>
         </div>
       </section>
 

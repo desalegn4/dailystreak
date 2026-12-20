@@ -1365,6 +1365,19 @@ export default function App() {
         <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
       )}
 
+      <section className="ember-shelf" aria-label="Continue focusing">
+        <div className="ember-section-head"><h2>Continue focusing</h2><button onClick={() => setView('challenges')}>All challenges <ArrowRight size={15}/></button></div>
+        {joined.length ? <div className="ember-shelf-track">
+          {joined.map((item, index) => <button key={item.id} className={`ember-shelf-tile ember-tile-${index % 3}`} onClick={() => openChallenge(item)}>
+            <span className="ember-tile-art" aria-hidden="true">{item.icon || <Target size={30}/>}</span>
+            <span className="ember-tile-label">{item.completed ? 'COMPLETED' : 'YOUR CHALLENGE'}</span>
+            <strong>{item.title}</strong>
+            <small>{item.progress || 0} days completed</small>
+            <ArrowUpRight className="ember-tile-arrow" size={18}/>
+          </button>)}
+        </div> : <button className="ember-shelf-empty" onClick={() => setView('challenges')}><Target size={23}/><span><strong>Find your first challenge</strong><small>Choose a goal to start building your rhythm.</small></span><ArrowRight size={18}/></button>}
+      </section>
+
       <section className="home-section home-week-section">
         <div className="home-section-heading">
           <div><span className="eyebrow">CONSISTENCY OVER PERFECTION</span><h2 className="font-display">Your week</h2></div>

@@ -6153,3 +6153,79 @@ body { background: var(--canvas); color: var(--ink); }
 .study-gallery-expanded .study-member-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 @media(min-width:900px){.study-gallery .study-member-grid{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}}
 @media(max-width:480px){.study-gallery .study-member-grid{gap:8px}.study-gallery-member{padding:10px}.study-gallery-expanded{padding:12px!important}}
+
+/* Ember home — a cinematic, editorial surface. Other screens retain their
+   existing styling until their individual migration is complete. */
+.app-shell:has(.ember-home-hero) {
+  --ember-bg: #101010; --ember-surface: #1d1d1d; --ember-line: #36322e;
+  --ember-text: #f5f3eb; --ember-muted: #b5aea5; --ember-orange: #ff6b21;
+  background: var(--ember-bg); color: var(--ember-text);
+}
+.app-shell:has(.ember-home-hero) :is(.main-shell,.page-content,.sidebar,.topbar,.mobile-nav) {
+  background: var(--ember-bg); color: var(--ember-text); border-color: var(--ember-line);
+}
+.app-shell:has(.ember-home-hero) .sidebar { background: #171717; }
+.app-shell:has(.ember-home-hero) :is(.nav-item,.sidebar-profile,.topbar-signin,.theme-toggle,.notification-trigger,.breadcrumbs,.sidebar-section-label,.brand-lockup) { color: #e9e4dc; }
+.app-shell:has(.ember-home-hero) .nav-item.nav-active { background: #342319; color: #ffab76; }
+.app-shell:has(.ember-home-hero) .nav-active > svg { color: #ff8a43; }
+.app-shell:has(.ember-home-hero) .brand-lockup > .font-display span { color: #ff8540; }
+.app-shell:has(.ember-home-hero) .brand-mark { background: #ff6b21; }
+.app-shell:has(.ember-home-hero) :is(.nav-item:hover,.mobile-active) { background: #30241c; color: #ff9d62; }
+.app-shell:has(.ember-home-hero) :is(.sidebar-profile,.topbar) { border-color: #38332e; }
+.app-shell:has(.ember-home-hero) :is(.sidebar-profile small,.mobile-nav button,.breadcrumbs) { color: #b5aea5; }
+.app-shell:has(.ember-home-hero) .page-content { padding-top: 28px; }
+.ember-home-hero {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(180px,.8fr);
+  align-items: center; overflow: hidden; background: #261b16; border: 1px solid #56331f;
+  border-radius: 20px; padding: clamp(24px,4vw,54px); column-gap: 14px; row-gap: 22px;
+}
+.ember-home-hero:before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 86% 42%, #713615 0%, #392318 31%, #261b16 64%);
+}
+.ember-hero-copy { position: relative; z-index: 1; }
+.app-shell .ember-kicker { color: #ffad79; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 16px; }
+.ember-hero-copy h1 { color: #fff6e8; font-size: clamp(38px,5.5vw,78px); line-height: .99; letter-spacing: -.065em; font-weight: 900; margin: 0; max-width: 650px; }
+.app-shell .ember-subtitle { color: #e2cbb9; font-size: clamp(15px,1.4vw,19px); line-height: 1.5; max-width: 470px; margin: 18px 0 0; }
+.ember-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.ember-hero-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px; border-radius: 9px; font-weight: 800; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+.ember-hero-actions button:active { transform: scale(.97); }
+.ember-primary { border: 1px solid #ff6b21; background: #ff6b21; color: #211208; }
+.ember-primary:hover { background: #ff8a4c; }
+.ember-secondary { border: 1px solid #8b634a; background: transparent; color: #fff2e5; }
+.ember-secondary:hover { background: #483024; }
+.ember-hero-art { position: relative; display: grid; place-items: center; min-width: 0; align-self: stretch; }
+.ember-character { position: relative; width: min(100%, 285px); height: auto; filter: drop-shadow(0 14px 12px #130b0755); animation: ember-breathe 4s ease-in-out infinite; }
+.ember-orbit { position: absolute; width: 90%; aspect-ratio: 1; border: 1px solid #d47b3944; border-radius: 50%; pointer-events: none; }
+.ember-orbit-two { width: 72%; border-style: dashed; }
+.ember-hero-stats { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid #67402a; padding-top: 15px; }
+.ember-hero-stats button { display: flex; align-items: center; gap: 7px; background: transparent; border: 0; padding: 5px 20px 5px 0; color: #f8e9db; cursor: pointer; }
+.ember-hero-stats button + button { border-left: 1px solid #67402a; padding-left: 20px; }
+.ember-hero-stats svg { color: #ff8b45; }
+.ember-hero-stats strong { font-size: 19px; font-weight: 900; }
+.ember-hero-stats span { font-size: 12px; color: #d8bca8; }
+.app-shell:has(.ember-home-hero) :is(.home-section-heading h2,.home-featured-main strong,.home-empty-challenge strong,.home-community-strip strong) { color: #f5f3eb; }
+.app-shell:has(.ember-home-hero) :is(.home-section-heading .eyebrow,.home-featured-main small,.home-empty-challenge p,.home-community-strip small,.home-week-summary span,.home-week-day > span) { color: #b5aea5; }
+.app-shell:has(.ember-home-hero) :is(.home-week-card,.home-featured-challenge,.home-empty-challenge,.home-community-strip) { background: #1d1d1d; border-color: #36322e; color: #f5f3eb; box-shadow: none; }
+.app-shell:has(.ember-home-hero) :is(.home-inline-link,.home-featured-status) { color: #ff9a60; }
+.app-shell:has(.ember-home-hero) .home-week-summary strong { color: #ff8a43; }
+.app-shell:has(.ember-home-hero) .home-week-day b { background: #302a25; color: #b5aea5; }
+.app-shell:has(.ember-home-hero) .home-week-day b.is-complete { background: #ff6b21; color: #20120a; }
+@keyframes ember-breathe { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+@media (max-width: 700px) {
+  .ember-home-hero { grid-template-columns: minmax(0,1fr) 100px; padding: 20px; gap: 12px; border-radius: 14px; }
+  .ember-hero-copy h1 { font-size: clamp(34px,8vw,52px); }
+  .ember-hero-art { align-self: start; }
+  .ember-hero-actions { grid-column: 1/-1; }
+  .ember-hero-copy { display: contents; }
+  .ember-kicker,.ember-hero-copy h1,.ember-subtitle { grid-column: 1; }
+  .ember-hero-art { grid-column: 2; grid-row: 1/4; }
+  .ember-hero-actions { grid-column: 1/-1; margin-top: 4px; }
+  .ember-hero-stats button { padding-right: 10px; gap: 4px; }
+  .ember-hero-stats button + button { padding-left: 10px; }
+  .ember-hero-stats span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ember-character { animation: none; }
+  .ember-hero-actions button { transition: none; }
+}

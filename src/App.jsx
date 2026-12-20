@@ -1443,7 +1443,7 @@ export default function App() {
         <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
       {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
-        : <div className="empty-state"><span className="empty-icon"><Compass size={23} /></span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
+        : <div className="empty-state"><span className="empty-icon ember-empty-mark">{search.trim() ? <Compass size={23} /> : <Ember mood="focused" />}</span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
     </>
   }
 
@@ -1645,8 +1645,8 @@ export default function App() {
                       key={day.key}
                       className={day.level ? `activity-level-${day.level}` : ''}
                       style={day.level ? { backgroundColor: (theme === 'light'
-                        ? ['#e9ede5', '#9be9a8', '#40c463', '#30a14e', '#216e39']
-                        : ['#26352b', '#0e4429', '#006d32', '#26a641', '#39d353'])[day.level] } : undefined}
+                        ? ['#eee6dc', '#fbd0ae', '#f6a46a', '#df6c2d', '#a84318']
+                        : ['#302a25', '#57301d', '#91431f', '#d65a20', '#ff8a42'])[day.level] } : undefined}
                       title={day.key + (day.sessionCount ? ` · ${day.sessionCount} completed focus sessions` : ' · no activity')}
                       aria-label={day.key + (day.sessionCount ? ` ${day.sessionCount} completed focus sessions` : ' no activity')}
                     />
@@ -1727,7 +1727,7 @@ export default function App() {
         <div className="sidebar-section-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'nav-active' : ''}`} onClick={() => setView(id)}><Icon size={18} strokeWidth={view === id ? 2.4 : 1.9} /><span>{label}</span>{id === 'community' && <i className="nav-indicator" />}</button>)}</nav>
         <div className="sidebar-bottom">
-          <button className={`sidebar-profile ${view === 'settings' ? 'is-active' : ''}`} onClick={() => setView('profile')}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
+          <button className={`sidebar-profile ${view === 'profile' ? 'is-active' : ''}`} onClick={() => setView('profile')}><Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" /><span><strong>{profile.name}</strong><small>Your profile</small></span><ChevronRight size={16} /></button>
         </div>
       </aside>
       <main className="main-shell">
@@ -1783,7 +1783,7 @@ export default function App() {
       <Dialog open={activeSession?.status === 'completed'} onClose={continueSession} title="Session complete!" fullscreen>
         <div className="session-celebration">
           <SessionFireworks />
-          <div className="session-celebration-mark"><CheckCircle2 size={34} /></div>
+          <div className="session-celebration-mark ember-celebration-mark"><Ember mood="celebrating" /></div>
           <p className="dialog-lead">You showed up. That counts.</p>
           <p className="session-completed-duration">{formatStudyTime(Math.max(0, Number(activeSession?.focusedSeconds) || Math.round((activeSession?.endsAt - activeSession?.startedAt) / 1000)))} of focused work</p>
           <div className="checkin-reward">

@@ -84,3 +84,15 @@
 @media (prefers-reduced-motion:reduce) {
   .app-shell :is(button,a) { scroll-behavior:auto; }
 }
+
+/* Character moments are reserved for milestones and first-run states. */
+.app-shell .ember-empty-mark:has(svg[aria-label]) { width:76px; height:76px; background:transparent; border:0; }
+.app-shell .ember-empty-mark > svg[aria-label] { width:76px; height:76px; }
+.app-shell .ember-celebration-mark { width:112px; height:112px; border:0; background:transparent; box-shadow:none; }
+.app-shell .ember-celebration-mark > svg { width:100%; height:100%; }
+.app-shell .sidebar-profile.is-active { color:#ff9a60; }
+@media (max-width:700px) {
+  .app-shell .community-layout { display:block; }
+  .app-shell .study-room-layout { grid-template-columns:minmax(0,1fr); }
+  .app-shell .leaderboard-podium { gap:6px; }
+}

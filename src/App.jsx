@@ -15,6 +15,7 @@ import {
 } from './lib/session'
 import Dialog from './components/Dialog'
 import StudyRoom from './components/StudyRoom'
+import Ember from './components/Ember'
 import PublicProfile from './pages/PublicProfile'
 import { motionDuration, reducedMotion, standardTransition } from './lib/motion'
 import NotFound from './pages/NotFound'
@@ -1338,46 +1339,31 @@ export default function App() {
       : 0
 
     return <>
-      <section className="home-hero">
-        <div className="home-welcome">
-          <p className="date-line">{todayLabel} <span>·</span> YOUR DAY, YOUR PACE</p>
-          <h1 className="font-display">{greeting}, {firstName}<span className="wave">✦</span></h1>
-          <p className="welcome-copy">{profile.checkedInToday ? 'You showed up today. Keep that momentum going.' : 'Make a little time for what matters today.'}</p>
+      <section className="ember-home-hero" aria-label="Your daily momentum">
+        <div className="ember-hero-copy">
+          <p className="ember-kicker">{todayLabel} · DAILY BRIEF</p>
+          <h1>{profile.streak > 0 ? 'Your streak is alive.' : 'Start your streak.'}</h1>
+          <p className="ember-subtitle">{greeting}, {firstName}. {profile.checkedInToday ? 'You showed up today. Keep the fire going.' : 'One focused session can change the shape of your day.'}</p>
+          <div className="ember-hero-actions">
+            <button className="ember-primary" onClick={() => {
+              if (['running', 'paused'].includes(activeSession?.status)) { setTimerOpen(true); return }
+              if (featured && !featured.completed) { startSession(featured); return }
+              focusAction()
+            }}><Zap size={18} fill="currentColor" /> {['running', 'paused'].includes(activeSession?.status) ? 'Return to session' : featured && !featured.completed ? 'Start focus session' : 'Explore challenges'}</button>
+            <button className="ember-secondary" onClick={() => featured ? openChallenge(featured) : setView('challenges')}>{featured ? 'View challenge' : 'Choose a goal'} <ArrowRight size={16}/></button>
+          </div>
         </div>
-        <button className="home-focus-cta" onClick={focusAction}>
-          <span className="home-focus-icon"><Zap size={20} fill="currentColor" /></span>
-          <span className="home-focus-copy">
-            <strong>{['running', 'paused'].includes(activeSession?.status) ? (activeSession.status === 'paused' ? 'Resume your session' : 'Return to your session') : featured ? 'Continue your challenge' : 'Choose your first challenge'}</strong>
-            <small>{['running', 'paused'].includes(activeSession?.status) ? (activeSession.status === 'paused' ? 'Paused · your progress is saved' : formatCountdown(sessionRemainingMs) + ' remaining · your focus is waiting') : featured ? featured.title + ' · pick up where you left off' : 'Set a personal goal and start building your rhythm'}</small>
-          </span>
-          <ArrowRight className="home-focus-arrow" size={19} />
-        </button>
+        <div className="ember-hero-art"><div className="ember-orbit ember-orbit-one"/><div className="ember-orbit ember-orbit-two"/><Ember className="ember-character" mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
+        <div className="ember-hero-stats">
+          <button onClick={() => setView('profile')}><Flame size={19}/><strong>{profile.streak}</strong><span>day streak</span></button>
+          <button onClick={() => setView('profile')}><Zap size={19}/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>total XP</span></button>
+          <button onClick={() => setView('profile')}><ShieldCheck size={19}/><strong>{profile.level || 1}</strong><span>level</span></button>
+        </div>
       </section>
 
       {activeSession && ['running', 'completing'].includes(activeSession.status) && (
         <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
       )}
-
-      <section className="home-stat-grid" aria-label="Your progress at a glance">
-        <button className="home-stat-card home-stat-streak" onClick={() => setView('profile')}>
-          <span className="home-stat-icon"><Flame size={18} /></span>
-          <span className="home-stat-value">{profile.streak}</span>
-          <span className="home-stat-label">DAY STREAK</span>
-          <span className="home-stat-note">{profile.bestStreak ? 'Best: ' + profile.bestStreak + ' days' : 'Build your rhythm'}</span>
-        </button>
-        <button className="home-stat-card home-stat-xp" onClick={() => setView('profile')}>
-          <span className="home-stat-icon"><Zap size={18} /></span>
-          <span className="home-stat-value">{Number(profile.xp || 0).toLocaleString()}</span>
-          <span className="home-stat-label">TOTAL XP</span>
-          <span className="home-stat-note">{Math.max(0, 250 - (Number(profile.xp || 0) % 250))} XP to next level</span>
-        </button>
-        <button className="home-stat-card home-stat-level" onClick={() => setView('profile')}>
-          <span className="home-stat-icon"><ShieldCheck size={18} /></span>
-          <span className="home-stat-value">LV {profile.level || 1}</span>
-          <span className="home-stat-label">YOUR LEVEL</span>
-          <span className="home-stat-note">Keep earning XP</span>
-        </button>
-      </section>
 
       <section className="home-section home-week-section">
         <div className="home-section-heading">

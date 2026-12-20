@@ -96,3 +96,67 @@
   .app-shell .study-room-layout { grid-template-columns:minmax(0,1fr); }
   .app-shell .leaderboard-podium { gap:6px; }
 }
+
+/* Gamified light system. Flat surfaces, tactile controls and a study journey. */
+:root[data-theme="light"] {
+  --canvas:#fffdf7; --ink:#30352f; --muted:#62685f; --border:#e5e5dd;
+  --lime:#ff9600; --orange:#ff9600; --gold:#e9aa00;
+  font-family: 'Nunito', 'Trebuchet MS', sans-serif;
+}
+:root[data-theme="light"] .app-shell :is(.sidebar,.topbar,.mobile-nav) {
+  background:#fff; border-color:#e5e5dd; backdrop-filter:none;
+}
+:root[data-theme="light"] .app-shell :is(.main-shell,.page-content) {background:#fffdf7;color:#30352f}
+:root[data-theme="light"] .app-shell .brand-mark {background:#ff9600}
+:root[data-theme="light"] .app-shell .brand-lockup > .font-display span {color:#d76c00}
+:root[data-theme="light"] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active) {background:#fff0d7;color:#9a4a00;font-weight:800}
+:root[data-theme="light"] .app-shell :is(.nav-active > svg,.mobile-active > svg) {color:#d76c00}
+:root[data-theme="light"] .app-shell .sidebar-streak-card {background:#fff3dd;border:2px solid #f5d8a7}
+:root[data-theme="light"] .app-shell :is(.button-lime,.button-dark,.study-composer button,.study-gallery-controls button,.study-invite-form button) {
+  background:#ff9600;color:#392000;border:1px solid #e18400;border-bottom:4px solid #d67b00;
+  border-radius:14px;font-weight:800;box-shadow:none;min-height:44px;
+}
+:root[data-theme="light"] .app-shell :is(.button-lime,.button-dark,.study-composer button,.study-gallery-controls button,.study-invite-form button):not(:disabled):active {transform:translateY(2px);border-bottom-width:2px}
+:root[data-theme="light"] .app-shell :is(.button-outline,.category-choice,.duration-choice,.icon-btn) {border-radius:14px;border-color:#dedfd5}
+:root[data-theme="light"] .app-shell :is(.category-choice.is-selected,.duration-choice.is-selected) {background:#fff0d7;border-color:#ff9600;color:#783c00}
+:root[data-theme="light"] .app-shell :is(.progress-track > span,.study-progress-track > span) {background:#58b900}
+:root[data-theme="light"] .app-shell .focus-ring-progress {stroke:#ff9600}
+:root[data-theme="light"] .app-shell :is(.challenge-card,.group-card,.feed-card,.profile-section,.profile-summary-card,.study-panel,.study-member-card,.public-profile-section,.leaderboard-card,.dialog-panel,.notification-panel) {
+  background:#fff;border:1px solid #e5e5dd;border-radius:20px;box-shadow:0 3px 0 #e9e6dc;
+}
+:root[data-theme="light"] .app-shell :is(.dialog-panel.dialog-fullscreen) {border-radius:0;box-shadow:none}
+:root[data-theme="light"] .app-shell :is(.font-display,.game-home h1,.game-home strong) {font-family:'Nunito','Trebuchet MS',sans-serif;letter-spacing:-.035em}
+:root[data-theme="light"] .app-shell .game-home {max-width:940px;margin:0 auto 32px}
+.game-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.game-heading p {margin:0 0 4px;color:#62685f;font-weight:700}
+.game-heading h1 {font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0;font-weight:900}
+.game-stats {display:flex;gap:8px;flex-wrap:wrap}
+.game-stats button {display:flex;align-items:center;gap:5px;background:#fff;border:2px solid #e5e5dd;border-radius:14px;padding:8px 12px;font-weight:800;cursor:pointer}
+.game-stats button svg {color:#ed7900}
+.game-stats button span {font-size:12px;color:#62685f}
+.game-path {position:relative;max-width:660px;margin:auto;padding:16px 24px 28px;background:#fff;border:2px solid #e5e5dd;border-radius:24px}
+.game-path-banner {background:#ff9600;color:#392000;border-radius:16px;padding:18px 22px;border-bottom:4px solid #d67b00;display:grid;gap:3px}
+.game-path-banner span {font-size:11px;letter-spacing:.12em;font-weight:900}
+.game-path-banner strong {font-size:25px;font-weight:900}
+.game-path-banner p {margin:0;font-weight:700}
+.game-step {position:relative;display:flex;align-items:center;gap:18px;min-height:106px;padding:12px 8px}
+.game-step:not(:last-child)::after {content:'';position:absolute;left:38px;top:calc(50% + 30px);height:calc(100% - 60px);border-left:3px dashed #e5e5dd;z-index:0}
+.game-node {position:relative;z-index:1;display:grid;place-items:center;flex:0 0 60px;height:60px;border:2px solid #f2d3a0;border-bottom:4px solid #e4bd80;border-radius:50%;background:#fff0d7;color:#a54e00;cursor:pointer}
+.game-step-current .game-node {background:#ff9600;border-color:#e17e00;color:#fff}
+.game-step-copy {display:grid;gap:4px;min-width:0}
+.game-step-copy strong {font-size:18px;font-weight:900}
+.game-step-copy small {color:#62685f;font-size:13px}
+.game-mascot {width:88px;flex:0 0 88px}
+.game-mascot svg {display:block;width:100%;height:auto}
+.game-start {justify-self:start;border:0;border-bottom:4px solid #d67b00;background:#ff9600;color:#392000;border-radius:12px;padding:10px 24px;font-weight:900;cursor:pointer}
+.game-start:active {transform:translateY(2px);border-bottom-width:2px}
+@media(max-width:600px) {
+ .game-path {padding:12px}
+ .game-step {gap:10px;min-height:92px}
+ .game-mascot {width:54px;flex-basis:54px}
+ .game-node {flex-basis:48px;height:48px}
+ .game-step:not(:last-child)::after {left:32px}
+ .game-step-copy strong {font-size:15px}
+ .game-stats button {padding:6px 9px}
+}
+@media(prefers-reduced-motion:reduce) {.game-start:active {transform:none}}

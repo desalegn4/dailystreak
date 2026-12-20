@@ -1,0 +1,40 @@
+/* Ember: warm charcoal, terracotta and apricot across both themes. */
+:root[data-theme="dark"] {
+  --canvas:#211b1a; --ink:#fff3e8; --muted:#c5ada1; --border:#493832;
+  --lime:#ff9a48; --orange:#ff8b3d; --gold:#ffc46b;
+  background:var(--canvas); color:var(--ink);
+}
+:root[data-theme="dark"] :is(body,#root,.app-shell,.main-shell,.page-content,.sidebar,.auth-gate) {background:#211b1a;color:#fff3e8}
+:root[data-theme="dark"] .app-shell :is(.topbar,.mobile-nav,.sidebar) {background:#2b2220;border-color:#493832}
+:root[data-theme="dark"] .app-shell :is(.challenge-card,.group-card,.feed-card,.profile-section,.profile-summary-card,.study-panel,.study-member-card,.public-profile-section,.leaderboard-card,.dialog-panel,.notification-panel,.streak-card,.xp-card,.path-card,.stat-card,.aside-card,.profile-hero,.achievement-card,.session-status-card,.league-hero,.group-summary,.group-note,.create-banner,.auth-gate-card,.toast,.game-path,.game-stats button,.ember-week-card) {
+ background:#302623;border-color:#503c34;color:#fff3e8;box-shadow:none;
+}
+:root[data-theme="dark"] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active,.mobile-more summary.mobile-active) {background:#553326;color:#ffb47c}
+:root[data-theme="dark"] .app-shell :is(.nav-active>svg,.mobile-active>svg,.brand-lockup>.font-display span) {color:#ff9a48}
+:root[data-theme="dark"] .app-shell :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button) {background:#ff974a;color:#321a0d;border-color:#c45c20;border-bottom:4px solid #c45c20}
+:root[data-theme="dark"] .app-shell :is(.game-path-banner,.game-step-current .game-node) {background:#ff974a;color:#321a0d;border-color:#c45c20}
+:root[data-theme="dark"] .app-shell :is(.game-path-banner strong,.game-path-banner p,.game-path-banner span) {color:#321a0d}
+:root[data-theme="dark"] .app-shell :is(.game-node,.game-stats button svg) {color:#ffad70}
+:root[data-theme="dark"] .app-shell .game-node {background:#463027;border-color:#74503c}
+:root[data-theme="dark"] .app-shell .game-step-current .game-node {background:#ff974a;color:#321a0d}
+:root[data-theme="dark"] .app-shell :is(.progress-track>span,.study-progress-track>span) {background:#ff974a}
+:root[data-theme="dark"] .app-shell :is(.focus-ring-progress) {stroke:#ff974a}
+:root[data-theme="dark"] .app-shell :is(.ember-tile-1,.ember-tile-2,.ember-shelf-empty) {background:#392b26;border-color:#624638;color:#fff3e8}
+:root[data-theme="dark"] .app-shell :is(.category-choice.is-selected,.duration-choice.is-selected) {background:#553326;border-color:#ff974a;color:#ffd2af}
+.mobile-more {position:relative;flex:1;min-width:0}
+.mobile-more summary {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;list-style:none;cursor:pointer;border-radius:12px;padding:7px 2px;font-size:12px;font-weight:700;color:var(--muted)}
+.mobile-more summary::-webkit-details-marker {display:none}
+.mobile-more summary.mobile-active {background:#fff0d7;color:#9a4a00}
+.mobile-more-panel {position:absolute;bottom:calc(100% + 12px);right:0;width:210px;background:#fff;border:1px solid #e8d8c9;border-radius:16px;padding:8px;box-shadow:0 8px 24px #38201425;z-index:40}
+.mobile-more-panel button {display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;background:transparent;border-radius:10px;text-align:left;font-weight:700;color:#39291e}
+.mobile-more-panel button svg:last-child {margin-left:auto}
+:root[data-theme="dark"] .mobile-more-panel {background:#302623;border-color:#503c34}
+:root[data-theme="dark"] .mobile-more-panel button {color:#fff3e8}
+@media(max-width:760px) {
+ .app-shell .mobile-nav {overflow:visible;justify-content:space-around}
+ .app-shell .mobile-nav>button {flex:1;min-width:0}
+ .app-shell .mobile-nav>button span {font-size:11px;white-space:nowrap}
+}
+.session-celebration .ember-celebration-mark {width:clamp(120px,26vw,210px);margin:12px auto;animation:ember-cheer .7s ease-out both}
+@keyframes ember-cheer {0%{transform:scale(.65) rotate(-12deg);opacity:0}65%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.session-celebration .ember-celebration-mark{animation:none}}

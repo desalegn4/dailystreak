@@ -6229,3 +6229,22 @@ body { background: var(--canvas); color: var(--ink); }
   .ember-character { animation: none; }
   .ember-hero-actions button { transition: none; }
 }
+
+.ember-shelf { margin: 34px 0; min-width: 0; }
+.ember-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ember-section-head h2 { color: #f5f3eb; font-size: clamp(23px,3vw,32px); font-weight: 900; letter-spacing: -.05em; margin: 0; }
+.ember-section-head button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: #ffab76; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ember-shelf-track { display: flex; gap: 14px; overflow-x: auto; padding: 3px 2px 12px; scroll-snap-type: x mandatory; }
+.ember-shelf-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 210px; min-height: 186px; padding: 16px; border: 1px solid #65402d; border-radius: 12px; background: #34251d; color: #fff3e5; text-align: left; cursor: pointer; scroll-snap-align: start; transition: transform .16s ease, border-color .16s ease; }
+.ember-shelf-tile:hover { transform: translateY(-3px); border-color: #ff8a43; }
+.ember-tile-1 { background: #2e3020; border-color: #555a32; }
+.ember-tile-2 { background: #302526; border-color: #594045; }
+.ember-tile-art { display: grid; place-items: center; width: 54px; height: 54px; background: #ffffff12; border-radius: 10px; font-size: 29px; margin-bottom: 16px; }
+.ember-tile-label { color: #ffb17c; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+.ember-shelf-tile strong { font-size: 18px; line-height: 1.2; margin-top: 4px; }
+.ember-shelf-tile small,.ember-shelf-empty small { color: #c7b9ac; margin-top: 5px; }
+.ember-tile-arrow { position: absolute; top: 16px; right: 16px; color: #ffb17c; }
+.ember-shelf-empty { display: flex; align-items: center; gap: 14px; width: 100%; padding: 20px; background: #1d1d1d; color: #f5f3eb; border: 1px solid #36322e; border-radius: 12px; text-align: left; cursor: pointer; }
+.ember-shelf-empty > svg { color: #ff8a43; flex-shrink: 0; }
+.ember-shelf-empty span { display: grid; flex: 1; }
+@media (prefers-reduced-motion: reduce) { .ember-shelf-tile { transition: none; } .ember-shelf-tile:hover { transform: none; } }

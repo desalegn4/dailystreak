@@ -1,0 +1,17 @@
+
+:root[data-theme] .app-shell .game-path {padding:clamp(14px,3vw,28px)}
+:root[data-theme] .app-shell .game-step-current {margin-top:14px}
+:root[data-theme] .app-shell .game-mascot {background:radial-gradient(ellipse,rgba(255,122,26,.17),transparent 70%);border-radius:50%}
+:root[data-theme] .app-shell .game-stats button:first-child svg {color:var(--lime)}
+:root[data-theme] .app-shell .game-stats button:last-child svg {color:var(--lime)}
+:root[data-theme] .app-shell .game-step-copy {min-width:0;overflow-wrap:anywhere}
+:root[data-theme] .app-shell .game-start {min-height:52px;border-radius:999px;letter-spacing:.04em}
+:root[data-theme] .app-shell .home-week-card {border-radius:22px}
+:root[data-theme] .app-shell .game-path-banner {border-radius:20px}
+@media(max-width:700px){
+ :root[data-theme] .app-shell .mobile-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:2px}
+ :root[data-theme] .app-shell .mobile-nav button {min-width:0;padding:6px 1px;gap:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+ :root[data-theme] .app-shell .mobile-nav button span {font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+ :root[data-theme] .app-shell .mobile-nav button svg {width:20px;height:20px}
+ :root[data-theme] .app-shell .game-heading h1 {font-size:clamp(28px,7vw,42px)}
+}

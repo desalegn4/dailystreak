@@ -1361,10 +1361,6 @@ export default function App() {
               }}>{['running', 'paused'].includes(activeSession?.status) ? 'RETURN' : featured && !featured.completed ? 'START' : 'EXPLORE'}</button>
             </div>
           </div>
-          <div className="game-step"><button className="game-node" onClick={() => setView('challenges')} aria-label="Explore challenges"><Target size={25}/></button><div className="game-step-copy"><strong>Challenges</strong><small>Choose your next goal</small></div></div>
-          <div className="game-step"><button className="game-node" onClick={() => setView('groups')} aria-label="Explore study groups"><Users size={25}/></button><div className="game-step-copy"><strong>Study together</strong><small>Explore your groups</small></div></div>
-          <div className="game-step"><button className="game-node" onClick={() => setView('community')} aria-label="Visit community"><MessageCircle size={25}/></button><div className="game-step-copy"><strong>Community</strong><small>Share a little win</small></div></div>
-          <div className="game-step"><button className="game-node" onClick={() => setView('leaderboard')} aria-label="View leaderboard"><Trophy size={25}/></button><div className="game-step-copy"><strong>Leaderboard</strong><small>See the rankings</small></div></div>
         </div>
       </section>
 
@@ -1778,13 +1774,8 @@ export default function App() {
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {navigation.filter(({ id }) => ['dashboard', 'challenges', 'community'].includes(id)).map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}
-        <details className="mobile-more" key={view}>
-          <summary className={['leaderboard', 'groups', 'profile'].includes(view) ? 'mobile-active' : ''}><Menu size={21}/><span>More</span></summary>
-          <div className="mobile-more-panel">
-            {navigation.filter(({ id }) => ['leaderboard', 'groups'].includes(id)).map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setView(id)}><Icon size={20}/>{label}<ChevronRight size={16}/></button>)}
-            <button onClick={() => setView('profile')}><Settings2 size={20}/>Profile<ChevronRight size={16}/></button>
-          </div>
-        </details>
+        {navigation.filter(({ id }) => ['leaderboard', 'groups'].includes(id)).map(({ id, label, icon: Icon }) => <button key={id} className={view === id ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}
+        <button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={21}/><span>Profile</span></button>
       </nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 

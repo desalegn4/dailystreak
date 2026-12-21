@@ -114,3 +114,64 @@
   :root[data-theme] .app-shell .mobile-nav {height:calc(68px + env(safe-area-inset-bottom,0px))}
   :root[data-theme] .app-shell .mobile-nav button {font-size:11px}
 }
+
+/* Phase 1: canonical global tokens. Legacy aliases remain for existing screens. */
+:root[data-theme] {
+  --color-primary:#58A83B; --color-forest:#214D35; --color-ember:#FFB52E;
+  --color-bg:#F6F7F1; --color-surface:#FFFFFF; --color-raised:#EDF2E9;
+  --color-text:#202820; --color-text-muted:#526052; --color-border:#D5DED1;
+  --color-action-ink:#142512; --color-action-edge:#397C26;
+  --color-error:#A51C36; --color-success:#286C32;
+  --font-ui:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:20px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --shadow-sm:0 2px 6px rgba(20,37,18,.08);
+  --duration-fast:120ms; --duration-normal:200ms; --ease-standard:cubic-bezier(.2,.7,.2,1);
+  --z-dropdown:30; --z-modal:50; --z-toast:60;
+  --bg-canvas:var(--color-bg); --bg-elevated:var(--color-surface); --bg-interactive:var(--color-raised);
+  --text-primary:var(--color-text); --text-secondary:var(--color-text-muted); --text-muted:var(--color-text-muted);
+  --border-subtle:var(--color-border); --accent-primary:var(--color-primary); --accent-ink:var(--color-action-ink);
+  --accent-glow:transparent; --status-success:var(--color-success); --status-warning:var(--color-text-muted); --status-error:var(--color-error);
+  --canvas:var(--bg-canvas); --surface:var(--bg-elevated); --raised:var(--bg-interactive);
+  --ink:var(--text-primary); --muted:var(--text-muted); --border:var(--border-subtle); --line:var(--border-subtle);
+  --lime:var(--color-primary); --orange:var(--color-forest); --gold:var(--color-primary); --purple:var(--color-forest);
+  --ember-surface:var(--bg-elevated); --ember-raised:var(--bg-interactive); --ember-line:var(--border-subtle);
+  --ember-accent:var(--color-ember); --ember-accent-ink:#24180A;
+  font-family:var(--font-ui); color:var(--ink); background:var(--canvas);
+}
+:root[data-theme="dark"] {
+  --color-bg:#171B19; --color-surface:#252C28; --color-raised:#303A33;
+  --color-text:#F2F5EF; --color-text-muted:#B4C0B6; --color-border:#405047;
+  --color-success:#8CCB79; --color-error:#FF9CAA;
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button) {
+  background:var(--color-primary); color:var(--color-action-ink);
+  border:1px solid var(--color-action-edge); box-shadow:0 3px 0 var(--color-action-edge);
+  border-radius:var(--radius-md); font-weight:700;
+  transition:transform var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button):not(:disabled):active {
+  transform:translateY(2px); box-shadow:0 1px 0 var(--color-action-edge);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-outline,.button-ghost) {
+  color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(button,input,textarea,select,a):focus-visible {
+  outline:2px solid var(--color-primary); outline-offset:3px;
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(button:disabled,[aria-disabled="true"]) {opacity:.55; cursor:not-allowed}
+:root[data-theme] :is(.app-shell,.public-home) :is(input,textarea,select) {
+  color:var(--ink); background-color:var(--surface); border-color:var(--border); border-radius:var(--radius-sm);
+}
+:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span) {
+  background:var(--color-primary); transition:width var(--duration-normal) var(--ease-standard);
+}
+@keyframes ds-celebrate { 0%,100%{transform:scale(1)} 45%{transform:scale(1.08)} }
+@keyframes ds-appear { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.ds-celebrate {animation:ds-celebrate 360ms var(--ease-standard)}
+.ds-appear {animation:ds-appear var(--duration-normal) var(--ease-standard)}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme] *, :root[data-theme] *::before, :root[data-theme] *::after {
+    animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;
+  }
+}

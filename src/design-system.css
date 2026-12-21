@@ -1,8 +1,8 @@
 /* Final semantic layer: shared by every screen and both color schemes. */
 :root[data-theme] {
   --bg-canvas:#101016; --bg-elevated:#191922; --bg-interactive:#242430;
-  --text-primary:#f5f3fa; --text-secondary:#d0cbdc; --text-muted:#aaa5ba;
-  --accent-primary:#c4a1ff; --accent-glow:rgba(196,161,255,.16);
+  --text-primary:#f5f3fa; --text-secondary:#d1d6d2; --text-muted:#abb4ad;
+  --accent-primary:#c3ddc9; --accent-glow:rgba(88,204,2,.16);
   --accent-ink:#211039; --border-subtle:#393746;
   --status-success:#83d9ae; --status-warning:#f3c56b; --status-error:#ff9caa;
   --canvas:var(--bg-canvas); --surface:var(--bg-elevated); --raised:var(--bg-interactive);
@@ -22,8 +22,8 @@
 }
 :root[data-theme="light"] {
   color-scheme:light; --bg-canvas:#faf9fd; --bg-elevated:#fff; --bg-interactive:#f0edf6;
-  --text-primary:#211c30; --text-secondary:#494357; --text-muted:#625b70;
-  --accent-primary:#6530b8; --accent-ink:#fff; --accent-glow:rgba(101,48,184,.12);
+  --text-primary:#211c30; --text-secondary:#494357; --text-muted:#5f6c62;
+  --accent-primary:#46a25b; --accent-ink:#fff; --accent-glow:rgba(101,48,184,.12);
   --border-subtle:#d8d3e2; --status-success:#17673e; --status-warning:#805000; --status-error:#a51c36;
 }
 :root[data-theme="dark"] {color-scheme:dark}

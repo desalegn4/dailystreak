@@ -1409,14 +1409,51 @@ export default function App() {
 
   function renderChallenges() {
     const scopedChallenges = filteredChallenges
-    return <>
-      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Set personal goals and track your own progress.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={17} /> Create challenge</button></div>
+    return <section className="challenges-refresh" aria-label="Your challenges">
+      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Set personal goals and track your own progress.</p></div><button className="button-lime challenges-create" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={19} strokeWidth={3} /> Create challenge</button></div>
       <div className="challenge-library-toolbar">
         <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
-      {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+      {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large challenges-list">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
         : <div className="empty-state"><span className="empty-icon ember-empty-mark">{search.trim() ? <Compass size={23} /> : <Ember mood="focused" />}</span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
-    </>
+      <style>{`
+        .challenges-refresh{--ch-ink:#263238;--ch-muted:#53636c;--ch-line:#e0e6e8;--ch-green:#58cc02;--ch-lip:#58a700;--ch-blue:#087eaf;color:var(--ch-ink);background:#fff;min-width:0;width:100%;max-width:100%;box-sizing:border-box;padding:24px 24px 32px;border-radius:20px}
+        .challenges-refresh *, .challenges-refresh *::before,.challenges-refresh *::after{box-sizing:border-box}
+        .challenges-refresh .page-intro-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;min-width:0}
+        .challenges-refresh .page-intro-row>div{min-width:0}
+        .challenges-refresh .eyebrow{color:#397600;font-weight:800;letter-spacing:.09em}
+        .challenges-refresh h1,.challenges-refresh h3{color:var(--ch-ink);overflow-wrap:anywhere}
+        .challenges-refresh .page-intro-row p,.challenges-refresh .challenge-main p{color:var(--ch-muted)}
+        .challenges-refresh .challenges-create{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;width:auto;min-height:52px;padding:10px 22px;border:0;border-bottom:4px solid var(--ch-lip);border-radius:16px;background:var(--ch-green);color:#193900;font-weight:800;font-size:16px;box-shadow:none;transition:transform .12s,border-width .12s}
+        .challenges-refresh .challenges-create:active,.challenges-refresh .session-start-button:active{transform:translateY(3px);border-bottom-width:1px}
+        .challenges-refresh button:focus-visible,.challenges-refresh input:focus-visible{outline:3px solid #1687c2;outline-offset:3px}
+        .challenges-refresh .challenge-library-toolbar{margin:0 0 12px}
+        .challenges-refresh .search-field{display:flex;align-items:center;gap:10px;border:1px solid #b8c5cb;border-radius:16px;background:#f6f8f9;color:#53636c;padding:0 14px;min-height:50px;width:100%;max-width:none}
+        .challenges-refresh .search-field:focus-within{outline:3px solid #1687c2;outline-offset:2px}
+        .challenges-refresh .search-field input{background:transparent;border:0;color:#263238;min-width:0;width:100%;font-size:16px;outline:none;box-shadow:none}
+        .challenges-refresh .challenges-list{display:block;min-width:0}
+        .challenges-refresh .challenge-card{display:block;background:transparent;border:0;border-bottom:1px solid var(--ch-line);border-radius:0;box-shadow:none;padding:22px 0;margin:0;min-width:0;transform:none!important}
+        .challenges-refresh .challenge-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+        .challenges-refresh .challenge-symbol{background:#edf4f7;color:#30596a;border-radius:12px}
+        .challenges-refresh .category-chip,.challenges-refresh .challenge-visibility{background:#eaf2f5;color:#315466;border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+        .challenges-refresh .challenge-visibility{background:#eef0f2;color:#495760}
+        .challenges-refresh .challenge-main{display:block;width:100%;text-align:left;background:none;border:0;padding:0;color:var(--ch-ink)}
+        .challenges-refresh .challenge-main h3{margin:0 0 5px;font-size:22px}
+        .challenges-refresh .challenge-main p{margin:0 0 14px;overflow-wrap:anywhere}
+        .challenges-refresh .challenge-progress-line{display:flex;align-items:center;gap:12px;color:#40515b;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+        .challenges-refresh .progress-track{flex:1;min-width:0;height:12px;background:#e5ebed;border-radius:999px;overflow:hidden}
+        .challenges-refresh .progress-track>span{display:block;height:100%;background:#58cc02;border-radius:999px}
+        .challenges-refresh .challenge-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+        .challenges-refresh .reward-label{color:#397600;font-weight:800;font-variant-numeric:tabular-nums}
+        .challenges-refresh .session-start-button{background:#fff;color:#087eaf;border:1px solid #9ed5eb;border-bottom:4px solid #1899d6;border-radius:12px;font-weight:800;min-height:44px;padding:8px 16px;box-shadow:none;transition:transform .12s,border-width .12s}
+        .challenges-refresh .session-start-button:disabled{opacity:.55}
+        .challenges-refresh .challenge-menu-wrap{margin-left:auto}
+        .challenges-refresh .empty-state{background:transparent;color:var(--ch-ink);border:0;box-shadow:none}
+        @media(max-width:767px){.challenges-refresh{padding:16px 12px 24px;border-radius:14px}.challenges-refresh .page-intro-row{flex-direction:column;align-items:stretch;gap:16px}.challenges-refresh .challenges-create{width:100%}.challenges-refresh .challenge-card{padding:18px 0}.challenges-refresh .challenge-card-footer{flex-wrap:wrap}}
+        @media(min-width:768px) and (max-width:1023px){.challenges-refresh .page-intro-row{flex-wrap:wrap}}
+        @media(prefers-reduced-motion:reduce){.challenges-refresh .challenges-create,.challenges-refresh .session-start-button{transition:none}}
+      `}</style>
+    </section>
   }
 
   function renderCommunity() {

@@ -15,3 +15,5 @@ import './ember-complete.css'
 import './obsidian-theme.css'
 
 import './dashboard-refresh.css'
+
+import './design-system.css'

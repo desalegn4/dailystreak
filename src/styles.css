@@ -541,7 +541,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   --gold: #FFC800;
   --coral: #FF4B4B;
   --purple: #aad7b4;
-  --blue: #3ed460;
+  --blue: #1CB0F6;
 }
 
 .app-shell, .app-shell *:not(svg) { font-family: 'Nunito', sans-serif; }
@@ -554,13 +554,13 @@ button, input, textarea, select { font-family: 'Nunito', sans-serif; }
 button { min-height: 44px; }
 input, textarea, select { min-height: 44px; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 3px solid #3ed460;
+  outline: 3px solid #1CB0F6;
   outline-offset: 3px;
 }
 .search-field input:focus-visible, .comment-form input:focus-visible,
 .field-label input:focus-visible, .field-label textarea:focus-visible,
 .field-label select:focus-visible {
-  outline: 3px solid #3ed460;
+  outline: 3px solid #1CB0F6;
   outline-offset: 2px;
 }
 
@@ -581,7 +581,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   white-space: nowrap;
 }
 .topbar-streak svg { color: #FF9600; }
-.topbar-session-status svg { color: #3ed460; }
+.topbar-session-status svg { color: #1CB0F6; }
 .topbar-level { color: #555; font-weight: 900; font-variant-numeric: tabular-nums; }
 .topbar-level svg { color: #FFC800; }
 
@@ -649,7 +649,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .challenge-purple .progress-track > span,
 .challenge-orange .progress-track > span,
 .challenge-coral .progress-track > span,
-.challenge-gold .progress-track > span { background: #3ed460; }
+.challenge-gold .progress-track > span { background: #1CB0F6; }
 
 .path-heading { align-items: flex-start; }
 .path-nodes {
@@ -770,9 +770,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .brand-mark { background: #58CC02; }
 .brand-lockup > .font-display span, .nav-active > svg { color: #3e9700; }
 .nav-item.nav-active { background: #eaffd9; }
-.week-day.week-today b { border-color: #3ed460; background: #3ed460; }
+.week-day.week-today b { border-color: #1CB0F6; background: #1CB0F6; }
 .week-day.week-done b { border-color: #58CC02; background: #58CC02; }
-.checkin-button-spark { color: #397b48; background: #e8f8ff; }
+.checkin-button-spark { color: #1b6e99; background: #e8f8ff; }
 .challenge-symbol { color: #398400; background: #eaffd9; }
 .challenge-purple .challenge-symbol { color: #50a564; background: #f5e8ff; }
 .challenge-orange .challenge-symbol { color: #a55f00; background: #fff0dc; }
@@ -6122,7 +6122,7 @@ body { background: var(--canvas); color: var(--ink); }
 :root:not([data-theme="dark"]) .app-shell .level-icon,
 :root:not([data-theme="dark"]) .app-shell .xp-coin { background:#F5B900 !important; color:#765600 !important; }
 :root:not([data-theme="dark"]) .app-shell .streak-count { color:#E56A18 !important; }
-:root:not([data-theme="dark"]) .app-shell .week-day.week-done b { background:#27b247; color:white; border-color:#27b247; }
+:root:not([data-theme="dark"]) .app-shell .week-day.week-done b { background:#00A5D9; color:white; border-color:#00A5D9; }
 :root:not([data-theme="dark"]) .app-shell .week-day.week-today b { background:#F5B900; color:#302600; border-color:#F5B900; }
 :root:not([data-theme="dark"]) .app-shell .mobile-nav button.mobile-active,
 :root:not([data-theme="dark"]) .app-shell .nav-item.nav-active {

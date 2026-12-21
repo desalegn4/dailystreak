@@ -1308,134 +1308,103 @@ export default function App() {
   const openedChallenge = activeChallenge ? challenges.find((item) => item.id === activeChallenge.id) || activeChallenge : null
 
   function renderDashboard() {
-    const joined = challenges.filter((item) => item.joined)
-    const featured = joined.find((item) => !item.completed) || joined[0] || null
+    const joined = challenges.filter(item => item.joined)
+    const featured = joined.find(item => !item.completed)
+    const running = ['running', 'paused'].includes(activeSession?.status)
     const weekStart = new Date(clockNow)
     weekStart.setHours(0, 0, 0, 0)
     weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
-    const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const days = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(weekStart)
-      date.setDate(weekStart.getDate() + index)
-      return date
+      date.setDate(weekStart.getDate() + i)
+      const key = getDateKey(date)
+      return { date, key, done: activityDays.includes(key), today: key === todayKey }
     })
-    const activeDaysThisWeek = weekDates.filter((date) => activityDays.includes(getDateKey(date))).length
-    const activeChallenge = activeSession ? challenges.find((item) => item.id === activeSession.challengeId) : null
-    const focusAction = () => {
-      if (['running', 'paused'].includes(activeSession?.status) && activeChallenge) {
-        openChallenge(activeChallenge)
-        return
-      }
-      if (featured) {
-        openChallenge(featured)
-        return
-      }
+    const count = days.filter(day => day.done).length
+    const name = profile.name?.trim().split(/\s+/)[0]
+    const hour = new Date(clockNow).getHours()
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+    const action = () => {
+      if (running) { setTimerOpen(true); return }
+      if (featured) { startSession(featured); return }
       setView('challenges')
     }
-    const firstName = profile.name?.trim().split(/\s+/)[0] || 'there'
-    const greetingHour = new Date(clockNow).getHours()
-    const greeting = greetingHour < 12 ? 'Good morning' : greetingHour < 17 ? 'Good afternoon' : 'Good evening'
-    const progressPercent = featured
-      ? Math.min(100, Math.round((Number(featured.progress) / Math.max(1, Number.parseInt(featured.duration, 10) || 7)) * 100))
-      : 0
-
-    return <>
-      <section className="game-home" aria-label="Your study journey">
-        <div className="game-heading">
-          <div><p>{greeting}, {firstName}!</p><h1>Your study path</h1></div>
-          <div className="game-stats">
-            <button onClick={() => setView('profile')}><Flame size={21} fill="currentColor"/><strong>{profile.streak}</strong><span>streak</span></button>
-            <button onClick={() => setView('profile')}><Zap size={21} fill="currentColor"/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>XP</span></button>
-            <button onClick={() => setView('profile')}><ShieldCheck size={21}/><strong>Lv {profile.level || 1}</strong></button>
-          </div>
+    const level = Number(profile.level || 1)
+    const xp = Number(profile.xp || 0)
+    return <section className="ds-dashboard" aria-label="Dashboard">
+      <div className="ds-stats" aria-label="Your stats">
+        <button onClick={() => setView('profile')} aria-label={`${profile.streak || 0} day streak, view profile`}><Flame className="ds-flame" size={25} fill="currentColor"/><span><strong>{profile.streak || 0}</strong><small>Day streak</small></span></button>
+        <button onClick={() => setView('profile')} aria-label={`${xp} total XP, view profile`}><Zap className="ds-bolt" size={25} fill="currentColor"/><span><strong>{xp.toLocaleString()}</strong><small>Total XP</small></span></button>
+        <button onClick={() => setView('profile')} aria-label={`Level ${level}, view profile`}><Star className="ds-star" size={25} fill="currentColor"/><span><strong>Lv {level}</strong><small>Level</small></span></button>
+      </div>
+      <div className="ds-hero">
+        <div className="ds-ember"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
+        <div className="ds-hero-copy">
+          <p className="ds-kicker">{greeting}{name ? ', ' + name : ''}!</p>
+          <h1>{profile.checkedInToday ? 'You showed up today!' : 'Let’s make today count.'}</h1>
+          <p>{running ? 'Your study session is waiting for you.' : featured ? 'Ready for your next study session?' : 'Choose a challenge to start your journey.'}</p>
+          <button className="ds-primary" onClick={action}>{running ? 'Return to session' : featured ? 'Start study session' : 'Explore challenges'} <ArrowRight size={19}/></button>
         </div>
-        <div className="game-path">
-          <div className="game-path-banner"><span>DAILY JOURNEY</span><strong>Build your momentum</strong><p>One session at a time.</p></div>
-          <div className="game-step game-step-current">
-            <div className="game-node"><Zap size={29} fill="currentColor"/></div>
-            <div className="game-mascot"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
-            <div className="game-step-copy"><strong>{['running', 'paused'].includes(activeSession?.status) ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Choose a challenge'}</strong>
-              <button className="game-start" onClick={() => {
-                if (['running', 'paused'].includes(activeSession?.status)) { setTimerOpen(true); return }
-                if (featured && !featured.completed) { startSession(featured); return }
-                focusAction()
-              }}>{['running', 'paused'].includes(activeSession?.status) ? 'RETURN' : featured && !featured.completed ? 'START' : 'EXPLORE'}</button>
-            </div>
-          </div>
+      </div>
+      <section className="ds-week" aria-labelledby="ds-week-title">
+        <div className="ds-section-head"><h2 id="ds-week-title">This week</h2><span>{count} / 7 active days</span></div>
+        <div className="ds-track" role="progressbar" aria-label="Weekly active days" aria-valuemin={0} aria-valuemax={7} aria-valuenow={count}><span style={{width: (count / 7 * 100) + '%'}}/></div>
+        <div className="ds-days">
+          {days.map(({date, key, done, today}) => <div key={key} className={'ds-day' + (today ? ' ds-today' : '')} aria-label={date.toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'}) + (done ? ', completed' : today ? ', today, not completed' : ', no activity')}>
+            <span>{date.toLocaleDateString('en', {weekday:'short'})}</span><b className={done ? 'ds-done' : ''}>{done ? <Check size={19}/> : today ? <span className="ds-today-dot"/> : '·'}</b>
+          </div>)}
         </div>
       </section>
-
-      {activeSession && ['running', 'completing'].includes(activeSession.status) && (
-        <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
-      )}
-
-      <section className="ember-shelf" aria-label="Continue focusing">
-        <div className="ember-section-head"><h2>Continue focusing</h2><button onClick={() => setView('challenges')}>All challenges <ArrowRight size={15}/></button></div>
-        {joined.length ? <div className="ember-shelf-track">
-          {joined.map((item, index) => <button key={item.id} className={`ember-shelf-tile ember-tile-${index % 3}`} onClick={() => openChallenge(item)}>
-            <span className="ember-tile-art" aria-hidden="true">{item.icon || <Target size={30}/>}</span>
-            <span className="ember-tile-label">{item.completed ? 'COMPLETED' : 'YOUR CHALLENGE'}</span>
-            <strong>{item.title}</strong>
-            <small>{item.progress || 0} days completed</small>
-            <ArrowUpRight className="ember-tile-arrow" size={18}/>
-          </button>)}
-        </div> : <button className="ember-shelf-empty" onClick={() => setView('challenges')}><Target size={23}/><span><strong>Find your first challenge</strong><small>Choose a goal to start building your rhythm.</small></span><ArrowRight size={18}/></button>}
+      {activeSession && ['running', 'completing'].includes(activeSession.status) && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession}/>}
+      <section className="ds-next" aria-labelledby="ds-next-title">
+        <div className="ds-section-head"><h2 id="ds-next-title">Next up</h2><button className="ds-link" onClick={() => setView('challenges')}>All challenges <ArrowRight size={16}/></button></div>
+        <button className="ds-task" onClick={() => featured ? openChallenge(featured) : setView('challenges')}>
+          <span className="ds-task-icon"><Target size={24}/></span>
+          <span className="ds-task-copy"><strong>{featured ? featured.title : 'Find your first challenge'}</strong><small>{featured ? (featured.progress || 0) + ' days completed' : 'Choose a goal to get started'}</small></span>
+          <ChevronRight size={20}/>
+        </button>
       </section>
-
-      <section className="home-section home-week-section">
-        <div className="home-section-heading">
-          <div><span className="eyebrow">CONSISTENCY OVER PERFECTION</span><h2 className="font-display">Your week</h2></div>
-          <button className="home-inline-link" onClick={() => setView('profile')}>Full history <ArrowRight size={14} /></button>
-        </div>
-        <div className="home-week-card">
-          <div className="home-week-summary">
-            <strong>{activeDaysThisWeek}<span>/7</span></strong>
-            <span>active days this week</span>
-          </div>
-          <div className="home-week-days">
-            {weekDates.map((date, index) => {
-              const key = getDateKey(date)
-              const complete = activityDays.includes(key)
-              const today = key === todayKey
-              return <div className="home-week-day" key={key} aria-label={date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + (complete ? ', activity recorded' : ', no activity recorded')}>
-                <span>{['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}</span>
-                <b className={complete ? 'is-complete' : today ? 'is-today' : ''}>{complete ? <Check size={15} /> : today ? <span /> : '·'}</b>
-              </div>
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="home-section home-challenge-section">
-        <div className="home-section-heading">
-          <div><span className="eyebrow">ONE STEP AT A TIME</span><h2 className="font-display">Your next step</h2></div>
-          <button className="home-inline-link" onClick={() => setView('challenges')}>All challenges <ArrowRight size={14} /></button>
-        </div>
-        {featured ? (
-          <button className="home-featured-challenge" onClick={() => openChallenge(featured)}>
-            <span className="home-featured-symbol">{featured.icon || <Target size={21} />}</span>
-            <span className="home-featured-main">
-              <span className="home-featured-status"><i /> {featured.completed ? 'COMPLETED' : 'IN PROGRESS'}</span>
-              <strong>{featured.title}</strong>
-              <small>{featured.detail || 'Keep showing up, one session at a time.'}</small>
-              <span className="home-featured-progress"><i><b style={{ width: progressPercent + '%' }} /></i><small>{featured.progress || 0} of {Number.parseInt(featured.duration, 10) || 7} days</small></span>
-            </span>
-            <span className="home-featured-arrow"><ArrowRight size={18} /></span>
-          </button>
-        ) : (
-          <div className="home-empty-challenge">
-            <span className="home-empty-icon"><Target size={22} /></span>
-            <div><strong>Your next big thing starts here.</strong><p>You haven't joined a challenge yet. Choose one personal goal to begin.</p></div>
-            <button onClick={() => setView('challenges')}>Explore challenges <ArrowRight size={15} /></button>
-          </div>
-        )}
-      </section>
-
-      <section className="home-community-strip">
-        <span className="home-community-icon"><Users size={19} /></span>
-        <span><strong>A little encouragement goes a long way.</strong><small>Share a win or cheer someone on in the community.</small></span>
-        <button onClick={() => setView('community')} aria-label="Visit community"><ArrowRight size={18} /></button>
-      </section>
-    </>
+      <style>{`
+        .ds-dashboard{--ds-ink:#3C3C3C;--ds-muted:#666;--ds-line:#E5E5E5;box-sizing:border-box;width:100%;max-width:920px;margin:0 auto;padding:8px 12px 32px;background:#fff;color:var(--ds-ink);font-family:Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+        .ds-dashboard *{box-sizing:border-box}
+        .ds-dashboard button{font:inherit;cursor:pointer;color:inherit}
+        .ds-dashboard button:focus-visible{outline:3px solid #1477a3;outline-offset:3px}
+        .ds-stats{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ds-line);padding:8px 0 16px;background:#fff;z-index:2}
+        .ds-stats button{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;background:none;border:0;text-align:left;padding:4px}
+        .ds-stats button span,.ds-task-copy{display:flex;flex-direction:column;min-width:0}
+        .ds-stats strong{font-size:clamp(18px,2.2vw,25px);font-weight:800;line-height:1.15}
+        .ds-stats small,.ds-task small{font-size:13px;color:var(--ds-muted);font-weight:600}
+        .ds-flame{color:#e67e00;flex-shrink:0}.ds-bolt{color:#d79500;flex-shrink:0}.ds-star{color:#1CB0F6;flex-shrink:0}
+        .ds-hero{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,56px);padding:clamp(24px,5vw,56px) 0;border-bottom:1px solid var(--ds-line)}
+        .ds-ember{width:clamp(130px,23vw,235px);flex-shrink:0;line-height:0}
+        .ds-ember svg{width:100%;height:auto}
+        .ds-hero-copy{min-width:0;max-width:490px}
+        .ds-dashboard h1,.ds-dashboard h2,.ds-dashboard p{margin:0;color:var(--ds-ink)}
+        .ds-dashboard h1{font-size:clamp(28px,4.1vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:5px 0 10px}
+        .ds-dashboard .ds-kicker{font-size:clamp(15px,1.8vw,20px);font-weight:800}
+        .ds-hero-copy>p:not(.ds-kicker){font-size:clamp(15px,1.7vw,18px);color:var(--ds-muted);line-height:1.5}
+        .ds-dashboard .ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;margin-top:20px;border:0;border-bottom:4px solid #58A700;border-radius:16px;background:#58CC02;color:#173300;font-weight:800;font-size:17px;transition:transform .12s,border-width .12s}
+        .ds-dashboard .ds-primary:active{transform:translateY(3px);border-bottom-width:1px}
+        .ds-week,.ds-next{padding:24px 0;border-bottom:1px solid var(--ds-line)}
+        .ds-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+        .ds-section-head h2{font-size:clamp(22px,2.8vw,30px);font-weight:800;letter-spacing:-.025em}
+        .ds-section-head>span{color:var(--ds-muted);font-size:14px}
+        .ds-track{height:17px;border-radius:20px;background:#E5E5E5;overflow:hidden}
+        .ds-track>span{display:block;height:100%;border-radius:20px;background:#58CC02;box-shadow:inset 0 3px 0 rgba(255,255,255,.25);transition:width .5s ease}
+        .ds-days{display:flex;justify-content:space-between;gap:4px;margin-top:17px}
+        .ds-day{display:flex;flex:1;min-width:0;align-items:center;flex-direction:column;gap:7px;font-size:13px;color:var(--ds-muted)}
+        .ds-day b{display:grid;place-items:center;width:clamp(29px,5vw,42px);aspect-ratio:1;border:2px solid #E5E5E5;border-radius:50%;background:#F7F7F7;color:#777;font-size:20px}
+        .ds-day .ds-done{background:#58CC02;border-color:#58A700;color:#173300}
+        .ds-today b:not(.ds-done){border-color:#1CB0F6;background:#fff}
+        .ds-today-dot{width:8px;height:8px;border-radius:50%;background:#1683b4}
+        .ds-dashboard .ds-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 0;background:none;border:0;color:#126e99;font-weight:800}
+        .ds-dashboard .ds-task{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left;background:#fff;border:0;border-top:1px solid var(--ds-line);border-bottom:1px solid var(--ds-line);padding:12px 4px}
+        .ds-task-icon{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:50%;background:#E8F7FF;color:#126e99}
+        .ds-task-copy{flex:1}.ds-task-copy strong{font-size:18px;font-weight:800}.ds-task>svg{flex-shrink:0}
+        @media(max-width:767px){.ds-dashboard{padding:0 4px 96px}.ds-stats{position:sticky;top:0;padding:8px 0;gap:2px}.ds-stats button{gap:4px;padding:3px 1px}.ds-stats button svg{width:20px;height:20px}.ds-stats small{font-size:11px}.ds-hero{flex-direction:column;gap:8px;text-align:center;padding:20px 0}.ds-ember{width:145px}.ds-dashboard .ds-primary{width:100%}.ds-week,.ds-next{padding:18px 0}.ds-section-head{margin-bottom:10px}.ds-day{font-size:11px}}
+        @media(prefers-reduced-motion:reduce){.ds-dashboard .ds-primary,.ds-track>span{transition:none}}
+      `}</style>
+    </section>
   }
 
   function renderChallenges() {

@@ -103,3 +103,14 @@
 @media (prefers-reduced-motion:reduce) {
   :root[data-theme] :is(.app-shell,.public-home) :is(button,a) {transition:none}
 }
+
+/* Match the mobile navigation switch to the 768px layout breakpoint. */
+@media (min-width:701px) and (max-width:767px) {
+  :root[data-theme] .app-shell .sidebar {display:none}
+  :root[data-theme] .app-shell .main-shell {margin-left:0}
+  :root[data-theme] .app-shell .mobile-nav {height:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:767px) {
+  :root[data-theme] .app-shell .mobile-nav {height:calc(68px + env(safe-area-inset-bottom,0px))}
+  :root[data-theme] .app-shell .mobile-nav button {font-size:11px}
+}

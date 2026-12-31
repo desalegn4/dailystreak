@@ -352,7 +352,21 @@ export default function App() {
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [publicProfileHandle, setPublicProfileHandle] = useState(profileHandleFromPath)
-  const [view, setView] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+  const [view, setViewState] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+  const setView = (next) => {
+    if (next === viewRef.current) return
+    window.history.pushState({ dailyStreakView: next }, '', '/')
+    setViewState(next)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const goBack = () => {
+    if (window.history.state?.dailyStreakView || window.history.state?.dailyStreakProfile) window.history.back()
+    else {
+      window.history.replaceState({ dailyStreakView: 'dashboard' }, '', '/')
+      setPublicProfileHandle('')
+      setViewState('dashboard')
+    }
+  }
   const viewRef = useRef(view)
   viewRef.current = view
   const [profileSocial, setProfileSocial] = useState({ followers: [], followerCount: 0, followingCount: 0 })
@@ -401,13 +415,13 @@ export default function App() {
       const handle = profileHandleFromPath()
       setPublicProfileHandle(handle)
       if (handle) {
-        setView('public-profile')
+        setViewState('public-profile')
       } else if (window.location.pathname === '/') {
         // Restore the in-app screen that was open before visiting a profile.
         // This makes the browser back button behave like normal app navigation.
-        setView(window.history.state?.dailyStreakReturnView || 'dashboard')
+        setViewState(window.history.state?.dailyStreakView || 'dashboard')
       } else {
-        setView('not-found')
+        setViewState('not-found')
       }
     }
     const handleProfileNavigation = (event) => {
@@ -422,7 +436,7 @@ export default function App() {
       if (!handle) return
       event.preventDefault()
       if (destination.pathname !== window.location.pathname) {
-        window.history.pushState({ dailyStreakReturnView: viewRef.current }, '', destination.pathname)
+        window.history.pushState({ dailyStreakProfile: true }, '', destination.pathname)
       }
       setPublicProfileHandle(handle)
       setView('public-profile')
@@ -1738,7 +1752,7 @@ export default function App() {
               </motion.section>}
             </AnimatePresence>
           </div><details className="nav-more"><summary aria-label="More options" title="More options"><MoreHorizontal size={21}/></summary><div className="nav-more-panel"><button onClick={e => { toggleTheme(); e.currentTarget.closest('details').open = false }}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>} {theme === 'dark' ? 'Light mode' : 'Dark mode'}</button><button onClick={e => { setView('profile'); e.currentTarget.closest('details').open = false }}><Settings2 size={18}/> Profile settings</button><button className="nav-signout" onClick={e => { e.currentTarget.closest('details').open = false; handleSignOut() }}><LogIn size={18}/> Sign out</button></div></details></div></header>
-        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={() => setView('groups')} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
+        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={goBack} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} onBack={goBack} onAccount={() => setView('profile')} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id || (id === 'groups' && view === 'study-room') ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}

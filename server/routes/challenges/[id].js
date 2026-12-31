@@ -74,10 +74,10 @@ export default async function handler(req, res) {
       SELECT id FROM focus_sessions
       WHERE challenge_id = ${challengeId}
         AND user_id = ${user.id}
-        AND status = 'active'
+        AND status IN ('active', 'paused')
       LIMIT 1
     `
-    if (activeSession) throw new ApiError(409, 'End your active focus session before deleting this challenge.')
+    if (activeSession) throw new ApiError(409, 'End or abandon your active or paused focus session before deleting this challenge.')
 
     const [deleted] = await sql`
       DELETE FROM challenges

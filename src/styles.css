@@ -6267,3 +6267,18 @@ body { background: var(--canvas); color: var(--ink); }
   .public-home .public-hero .public-ember { width: 100px; height: 100px; }
   .public-home .public-hero .public-progress-card { width: min(100%, 350px); padding: 22px; }
 }
+
+/* Keep the secondary hero action aligned with the primary CTA. */
+.public-home .public-hero .public-hero-actions { display: flex; align-items: center; gap: 24px; }
+.public-home .public-hero .public-hero-actions .public-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 49px; box-sizing: border-box; padding: 0 4px;
+  font-size: 14px; font-weight: 700; line-height: 1.2;
+  text-decoration: none; white-space: nowrap;
+}
+.public-home .public-hero .public-secondary svg { flex: 0 0 auto; }
+.public-home .public-hero .public-secondary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.public-home .public-hero .public-secondary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 390px) {
+  .public-home .public-hero .public-hero-actions { gap: 12px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+}

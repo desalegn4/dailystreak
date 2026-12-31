@@ -1354,6 +1354,7 @@ export default function App() {
           <span className="dashboard-kicker">{hasSession ? 'Current session' : featured && !featured.completed ? 'Next challenge' : 'Get started'}</span>
           <h2>{hasSession ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Start a challenge'}</h2>
           <p>{hasSession ? 'Return to your focus session.' : featured && !featured.completed ? `${featured.progress || 0} of ${Number.parseInt(featured.duration, 10) || 7} days completed` : 'Choose a personal goal to begin.'}</p>
+          {!hasSession && featured && !featured.completed && <div className="dashboard-hero-progress" role="progressbar" aria-label="Challenge progress" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progressPercent}%` }}/></div>}
         </div>
         <div className="dashboard-action-ember" aria-hidden="true"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
         <button className="dashboard-primary" onClick={() => {
@@ -1383,7 +1384,7 @@ export default function App() {
       {joined.length > 0 && <section className="dashboard-challenges">
         <div className="dashboard-section-head"><h2>Your challenges</h2><button onClick={() => setView('challenges')}>View all <ArrowRight size={14}/></button></div>
         {joined.slice(0, 3).map(item => <button className="dashboard-challenge-row" key={item.id} onClick={() => openChallenge(item)}>
-          <Target size={20}/><span><strong>{item.title}</strong><small>{item.completed ? 'Completed' : `${item.progress || 0} days completed`}</small></span><ArrowRight size={16}/>
+          <Target size={20}/><span><strong>{item.title}</strong><small>{item.completed ? 'Completed' : `${item.progress || 0} days completed`}</small><span className="dashboard-row-progress" aria-hidden="true"><span style={{ width: `${item.completed ? 100 : Math.min(100, Math.max(0, Number(item.progress || 0) / Math.max(1, Number.parseInt(item.duration, 10) || 7) * 100))}%` }}/></span></span><ChevronRight size={16}/>
         </button>)}
       </section>}
     </div>

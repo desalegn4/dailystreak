@@ -672,18 +672,12 @@ export default function App() {
 
   useEffect(() => {
     let active = true
-    apiRequest('/api/health')
-      .then(() => apiRequest('/api/auth/me'))
-      .then(async ({ user }) => {
+    const restoreSession = async () => {
+      try {
+        const { user } = await apiRequest('/api/auth/me')
         if (!active) return
-        setBackendStatus('ready')
         if (user) {
-          try {
-            await refreshAccount()
-          } catch (error) {
-            if (active) setAuthError(`Could not load your account: ${error.message}`)
-            return
-          }
+          await refreshAccount()
           if (!active) return
           refreshCommunity().catch((error) => {
             if (active) notify(`Community could not be loaded: ${error.message}`)
@@ -692,16 +686,15 @@ export default function App() {
             if (active) notify(`Leaderboard could not be loaded: ${error.message}`)
           })
         }
-      })
-      .catch((error) => {
+        if (active) setBackendStatus('ready')
+      } catch (error) {
         if (active) {
-          setBackendError(error.message || 'The startup health check failed.')
+          setBackendError(error.message || 'Could not restore your session.')
           setBackendStatus('unavailable')
         }
-      })
-      .finally(() => {
-        if (active) setBackendStatus((current) => current === 'checking' ? 'unavailable' : current)
-      })
+      }
+    }
+    void restoreSession()
     return () => { active = false }
   }, [])
   const openChallenge = async (challenge) => {
@@ -1248,6 +1241,8 @@ export default function App() {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' })
       setSignedIn(false)
+      setAuthScreen('welcome')
+      setAuthError('')
       setProfile(emptyProfile)
       setProfileProgress(null)
       setProfileAvatarData('')
@@ -1662,6 +1657,20 @@ export default function App() {
         </div>)}</div>
       </section>
     </>
+  }
+  if (backendStatus === 'checking' || backendStatus === 'unavailable') {
+    return <main className="public-home" aria-busy={backendStatus === 'checking'}>
+      <section className="public-login-wrap">
+        <div className="auth-gate-card public-login-card">
+          <div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div>
+          {backendStatus === 'checking' ? <p role="status">Restoring your session…</p> : <>
+            <h1 className="font-display">Couldn’t connect</h1>
+            <p role="alert">We couldn’t restore your session. Check your connection and try again.</p>
+            <button className="button-lime button-full" onClick={() => window.location.reload()}>Try again</button>
+          </>}
+        </div>
+      </section>
+    </main>
   }
   if (!signedIn) {
     return <main className="public-home">

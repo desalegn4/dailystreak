@@ -17,3 +17,5 @@ import './obsidian-theme.css'
 import './dashboard-refresh.css'
 
 import './design-system.css'
+
+import './green-ui.css'

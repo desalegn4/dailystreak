@@ -1618,7 +1618,7 @@ export default function App() {
 
       <section className="profile-section profile-activity-section">
         <div className="profile-section-heading">
-          <div><span className="eyebrow">SHOW UP, DAY AFTER DAY</span><h2 className="font-display">Your activity</h2></div>
+          <div><h2 className="font-display">Your activity</h2></div>
           <span className="profile-section-note"><strong>{sessionsThisYear.toLocaleString()} sessions this year</strong></span>
         </div>
         {calendarError
@@ -1668,7 +1668,7 @@ export default function App() {
       </section>
 
       <section className="profile-section">
-        <div className="profile-section-heading"><div><span className="eyebrow">THE TIME YOU'VE INVESTED</span><h2 className="font-display">Your progress</h2></div></div>
+        <div className="profile-section-heading"><div><h2 className="font-display">Your progress</h2></div></div>
         <div className="profile-summary-grid">
           <article className="profile-summary-card">
             <span className="profile-summary-icon"><Clock3 size={19} /></span>
@@ -1687,7 +1687,7 @@ export default function App() {
 
       <section className="profile-section profile-achievements-section">
         <div className="profile-section-heading">
-          <div><span className="eyebrow">MILESTONES YOU'VE REACHED</span><h2 className="font-display">Achievements</h2></div>
+          <div><h2 className="font-display">Achievements</h2></div>
           <span className="profile-section-note">{achievements.filter((badge) => badge.unlocked).length} of {achievements.length} earned</span>
         </div>
         <div className="achievement-grid">{achievements.map((badge) => <div key={badge.key || badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}>

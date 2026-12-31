@@ -14,6 +14,7 @@ import {
   formatCountdown, getDateKey, getRemainingMs,
 } from './lib/session'
 import Dialog from './components/Dialog'
+import ProfileSocialStrip from './components/ProfileSocialStrip'
 import StudyRoom from './components/StudyRoom'
 import Ember from './components/Ember'
 import PublicProfile from './pages/PublicProfile'
@@ -1566,12 +1567,8 @@ export default function App() {
           </span>
         </div>
       </section>
-      <section className="profile-social-summary" aria-label="Following and followers">
-        <div><Users size={17} /><strong>{profileSocial.followerCount}</strong><span>followers</span></div>
-        <div><strong>{profileSocial.followingCount}</strong><span>following</span></div>
-        <div className="profile-social-list"><span>Followers</span><div className="profile-social-people">{[...new Map(profileSocial.followers.map(handle => [handle.replace(/^@/, '').trim().toLowerCase(), handle])).values()].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
-        <div className="profile-social-list"><span>Following</span><div className="profile-social-people">{[...new Map(following.map(handle => [handle.replace(/^@/, '').trim().toLowerCase(), handle])).values()].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
-      </section>
+      <ProfileSocialStrip followers={profileSocial.followers} following={following}
+        followerCount={profileSocial.followerCount} followingCount={profileSocial.followingCount} />
 
       {profileLoading && !profileProgress && <div className="profile-loading"><span className="progress-spinner" /> Loading your progress…</div>}
       {profileError && <div className="profile-error" role="alert">{profileError}<button className="text-button" onClick={() => refreshProfileProgress().catch(() => {})}>Try again <ArrowRight size={14} /></button></div>}

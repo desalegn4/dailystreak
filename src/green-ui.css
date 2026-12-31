@@ -18,3 +18,29 @@
 :root[data-theme] .app-shell :is(.game-node,.mobile-more summary.mobile-active) {background:var(--surface);color:var(--color-forest);border-color:var(--border)}
 :root[data-theme] .app-shell .game-step-current .game-node {background:#58a83b;color:#142514}
 :root[data-theme] .app-shell .game-mascot {background:transparent}
+
+/* Profile: one clear heading and a consistent, readable metric. */
+.app-shell .profile-section .profile-section-heading {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px 16px; flex-wrap:wrap; margin:0; padding:0;
+}
+.app-shell .profile-section .profile-section-heading h2 {
+  margin:0; font-size:clamp(21px,3vw,28px); line-height:1.2;
+  letter-spacing:-.025em; font-weight:750;
+}
+.app-shell .profile-section .profile-section-note,
+.app-shell .profile-section .profile-section-note strong {
+  color:var(--muted); font-size:14px; font-weight:600; line-height:1.4;
+}
+.app-shell .profile-section .profile-summary-label,
+.app-shell .profile-section .profile-summary-caption {
+  text-transform:none; letter-spacing:normal; line-height:1.45;
+}
+@media(max-width:600px) {
+  .app-shell .profile-section .profile-section-heading {
+    flex-direction:column; align-items:flex-start; gap:5px;
+  }
+  .app-shell .profile-section .profile-section-heading h2 {font-size:22px}
+  .app-shell .profile-section .profile-section-note,
+  .app-shell .profile-section .profile-section-note strong {font-size:13px}
+}

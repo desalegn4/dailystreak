@@ -20,7 +20,7 @@ export default async function handler(req, res) {
         const [paused] = await sql`
           UPDATE focus_sessions
           SET status = 'paused', paused_at = now(),
-              paused_remaining_seconds = GREATEST(1, CEIL(EXTRACT(EPOCH FROM (ends_at - now()))::integer)
+              paused_remaining_seconds = GREATEST(1, CEIL(EXTRACT(EPOCH FROM (ends_at - now())))::integer)
           WHERE id = ${sessionId}::uuid AND user_id = ${user.id}
             AND status = 'active' AND ends_at > now()
           RETURNING id, challenge_id AS "challengeId", started_at AS "startedAt", ends_at AS "endsAt",

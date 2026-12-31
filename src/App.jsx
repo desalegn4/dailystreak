@@ -1329,104 +1329,54 @@ export default function App() {
       ? Math.min(100, Math.round((Number(featured.progress) / Math.max(1, Number.parseInt(featured.duration, 10) || 7)) * 100))
       : 0
 
-    return <>
-      <section className="game-home" aria-label="Your study journey">
-        <div className="game-heading">
-          <div><p>{greeting}, {firstName}!</p><h1>Your study path</h1></div>
-          <div className="game-stats">
-            <button onClick={() => setView('profile')}><Flame size={21} fill="currentColor"/><strong>{profile.streak}</strong><span>streak</span></button>
-            <button onClick={() => setView('profile')}><Zap size={21} fill="currentColor"/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>XP</span></button>
-            <button onClick={() => setView('profile')}><ShieldCheck size={21}/><strong>Lv {profile.level || 1}</strong></button>
-          </div>
+    const hasSession = ['running', 'paused'].includes(activeSession?.status)
+    return <div className="dashboard-focus">
+      <header className="dashboard-welcome">
+        <div><p>{greeting}</p><h1>{firstName}</h1></div>
+      </header>
+      <div className="dashboard-metrics" aria-label="Your progress">
+        <button onClick={() => setView('profile')}><Flame size={20}/><strong>{profile.streak || 0}</strong><span>Day streak</span></button>
+        <button onClick={() => setView('profile')}><Zap size={20}/><strong>{Number(profile.xp || 0).toLocaleString()}</strong><span>XP earned</span></button>
+        <button onClick={() => setView('profile')}><ShieldCheck size={20}/><strong>{profile.level || 1}</strong><span>Level</span></button>
+      </div>
+      <section className="dashboard-action" aria-label="Next action">
+        <div className="dashboard-action-copy">
+          <span className="dashboard-kicker">{hasSession ? 'Current session' : featured && !featured.completed ? 'Next challenge' : 'Get started'}</span>
+          <h2>{hasSession ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Start a challenge'}</h2>
+          <p>{hasSession ? 'Return to your focus session.' : featured && !featured.completed ? `${featured.progress || 0} of ${Number.parseInt(featured.duration, 10) || 7} days completed` : 'Choose a personal goal to begin.'}</p>
         </div>
-        <div className="game-path">
-          <div className="game-path-banner"><span>DAILY JOURNEY</span><strong>Build your momentum</strong><p>One session at a time.</p></div>
-          <div className="game-step game-step-current">
-            <div className="game-node"><Zap size={29} fill="currentColor"/></div>
-            <div className="game-mascot"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
-            <div className="game-step-copy"><strong>{['running', 'paused'].includes(activeSession?.status) ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Choose a challenge'}</strong>
-              <button className="game-start" onClick={() => {
-                if (['running', 'paused'].includes(activeSession?.status)) { setTimerOpen(true); return }
-                if (featured && !featured.completed) { startSession(featured); return }
-                focusAction()
-              }}>{['running', 'paused'].includes(activeSession?.status) ? 'RETURN' : featured && !featured.completed ? 'START' : 'EXPLORE'}</button>
-            </div>
-          </div>
-        </div>
+        <div className="dashboard-action-ember" aria-hidden="true"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
+        <button className="dashboard-primary" onClick={() => {
+          if (hasSession) { setTimerOpen(true); return }
+          if (featured && !featured.completed) { startSession(featured); return }
+          focusAction()
+        }}>{hasSession ? 'Resume session' : featured && !featured.completed ? 'Start focus session' : 'Explore challenges'} <ArrowRight size={17}/></button>
       </section>
-
       {activeSession && ['running', 'completing'].includes(activeSession.status) && (
         <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
       )}
-
-      <section className="ember-shelf" aria-label="Continue focusing">
-        <div className="ember-section-head"><h2>Continue focusing</h2><button onClick={() => setView('challenges')}>All challenges <ArrowRight size={15}/></button></div>
-        {joined.length ? <div className="ember-shelf-track">
-          {joined.map((item, index) => <button key={item.id} className={`ember-shelf-tile ember-tile-${index % 3}`} onClick={() => openChallenge(item)}>
-            <span className="ember-tile-art" aria-hidden="true">{item.icon || <Target size={30}/>}</span>
-            <span className="ember-tile-label">{item.completed ? 'COMPLETED' : 'YOUR CHALLENGE'}</span>
-            <strong>{item.title}</strong>
-            <small>{item.progress || 0} days completed</small>
-            <ArrowUpRight className="ember-tile-arrow" size={18}/>
-          </button>)}
-        </div> : <button className="ember-shelf-empty" onClick={() => setView('challenges')}><Target size={23}/><span><strong>Find your first challenge</strong><small>Choose a goal to start building your rhythm.</small></span><ArrowRight size={18}/></button>}
-      </section>
-
-      <section className="home-section home-week-section">
-        <div className="home-section-heading">
-          <div><span className="eyebrow">CONSISTENCY OVER PERFECTION</span><h2 className="font-display">Your week</h2></div>
-          <button className="home-inline-link" onClick={() => setView('profile')}>Full history <ArrowRight size={14} /></button>
-        </div>
-        <div className="home-week-card">
-          <div className="home-week-summary">
-            <strong>{activeDaysThisWeek}<span>/7</span></strong>
-            <span>active days this week</span>
-          </div>
-          <div className="home-week-days">
-            {weekDates.map((date, index) => {
-              const key = getDateKey(date)
-              const complete = activityDays.includes(key)
-              const today = key === todayKey
-              return <div className="home-week-day" key={key} aria-label={date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + (complete ? ', activity recorded' : ', no activity recorded')}>
-                <span>{['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}</span>
-                <b className={complete ? 'is-complete' : today ? 'is-today' : ''}>{complete ? <Check size={15} /> : today ? <span /> : '·'}</b>
-              </div>
-            })}
-          </div>
+      <section className="dashboard-week">
+        <div className="dashboard-section-head"><h2>This week</h2><button onClick={() => setView('profile')}>History <ArrowRight size={14}/></button></div>
+        <div className="dashboard-week-count">{activeDaysThisWeek}/7 <span>active days</span></div>
+        <div className="home-week-days">
+          {weekDates.map((date, index) => {
+            const key = getDateKey(date)
+            const complete = activityDays.includes(key)
+            const today = key === todayKey
+            return <div className="home-week-day" key={key} aria-label={date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) + (complete ? ', activity recorded' : ', no activity recorded')}>
+              <span>{['M', 'T', 'W', 'T', 'F', 'S', 'S'][index]}</span>
+              <b className={complete ? 'is-complete' : today ? 'is-today' : ''}>{complete ? <Check size={15}/> : today ? <span/> : '·'}</b>
+            </div>
+          })}
         </div>
       </section>
-
-      <section className="home-section home-challenge-section">
-        <div className="home-section-heading">
-          <div><span className="eyebrow">ONE STEP AT A TIME</span><h2 className="font-display">Your next step</h2></div>
-          <button className="home-inline-link" onClick={() => setView('challenges')}>All challenges <ArrowRight size={14} /></button>
-        </div>
-        {featured ? (
-          <button className="home-featured-challenge" onClick={() => openChallenge(featured)}>
-            <span className="home-featured-symbol">{featured.icon || <Target size={21} />}</span>
-            <span className="home-featured-main">
-              <span className="home-featured-status"><i /> {featured.completed ? 'COMPLETED' : 'IN PROGRESS'}</span>
-              <strong>{featured.title}</strong>
-              <small>{featured.detail || 'Keep showing up, one session at a time.'}</small>
-              <span className="home-featured-progress"><i><b style={{ width: progressPercent + '%' }} /></i><small>{featured.progress || 0} of {Number.parseInt(featured.duration, 10) || 7} days</small></span>
-            </span>
-            <span className="home-featured-arrow"><ArrowRight size={18} /></span>
-          </button>
-        ) : (
-          <div className="home-empty-challenge">
-            <span className="home-empty-icon"><Target size={22} /></span>
-            <div><strong>Your next big thing starts here.</strong><p>You haven't joined a challenge yet. Choose one personal goal to begin.</p></div>
-            <button onClick={() => setView('challenges')}>Explore challenges <ArrowRight size={15} /></button>
-          </div>
-        )}
-      </section>
-
-      <section className="home-community-strip">
-        <span className="home-community-icon"><Users size={19} /></span>
-        <span><strong>A little encouragement goes a long way.</strong><small>Share a win or cheer someone on in the community.</small></span>
-        <button onClick={() => setView('community')} aria-label="Visit community"><ArrowRight size={18} /></button>
-      </section>
-    </>
+      {joined.length > 0 && <section className="dashboard-challenges">
+        <div className="dashboard-section-head"><h2>Your challenges</h2><button onClick={() => setView('challenges')}>View all <ArrowRight size={14}/></button></div>
+        {joined.slice(0, 3).map(item => <button className="dashboard-challenge-row" key={item.id} onClick={() => openChallenge(item)}>
+          <Target size={20}/><span><strong>{item.title}</strong><small>{item.completed ? 'Completed' : `${item.progress || 0} days completed`}</small></span><ArrowRight size={16}/>
+        </button>)}
+      </section>}
+    </div>
   }
 
   function renderChallenges() {

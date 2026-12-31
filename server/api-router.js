@@ -1,7 +1,8 @@
-import authLogin from './routes/auth/login.js'
+import notifications from './routes/notifications.js'
+import authGoogle from './routes/auth/google.js'
+import authCallback from './routes/auth/callback.js'
 import authLogout from './routes/auth/logout.js'
 import authMe from './routes/auth/me.js'
-import authPassword from './routes/auth/password.js'
 import challenges from './routes/challenges.js'
 import challengeById from './routes/challenges/[id].js'
 import challengeJoin from './routes/challenges/join.js'
@@ -25,10 +26,10 @@ import sessionById from './routes/sessions/[id].js'
 import { sendJson } from './http.js'
 
 const routeHandlers = new Map([
-  ['auth/login', authLogin],
+  ['auth/google', authGoogle],
+  ['auth/callback', authCallback],
   ['auth/logout', authLogout],
   ['auth/me', authMe],
-  ['auth/password', authPassword],
   ['challenges', challenges],
   ['challenges/join', challengeJoin],
   ['community', community],
@@ -36,6 +37,7 @@ const routeHandlers = new Map([
   ['community/likes', communityLikes],
   ['community/actions', communityActions],
   ['health', health],
+  ['notifications', notifications],
   ['groups', groups],
   ['groups/room', groupRoom],
   ['groups/camera', groupCamera],

@@ -26,12 +26,12 @@ export default async function handler(req, res) {
       if (req.query?.calendarOnly === 'true') {
         const activity = await sql`
           SELECT
-            (started_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
+            (completed_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
             COUNT(*)::integer AS session_count
           FROM focus_sessions
           WHERE user_id = ${user.id}
             AND status = 'completed'
-            AND started_at >= now() - interval '366 days'
+            AND completed_at >= now() - interval '366 days'
           GROUP BY 1
           ORDER BY 1
         `
@@ -59,12 +59,12 @@ export default async function handler(req, res) {
       `
       const activity = await sql`
         SELECT
-          (started_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
+          (completed_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
           COUNT(*)::integer AS session_count
         FROM focus_sessions
         WHERE user_id = ${user.id}
           AND status = 'completed'
-          AND started_at >= now() - interval '366 days'
+          AND completed_at >= now() - interval '366 days'
         GROUP BY 1
         ORDER BY 1
       `

@@ -6,7 +6,7 @@ const definitions = [
   { key: 'first-spark', title: 'First Step', icon: '✦', note: 'Complete your first focus session', tone: 'gold' },
   { key: 'week-warrior', title: 'Consistent', icon: '🔥', note: 'Reach a 7-day streak', tone: 'orange' },
   { key: 'focus-keeper', title: 'Focus Keeper', icon: '☀', note: 'Complete 5 focus sessions', tone: 'coral' },
-  { key: 'bookworm', title: 'Bookworm', icon: '▤', note: 'Record 10 reading challenge days', tone: 'purple' },
+  { key: 'bookworm', title: 'Bookworm', icon: '▤', note: 'Complete reading sessions on 10 days', tone: 'purple' },
   { key: 'good-company', title: 'Good Company', icon: '♧', note: 'Join the conversation with a post, like, or comment', tone: 'lime' },
   { key: 'thirty-day-legend', title: 'Dedicated', icon: '◈', note: 'Reach a 30-day streak', tone: 'purple' },
   { key: 'perfect-month', title: 'Perfect month', icon: '✧', note: 'Check in every day of a completed calendar month', tone: 'gold' },
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
 
         UNION ALL
         SELECT 'week-warrior'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 7)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND best_streak >= 7)
 
         UNION ALL
         SELECT 'focus-keeper'
@@ -41,10 +41,10 @@ export default async function handler(req, res) {
         UNION ALL
         SELECT 'bookworm'
         WHERE (
-          SELECT COUNT(DISTINCT cc.checkin_date)
-          FROM challenge_checkins cc
-          JOIN challenges c ON c.id = cc.challenge_id
-          WHERE cc.user_id = ${user.id}::uuid AND c.category = 'Reading'
+          SELECT COUNT(DISTINCT s.completed_at::date)
+          FROM focus_sessions s
+          JOIN challenges c ON c.id = s.challenge_id
+          WHERE s.user_id = ${user.id}::uuid AND s.status = 'completed' AND c.category = 'Reading'
         ) >= 10
 
         UNION ALL
@@ -55,17 +55,19 @@ export default async function handler(req, res) {
 
         UNION ALL
         SELECT 'thirty-day-legend'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 30)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND best_streak >= 30)
 
         UNION ALL
         SELECT 'perfect-month'
-        WHERE (
-          SELECT COUNT(*)
+        WHERE EXISTS (
+          SELECT 1
           FROM daily_checkins
           WHERE user_id = ${user.id}::uuid
-            AND checkin_date >= date_trunc('month', current_date - interval '1 month')::date
             AND checkin_date < date_trunc('month', current_date)::date
-        ) = EXTRACT(day FROM date_trunc('month', current_date) - interval '1 day')::integer
+          GROUP BY date_trunc('month', checkin_date)
+          HAVING COUNT(DISTINCT checkin_date) =
+            EXTRACT(day FROM (date_trunc('month', checkin_date) + interval '1 month - 1 day'))::integer
+        )
 
         UNION ALL
         SELECT 'trailblazer'

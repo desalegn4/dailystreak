@@ -18,10 +18,11 @@ test('Vercel API entrypoints stay within the 12-function plan limit', () => {
 })
 
 const routePaths = [
-  '/api/auth/login',
+  '/api/auth/google',
+  '/api/auth/callback',
+  '/api/notifications',
   '/api/auth/logout',
   '/api/auth/me',
-  '/api/auth/password',
   '/api/challenges',
   '/api/challenges/join',
   '/api/community',
@@ -68,10 +69,10 @@ test('catch-all dispatch preserves query parameters and handler method errors', 
     end(body) { result.body = body },
   }
 
-  await dispatchApiRequest({ method: 'GET', url: '/api/auth/login?from=test', headers: {}, query: { from: 'test' } }, res)
+  await dispatchApiRequest({ method: 'GET', url: '/api/auth/google?from=test', headers: {}, query: { from: 'test' } }, res)
   assert.equal(result.statusCode, 405)
   assert.deepEqual(JSON.parse(result.body), { error: 'Method not allowed.' })
-  assert.equal(result.headers.Allow, 'POST')
+  assert.equal(result.headers.Allow, 'GET')
 
   result.statusCode = null
   result.body = ''

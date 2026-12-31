@@ -39,13 +39,13 @@ export default async function handler(req, res) {
     `
 
     const activity = await sql`
-      SELECT started_at::date::text AS activity_date
+      SELECT completed_at::date::text AS activity_date
       FROM focus_sessions
       WHERE user_id = ${user.id}
         AND status = 'completed'
-        AND started_at >= current_date - 6
-      GROUP BY started_at::date
-      ORDER BY started_at::date
+        AND completed_at >= current_date - 6
+      GROUP BY completed_at::date
+      ORDER BY completed_at::date
     `
 
     sendJson(res, 200, {

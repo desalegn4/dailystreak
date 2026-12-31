@@ -6,7 +6,7 @@ import { getSupabaseAuthConfig, supabaseAuth } from './supabase.js'
 const accessCookie = 'dailystreak_access'
 const refreshCookie = 'dailystreak_refresh'
 
-function getCookie(req, name) {
+export function getCookie(req, name) {
   const cookieHeader = req.headers.cookie || ''
   for (const part of cookieHeader.split(';')) {
     const [key, ...value] = part.trim().split('=')
@@ -76,8 +76,8 @@ export async function syncAuthUser(authUser) {
   } else {
     const id = randomUUID()
     await sql`
-      INSERT INTO app_users (id, name, username, email, auth_provider_id)
-      VALUES (${id}, ${safeName}, ${username}, ${email}, ${authUser.id}::uuid)
+      INSERT INTO app_users (id, name, username, email, auth_provider_id, avatar_url)
+      VALUES (${id}, ${safeName}, ${username}, ${email}, ${authUser.id}::uuid, ${typeof metadata.avatar_url === 'string' && /^https:\/\//.test(metadata.avatar_url) ? metadata.avatar_url : null})
     `
     localUser = { id }
   }
@@ -99,7 +99,7 @@ export async function syncAuthUser(authUser) {
       to_jsonb(u)->>'profile_visibility' AS profile_visibility,
       to_jsonb(u)->>'avatar_url' AS avatar_url,
       p.total_xp AS xp,
-      p.streak,
+      CASE WHEN p.last_checkin_on >= current_date - 1 THEN p.streak ELSE 0 END AS streak,
       p.best_streak,
       p.last_checkin_on::text AS last_checkin_on,
       (p.last_checkin_on = current_date) AS checked_in_today,

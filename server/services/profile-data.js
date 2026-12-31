@@ -64,7 +64,7 @@ export async function getProfileData(req, user) {
     const offset = sessionsPage * 10
     const [statsResult, challengeResult, sessionsResult] = await Promise.all([
       runSection('lifetime stats', () => sql`
-        SELECT p.total_xp AS total_xp, p.streak AS current_streak, p.best_streak AS longest_streak,
+        SELECT p.total_xp AS total_xp, CASE WHEN p.last_checkin_on >= current_date - 1 THEN p.streak ELSE 0 END AS current_streak, p.best_streak AS longest_streak,
           (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
           (SELECT COALESCE(SUM((EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds)), 0)::bigint
              FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,

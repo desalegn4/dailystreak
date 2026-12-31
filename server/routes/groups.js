@@ -109,26 +109,8 @@ export default async function handler(req, res) {
       return
     }
 
-    const [membership] = await sql`SELECT role FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
-    if (!membership) throw new ApiError(404, 'You are not a member of this group.')
-    if (membership.role === 'owner') {
-      const [count] = await sql`SELECT COUNT(*)::integer AS members FROM group_memberships WHERE group_id = ${groupId}::uuid`
-      if (Number(count.members) > 1) {
-        const [nextOwner] = await sql`
-          UPDATE group_memberships SET role = 'owner'
-          WHERE group_id = ${groupId}::uuid AND user_id = (
-            SELECT user_id FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id <> ${user.id}::uuid
-            ORDER BY joined_at ASC LIMIT 1
-          ) RETURNING user_id
-        `
-        if (nextOwner) await sql`UPDATE habit_groups SET created_by = ${nextOwner.user_id} WHERE id = ${groupId}::uuid`
-        await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
-      } else {
-        await sql`DELETE FROM habit_groups WHERE id = ${groupId}::uuid AND created_by = ${user.id}::uuid`
-      }
-    } else {
-      await sql`DELETE FROM group_memberships WHERE group_id = ${groupId}::uuid AND user_id = ${user.id}::uuid`
-    }
+    const [result] = await sql`SELECT leave_study_group(${groupId}::uuid, ${user.id}::uuid) AS left_group`
+    if (!result?.left_group) throw new ApiError(404, 'You are not a member of this group.')
     sendJson(res, 200, { joined: false, groupId })
   } catch (error) {
     if (error.code === '23514') {

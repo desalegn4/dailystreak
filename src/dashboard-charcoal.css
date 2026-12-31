@@ -48,3 +48,45 @@
 @media(max-width:700px) {
   .app-shell:has(.dashboard-focus) .mobile-nav button span {font-size:11px;font-weight:500}
 }
+
+/* Home slate hierarchy and compact navigation. Other screens retain their theme. */
+:root[data-theme="dark"] .app-shell:has(.dashboard-focus) .main-shell {
+  background:#14181F;
+}
+:root[data-theme="dark"] .dashboard-focus {
+  --home-bg:#14181F; --home-surface:#1C212B; --home-line:#232936;
+  background:var(--home-bg);
+}
+:root[data-theme="dark"] .app-shell:has(.dashboard-focus) .topbar {
+  background:rgba(20,24,31,.90); color:#F3F4F6;
+}
+.app-shell:has(.dashboard-focus) .topbar {
+  position:sticky; top:0; z-index:25; height:52px; min-height:52px;
+  box-sizing:border-box; border-bottom:1px solid transparent;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  transition:height 180ms ease,min-height 180ms ease,border-color 180ms ease;
+}
+.app-shell:has(.dashboard-focus) .topbar.home-scrolled {
+  height:44px; min-height:44px; border-bottom-color:#232936;
+}
+.app-shell:has(.dashboard-focus) .topbar :is(.notification-trigger,.nav-more summary) {
+  min-width:40px; min-height:40px; display:inline-flex; align-items:center; justify-content:center;
+}
+.dashboard-focus .dashboard-welcome {transition:opacity 180ms ease}
+.dashboard-focus.home-scrolled .dashboard-welcome {opacity:0}
+.app-shell:has(.dashboard-focus) .page-content {
+  padding-bottom:7rem;
+}
+@media(max-width:767px) {
+  .app-shell:has(.dashboard-focus) .mobile-nav {
+    box-sizing:border-box; left:max(12px,env(safe-area-inset-left,0px));
+    right:max(12px,env(safe-area-inset-right,0px)); width:auto; max-width:540px;
+    margin-inline:auto; transform:none;
+  }
+  .app-shell:has(.dashboard-focus) .page-content {
+    padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px));
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-shell:has(.dashboard-focus) .topbar,.dashboard-focus .dashboard-welcome {transition:none}
+}

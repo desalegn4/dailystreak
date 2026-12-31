@@ -19,3 +19,5 @@ import './dashboard-refresh.css'
 import './design-system.css'
 
 import './green-ui.css'
+
+import './dock-profile.css'

@@ -204,27 +204,24 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
   const progress = Math.min(100, Math.round(challenge.progress / durationDays * 100))
   const isActiveSession = session && session.challengeId === challenge.id
+  const actionLabel = isActiveSession ? 'In session' : challenge.completed ? 'Complete' : challenge.checkedInOn === getDateKey() ? 'Start again' : 'Start'
   return (
-    <motion.article className={`challenge-card challenge-${challenge.color}`} whileHover={reducedMotion ? undefined : { y: -3 }} transition={transition}>
-      <div className="challenge-card-top">
-        <span className="challenge-symbol">{challenge.icon}</span>
-        <span className="category-chip">{challenge.category}</span>
-        <span className="challenge-visibility is-private">PRIVATE</span>
-        {challenge.createdByMe && <div className={`challenge-menu-wrap${menuOpen ? " menu-open" : ""}`}>
-          <button className="challenge-menu-trigger" type="button" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { event.stopPropagation(); setMenuOpen((open) => !open) }}><MoreHorizontal size={20} /></button>
-          {menuOpen && <div className="challenge-menu-popover" role="menu" onClick={(event) => event.stopPropagation()}>
-            <button type="button" role="menuitem" className="challenge-menu-delete" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15} /> Delete challenge</button>
-          </div>}
+    <article className="challenge-flat-row">
+      <div className="challenge-flat-head">
+        <button type="button" className="challenge-flat-title" onClick={() => onOpen(challenge)} aria-label={`View ${challenge.title} details`}>{challenge.title}</button>
+        <button type="button" className="challenge-flat-start" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session)}>{actionLabel}</button>
+        {challenge.createdByMe && <div className="challenge-flat-menu">
+          <button type="button" className="challenge-flat-more" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><MoreHorizontal size={18}/></button>
+          {menuOpen && <div className="challenge-flat-popover" role="menu"><button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15}/> Delete challenge</button></div>}
         </div>}
       </div>
-      <button className="challenge-main" onClick={() => onOpen(challenge)} aria-label={`View ${challenge.title} details`}>
-        <h3 className="font-display">{challenge.title}</h3>
-        <p>{challenge.detail}</p>
-        <div className="challenge-progress-line"><div className="progress-track"><span style={{ width: `${progress}%` }} /></div><span>{challenge.joined ? `${challenge.progress}/${challenge.duration.split(' ')[0]} days` : challenge.duration}</span></div>
-      </button>
+      <div className="challenge-flat-meta"><span>{challenge.category}</span><span>Private</span><span>+{challenge.reward} XP</span></div>
+      <div className="challenge-flat-progress">
+        <div className="challenge-flat-track" role="progressbar" aria-label={`${challenge.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{width: `${progress}%`}} /></div>
+        <span>{challenge.progress}/{durationDays}</span>
+      </div>
       {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
-      <div className="challenge-card-footer"><span className="reward-label"><Sparkles size={14} />+{challenge.reward} XP</span><button className="button-lime session-start-button" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session)}>{isActiveSession ? 'Session in progress' : challenge.completed ? 'Challenge complete' : challenge.checkedInOn === getDateKey() ? 'Start another session' : 'Start session'}</button></div>
-    </motion.article>
+    </article>
   )
 }
 
@@ -1392,14 +1389,14 @@ export default function App() {
 
   function renderChallenges() {
     const scopedChallenges = filteredChallenges
-    return <>
-      <div className="page-intro-row"><div><span className="eyebrow">MAKE SPACE FOR WHAT MATTERS</span><h1 className="font-display">Your challenges</h1><p>Set personal goals and track your own progress.</p></div><button className="button-lime" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={17} /> Create challenge</button></div>
+    return <section className="challenges-flat">
+      
       <div className="challenge-library-toolbar">
         <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
-      {scopedChallenges.length ? <div className="challenge-grid challenge-grid-large">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+      {scopedChallenges.length ? <div className="challenges-flat-list">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
         : <div className="empty-state"><span className="empty-icon ember-empty-mark">{search.trim() ? <Compass size={23} /> : <Ember mood="focused" />}</span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
-    </>
+    </section>
   }
 
   function compactPostTime(value) {
@@ -1740,7 +1737,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> New</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
               {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}

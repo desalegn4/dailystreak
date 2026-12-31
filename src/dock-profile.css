@@ -1,0 +1,113 @@
+/* Visual shell only. Existing navigation destinations and profile data stay intact. */
+:root[data-theme="dark"] {
+  --dock-surface: rgba(24, 30, 25, .94);
+  --dock-active: #304b36;
+  --dock-text: #b6c1b7;
+  --dock-selected: #b5edbc;
+  --dock-line: rgba(218, 235, 219, .16);
+}
+:root[data-theme="light"] {
+  --dock-surface: rgba(249, 251, 247, .95);
+  --dock-active: #e0efdf;
+  --dock-text: #465749;
+  --dock-selected: #225d32;
+  --dock-line: rgba(39, 67, 43, .18);
+}
+@media (max-width: 767px) {
+  :root[data-theme] .app-shell .mobile-nav {
+    position: fixed; top: auto; right: auto; left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: calc(100% - 24px); max-width: 540px;
+    height: auto; min-height: 64px; padding: 5px;
+    display: flex; align-items: stretch; justify-content: space-between;
+    gap: 2px; border: 1px solid var(--dock-line);
+    border-radius: 999px; background: var(--dock-surface);
+    box-shadow: none; backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px); z-index: 30;
+  }
+  :root[data-theme] .app-shell .mobile-nav > button {
+    position: relative; flex: 1 1 0; min-width: 0; width: auto;
+    min-height: 50px; padding: 4px 1px; margin: 0;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--dock-text); box-shadow: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  :root[data-theme] .app-shell .mobile-nav > button.mobile-active {
+    background: var(--dock-active); color: var(--dock-selected);
+  }
+  :root[data-theme] .app-shell .mobile-nav > button.mobile-active > svg {
+    color: var(--dock-selected);
+  }
+  :root[data-theme] .app-shell .mobile-nav > button > span:not(.avatar) {
+    font-size: clamp(8px, 2.35vw, 11px); line-height: 1.2;
+    font-weight: 600; letter-spacing: 0; white-space: nowrap;
+  }
+  :root[data-theme] .app-shell .mobile-nav .avatar {
+    width: 21px; height: 21px; min-width: 21px; border-radius: 50%;
+    font-size: 9px; overflow: hidden; display: inline-flex;
+    align-items: center; justify-content: center;
+  }
+  :root[data-theme] .app-shell .mobile-nav .avatar img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  :root[data-theme] .app-shell .main-shell {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Profile identity, progress and achievements retain their existing content. */
+:root[data-theme] .app-shell .profile-overview {
+  background: transparent; border: 0; box-shadow: none;
+  padding: 24px 12px 18px; text-align: center;
+}
+:root[data-theme] .app-shell .profile-overview-identity {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px; text-align: center;
+}
+:root[data-theme] .app-shell .profile-avatar-wrap {
+  position: relative; width: 100px; height: 100px; flex: 0 0 auto;
+}
+:root[data-theme] .app-shell .profile-avatar-wrap .avatar,
+:root[data-theme] .app-shell .profile-avatar-image {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+}
+:root[data-theme] .app-shell .profile-main h1 { margin: 4px 0; }
+:root[data-theme] .app-shell .profile-main p { margin: 4px 0; color: var(--muted); }
+:root[data-theme] .app-shell .profile-control-row,
+:root[data-theme] .app-shell .profile-header-actions {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 10px;
+}
+:root[data-theme] .app-shell .profile-control-row { margin-top: 16px; }
+:root[data-theme] .app-shell .profile-control-button {
+  min-height: 44px; border-radius: 999px; padding: 8px 18px;
+  background: var(--raised); border: 1px solid var(--line); box-shadow: none;
+}
+:root[data-theme] .app-shell :is(.profile-social-summary,.profile-section) {
+  background: transparent; border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0;
+}
+:root[data-theme] .app-shell .profile-summary-grid {
+  display: flex; flex-direction: column; gap: 0;
+}
+:root[data-theme] .app-shell .profile-summary-card {
+  display: grid; grid-template-columns: 28px 1fr auto;
+  align-items: center; gap: 4px 10px; padding: 14px 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; box-shadow: none;
+}
+:root[data-theme] .app-shell .profile-summary-icon { grid-row: span 2; }
+:root[data-theme] .app-shell .profile-summary-label { grid-column: 2; }
+:root[data-theme] .app-shell .profile-summary-card > strong { grid-column: 3; grid-row: 1; }
+:root[data-theme] .app-shell .profile-summary-caption { grid-column: 2 / 4; }
+:root[data-theme] .app-shell .achievement-grid {
+  display: flex; flex-direction: column; gap: 0;
+}
+:root[data-theme] .app-shell .achievement-card {
+  background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; box-shadow: none; padding: 12px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] .app-shell .mobile-nav > button { transition: none; }
+}

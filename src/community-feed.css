@@ -1,0 +1,108 @@
+/* Community: flat, compact, mobile-first feed. */
+:root[data-theme] .app-shell .page-view:has(.community-heading) {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+:root[data-theme] .app-shell .community-heading { margin: 0 0 14px; padding: 0; }
+:root[data-theme] .app-shell .community-heading h1 {
+  font: 600 22px/1.25 "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: -.02em; margin: 0; color: #F3F4F6;
+}
+:root[data-theme] .app-shell .community-discovery,
+:root[data-theme] .app-shell .community-discovery .people-search-card,
+:root[data-theme] .app-shell .community-layout,
+:root[data-theme] .app-shell .feed-column {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 0; min-width: 0;
+}
+:root[data-theme] .app-shell .community-discovery .people-search-card > summary { display: none; }
+:root[data-theme] .app-shell .community-discovery form {
+  display: flex; align-items: center; height: 40px; gap: 8px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 12px;
+  padding: 0 10px; background: rgba(255,255,255,.035);
+}
+:root[data-theme] .app-shell .community-discovery form input {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+  font: 400 14px/1.4 "Nunito Sans", system-ui, sans-serif; color: #F3F4F6;
+}
+:root[data-theme] .app-shell .community-discovery form button {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  color: #9CA3AF; background: transparent; border: 0;
+}
+:root[data-theme] .app-shell .community-feed-tabs {
+  display: flex; gap: 20px; border: 0; border-bottom: 1px solid rgba(255,255,255,.1);
+  background: transparent; box-shadow: none; border-radius: 0; padding: 0; margin: 10px 0 0;
+}
+:root[data-theme] .app-shell .community-feed-tabs button {
+  position: relative; background: transparent !important; border: 0 !important;
+  border-radius: 0; box-shadow: none; color: #9CA3AF; padding: 12px 4px;
+  font: 500 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+}
+:root[data-theme] .app-shell .community-feed-tabs button.active { color: #F3F4F6; }
+:root[data-theme] .app-shell .community-feed-tabs button.active::after {
+  content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px;
+  background: #58A83B; border-radius: 2px;
+}
+:root[data-theme] .app-shell .community-layout { display: block; margin: 0; }
+:root[data-theme] .app-shell .feed-column { display: block; }
+:root[data-theme] .app-shell .feed-column .feed-card {
+  display: block; border: 0 !important; border-bottom: 1px solid rgba(255,255,255,.1) !important;
+  border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+  margin: 0; padding: 16px 0; color: #F3F4F6; cursor: pointer;
+}
+:root[data-theme] .app-shell .feed-post-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+:root[data-theme] .app-shell .feed-post-head .avatar {
+  width: 36px; height: 36px; min-width: 36px; border-radius: 50%; overflow: hidden;
+}
+:root[data-theme] .app-shell .feed-person { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+:root[data-theme] .app-shell .feed-person > a {
+  color: #F3F4F6 !important; font: 600 15px/1.3 "Nunito Sans", system-ui, sans-serif;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+:root[data-theme] .app-shell .feed-person > span,
+:root[data-theme] .app-shell .feed-person > span a {
+  color: #9CA3AF !important; font: 400 13px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+:root[data-theme] .app-shell .feed-person > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme] .app-shell .feed-post-head .follow-button {
+  flex-shrink: 0; height: 32px; min-height: 32px; padding: 0 12px; border-radius: 999px;
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important;
+  color: #D1D5DB !important; font: 500 13px/1 "Nunito Sans", system-ui, sans-serif;
+}
+:root[data-theme] .app-shell .feed-copy {
+  margin: 0 0 8px; color: #F3F4F6; font: 400 15px/1.45 "Nunito Sans", system-ui, sans-serif;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+:root[data-theme] .app-shell .feed-challenge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; margin: 0 0 8px;
+  border: 0; border-radius: 999px; background: rgba(255,255,255,.07); color: #D1D5DB;
+  font: 500 12px/1.3 "Nunito Sans", system-ui, sans-serif;
+}
+:root[data-theme] .app-shell .feed-highlight-image {
+  display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover;
+  border: 0; border-radius: 12px; background: transparent; margin: 8px 0;
+}
+:root[data-theme] .app-shell .feed-actions {
+  display: flex; align-items: center; gap: 22px; border: 0; padding: 0; margin: 8px 0 0;
+}
+:root[data-theme] .app-shell .feed-actions button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 2px;
+  border: 0; background: transparent; box-shadow: none; color: #9CA3AF;
+  font: 500 13px/1.2 "Nunito Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+:root[data-theme] .app-shell .feed-actions .liked { color: #F87171; }
+:root[data-theme] .app-shell .feed-actions .post-options-wrap { margin-left: auto; }
+:root[data-theme] .app-shell .community-aside { margin-top: 12px; }
+:root[data-theme] .app-shell .community-fab { background: #58A83B !important; }
+@media (max-width: 767px) {
+  :root[data-theme] .app-shell .mobile-nav {
+    left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto; max-width: 540px; margin-inline: auto; box-sizing: border-box;
+    border-radius: 999px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  :root[data-theme] .app-shell .mobile-nav > button { min-width: 0; flex: 1 1 0; }
+  :root[data-theme] .app-shell .mobile-nav > button > span:not(.avatar) {
+    font-size: 11px; font-weight: 500; line-height: 1.1; white-space: nowrap;
+    overflow: visible; letter-spacing: -.03em;
+  }
+}

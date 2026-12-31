@@ -165,3 +165,106 @@
 :root[data-theme] .app-shell .achievement-card > i {
   grid-column: 3; grid-row: 1 / 3; white-space: nowrap; align-self: center;
 }
+
+/* Flat profile rhythm: no nested section surfaces. */
+:root[data-theme] .app-shell .profile-overview,
+:root[data-theme] .app-shell .profile-social-summary,
+:root[data-theme] .app-shell .profile-section {
+  background: transparent !important; border: 0 !important; border-radius: 0;
+  box-shadow: none; margin: 0; padding: 0;
+}
+:root[data-theme] .app-shell .profile-overview { padding: 16px 0 0; }
+:root[data-theme] .app-shell .profile-social-summary,
+:root[data-theme] .app-shell .profile-section { margin-top: 24px; }
+:root[data-theme] .app-shell .profile-social-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+}
+:root[data-theme] .app-shell .profile-social-summary > div:not(.profile-social-list) {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 14px;
+}
+:root[data-theme] .app-shell .profile-social-list {
+  flex: 0 0 100%; display: grid; gap: 8px; padding: 0;
+}
+:root[data-theme] .app-shell .profile-social-people { display: flex; flex-wrap: wrap; gap: 8px; }
+:root[data-theme] .app-shell .profile-social-people a {
+  border-radius: 999px; padding: 5px 10px; background: var(--raised);
+  color: var(--ink); font-size: 12px;
+}
+:root[data-theme] .app-shell .profile-section-heading {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px; margin: 0 0 12px; flex-wrap: wrap;
+}
+:root[data-theme] .app-shell .profile-section-heading h2 { margin: 0; }
+:root[data-theme] .app-shell .profile-summary-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+:root[data-theme] .app-shell .profile-summary-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  min-width: 0; padding: 12px; border: 0; border-radius: 12px;
+  background: var(--raised); box-shadow: none;
+}
+:root[data-theme] .app-shell .profile-summary-card > strong {
+  font-variant-numeric: tabular-nums; font-size: 1.35rem; line-height: 1.2;
+  text-align: left; white-space: normal;
+}
+:root[data-theme] .app-shell .profile-summary-label { font-size: 10px; line-height: 1.3; }
+:root[data-theme] .app-shell .profile-summary-caption { font-size: 11px; line-height: 1.35; }
+:root[data-theme] .app-shell .profile-activity-section .profile-calendar-wrap {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  border: 0 !important; border-radius: 0; background: transparent; padding: 0;
+  box-shadow: none;
+}
+:root[data-theme] .app-shell .profile-calendar-month-labels {
+  font-variant-numeric: tabular-nums; color: var(--muted);
+}
+:root[data-theme] .app-shell .achievement-grid {
+  display: flex; flex-direction: column; gap: 0; width: 100%;
+}
+:root[data-theme] .app-shell .achievement-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center; gap: 12px; min-height: 0; padding: 12px 0;
+  border: 0 !important; border-bottom: 1px solid var(--line) !important;
+  border-radius: 0; background: transparent !important; box-shadow: none;
+}
+:root[data-theme] .app-shell .achievement-card .achievement-icon {
+  grid-column: 1; grid-row: 1; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 12px;
+}
+:root[data-theme] .app-shell .achievement-copy {
+  grid-column: 2; grid-row: 1; min-width: 0; text-align: left;
+  display: flex; flex-direction: column; gap: 3px;
+}
+:root[data-theme] .app-shell .achievement-copy strong { font-size: 14px; line-height: 1.3; }
+:root[data-theme] .app-shell .achievement-copy > span {
+  font-size: 12px; line-height: 1.35; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-theme] .app-shell .achievement-card .achievement-status {
+  grid-column: 3; grid-row: 1; display: inline-flex; align-items: center;
+  gap: 3px; padding: 4px 7px; border-radius: 999px; font-size: 10px;
+  font-style: normal; white-space: nowrap;
+}
+:root[data-theme] .app-shell .achievement-status-locked { color: var(--muted); }
+@media (max-width: 767px) {
+  :root[data-theme] .app-shell .mobile-nav {
+    position: fixed; top: auto; left: 12px; right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto; max-width: 540px; margin-inline: auto; transform: none;
+    box-sizing: border-box; display: flex; align-items: stretch;
+    padding: 5px; gap: 2px; border-radius: 999px;
+    background: var(--dock-surface) !important; border: 1px solid var(--dock-line);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  :root[data-theme] .app-shell .mobile-nav > button {
+    flex: 1 1 0; width: 0; min-width: 0; min-height: 48px; margin: 0;
+    padding: 4px 0; border: 0; border-radius: 999px; gap: 3px;
+  }
+  :root[data-theme] .app-shell .mobile-nav > button > span:not(.avatar) {
+    font-size: clamp(8px, 2.25vw, 11px); letter-spacing: 0; line-height: 1.15;
+  }
+  :root[data-theme] .app-shell .main-shell,
+  :root[data-theme] .app-shell .page-content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}

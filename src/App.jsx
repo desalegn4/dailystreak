@@ -306,7 +306,7 @@ function SessionFireworks() {
 export default function App() {
   const [homeScrolled, setHomeScrolled] = useState(false)
   useEffect(() => {
-    const update = () => setHomeScrolled(window.scrollY > 48)
+    const update = () => setHomeScrolled(previous => previous ? window.scrollY > 24 : window.scrollY > 64)
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)

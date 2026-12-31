@@ -1569,8 +1569,8 @@ export default function App() {
       <section className="profile-social-summary" aria-label="Following and followers">
         <div><Users size={17} /><strong>{profileSocial.followerCount}</strong><span>followers</span></div>
         <div><strong>{profileSocial.followingCount}</strong><span>following</span></div>
-        <div className="profile-social-list"><span>Followers</span><div className="profile-social-people">{[...new Set(profileSocial.followers)].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
-        <div className="profile-social-list"><span>Following</span><div className="profile-social-people">{[...new Set(following)].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
+        <div className="profile-social-list"><span>Followers</span><div className="profile-social-people">{[...new Map(profileSocial.followers.map(handle => [handle.replace(/^@/, '').trim().toLowerCase(), handle])).values()].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
+        <div className="profile-social-list"><span>Following</span><div className="profile-social-people">{[...new Map(following.map(handle => [handle.replace(/^@/, '').trim().toLowerCase(), handle])).values()].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
       </section>
 
       {profileLoading && !profileProgress && <div className="profile-loading"><span className="progress-spinner" /> Loading your progress…</div>}
@@ -1652,8 +1652,8 @@ export default function App() {
         </div>
         <div className="achievement-grid">{achievements.map((badge) => <div key={badge.key || badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}>
           <span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span>
-          <strong>{badge.title}</strong><span>{badge.note}</span>
-          {badge.unlocked && <i><Check size={11} /> Earned</i>}
+          <div className="achievement-copy"><strong>{badge.title}</strong><span title={badge.note}>{badge.note}</span></div>
+          {badge.unlocked ? <i className="achievement-status"><Check size={11} /> Earned</i> : <span className="achievement-status achievement-status-locked" aria-label="Locked"><LockKeyhole size={14} /></span>}
         </div>)}</div>
       </section>
     </>

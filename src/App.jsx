@@ -352,7 +352,7 @@ export default function App() {
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [publicProfileHandle, setPublicProfileHandle] = useState(profileHandleFromPath)
-  const [view, setViewState] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+  const [view, setViewState] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? (window.history.state?.dailyStreakView || 'dashboard') : 'not-found')
   const setView = (next) => {
     if (next === viewRef.current) return
     window.history.pushState({ dailyStreakView: next }, '', '/')

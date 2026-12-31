@@ -6,17 +6,17 @@
   background:var(--color-surface); color:var(--color-forest); border-color:var(--color-primary);
 }
 :root[data-theme="dark"] .app-shell :is(.notification-filter-row .is-active,.category-choice.is-selected,.duration-choice.is-selected,.leader-tabs .selected,.community-feed-tabs .active,.nav-item.nav-active,.mobile-nav button.mobile-active) {
-  background:#263d2e; color:#a8d58f; border-color:#58a83b;
+  background:#263d2e; color:#a8d58f; border-color:#1ED760;
 }
 :root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button,.game-path-banner,.game-step-current .game-node) {
-  background:#58a83b; color:#142514; border-color:#397c28;
+  background:#1ED760; color:#142514; border-color:#397c28;
 }
-:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span,.activity-level-1,.activity-level-2,.activity-level-3,.activity-level-4) {background:#58a83b !important}
-:root[data-theme] .app-shell .focus-ring-progress {stroke:#58a83b}
+:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span,.activity-level-1,.activity-level-2,.activity-level-3,.activity-level-4) {background:#1ED760 !important}
+:root[data-theme] .app-shell .focus-ring-progress {stroke:#1ED760}
 :root[data-theme] .app-shell :is(.text-button,.public-profile-back,.public-profile-return,.study-back-button,.study-post-byline a,.feed-person a,.nav-active>svg,.mobile-active>svg,.game-stats button svg) {color:var(--color-primary)}
-:root[data-theme] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#58a83b}
+:root[data-theme] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#1ED760}
 :root[data-theme] .app-shell :is(.game-node,.mobile-more summary.mobile-active) {background:var(--surface);color:var(--color-forest);border-color:var(--border)}
-:root[data-theme] .app-shell .game-step-current .game-node {background:#58a83b;color:#142514}
+:root[data-theme] .app-shell .game-step-current .game-node {background:#1ED760;color:#142514}
 :root[data-theme] .app-shell .game-mascot {background:transparent}
 
 /* Profile: one clear heading and a consistent, readable metric. */
@@ -51,7 +51,7 @@
 .dashboard-focus .dashboard-welcome h1 {margin:0;font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.035em;}
 .dashboard-focus .dashboard-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .dashboard-focus .dashboard-metrics button {display:grid;justify-items:start;gap:4px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:inherit;text-align:left;min-width:0;}
-.dashboard-focus .dashboard-metrics svg {color:#78b85a;}
+.dashboard-focus .dashboard-metrics svg {color:#1ED760;}
 .dashboard-focus .dashboard-metrics strong {font-size:24px;line-height:1.1;}
 .dashboard-focus .dashboard-metrics span {font-size:12px;color:var(--muted);}
 .dashboard-focus .dashboard-action {position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#214d35;color:#f6f7f1;padding:22px;border-radius:20px;overflow:hidden;}
@@ -59,10 +59,10 @@
 .dashboard-focus .dashboard-action h2 {font-size:clamp(23px,4vw,32px);line-height:1.15;margin:6px 0;letter-spacing:-.025em;}
 .dashboard-focus .dashboard-action p {margin:0;color:#d5e5d1;font-size:15px;}
 .dashboard-focus .dashboard-action-ember {width:80px;max-width:22vw;pointer-events:none;}
-.dashboard-focus .dashboard-primary {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;background:#83c65e;color:#142514;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;}
+.dashboard-focus .dashboard-primary {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;background:#1ED760;color:#142514;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;}
 .dashboard-focus .dashboard-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .dashboard-focus .dashboard-section-head h2 {margin:0;font-size:23px;letter-spacing:-.025em;}
-.dashboard-focus .dashboard-section-head button {display:flex;align-items:center;gap:5px;background:none;border:0;color:#80ba61;font-size:14px;font-weight:600;cursor:pointer;}
+.dashboard-focus .dashboard-section-head button {display:flex;align-items:center;gap:5px;background:none;border:0;color:#1ED760;font-size:14px;font-weight:600;cursor:pointer;}
 .dashboard-focus .dashboard-week,.dashboard-focus .dashboard-challenges {display:grid;gap:12px;}
 .dashboard-focus .dashboard-week {border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:18px;}
 .dashboard-focus .dashboard-week-count {font-size:24px;font-weight:700;line-height:1.2;}
@@ -70,7 +70,7 @@
 .dashboard-focus .dashboard-challenge-row {display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;}
 .dashboard-focus .dashboard-challenge-row > span {flex:1;display:grid;gap:3px;min-width:0;}
 .dashboard-focus .dashboard-challenge-row small {color:var(--muted);}
-.dashboard-focus .dashboard-challenge-row > svg:first-child {color:#78b85a;}
+.dashboard-focus .dashboard-challenge-row > svg:first-child {color:#1ED760;}
 @media(max-width:600px) {
  .app-shell .dashboard-focus {gap:18px;padding-top:4px;}
  .dashboard-focus .dashboard-metrics {gap:7px;}
@@ -105,8 +105,8 @@
 .app-shell .community-search-link {display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit}
 .app-shell .community-composer {display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;margin:0 0 18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:inherit;text-align:left;cursor:pointer}
 .app-shell .community-composer > span:not(.avatar) {flex:1}
-.app-shell .community-composer > svg {margin-left:auto;color:var(--color-primary,#58a83b);flex-shrink:0}
-.app-shell .community-composer:hover,.app-shell .community-search-link:hover {border-color:#58a83b}
+.app-shell .community-composer > svg {margin-left:auto;color:var(--color-primary,#1ED760);flex-shrink:0}
+.app-shell .community-composer:hover,.app-shell .community-search-link:hover {border-color:#1ED760}
 .app-shell .community-feed-tabs {margin-bottom:16px}
 .app-shell .people-search-card summary {cursor:pointer;font-weight:650;list-style-position:inside}
 .app-shell .people-search-card[open] summary {margin-bottom:12px}
@@ -124,7 +124,29 @@
 .community-discovery details[open] summary { border-radius: 16px 16px 0 0; }
 .community-discovery details > form { padding: 10px; }
 .community-discovery .people-result-row { padding: 8px 12px; }
-.community-fab { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: #58a83b; color: #fff; box-shadow: 0 5px 18px #214d3540; cursor: pointer; }
-.community-fab:hover { background: #478e30; }
+.community-fab { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: #1ED760; color: #fff; box-shadow: 0 5px 18px #214d3540; cursor: pointer; }
+.community-fab:hover { background: #19b650; }
 .community-fab:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 @media (min-width: 900px) { .community-fab { bottom: 32px; right: 32px; } }
+
+/* Shared brand accent: Spotify green. Keep surfaces, error states and Ember artwork distinct. */
+:root[data-theme] {
+  --brand-green: #1ED760;
+  --brand-green-hover: #19b650;
+  --accent-primary: var(--brand-green);
+  --accent-ink: #102417;
+  --color-primary: var(--brand-green);
+  --lime: var(--brand-green);
+  --ember-accent: var(--brand-green);
+}
+:root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button,.community-fab,.dashboard-primary) {
+  background:var(--brand-green); color:#102417; border-color:var(--brand-green);
+}
+:root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start,.community-fab,.dashboard-primary):hover {
+  background:var(--brand-green-hover);
+}
+:root[data-theme] .app-shell :is(.dashboard-metrics svg,.dashboard-challenge-row > svg:first-child,.dashboard-section-head button,.focus-ring-progress) {color:var(--brand-green)}
+:root[data-theme] .app-shell .focus-ring-progress {stroke:var(--brand-green)}
+:root[data-theme] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active,.community-feed-tabs .active,.leader-tabs .selected) {
+  color:var(--brand-green); border-color:var(--brand-green);
+}

@@ -99,7 +99,7 @@ export async function syncAuthUser(authUser) {
       to_jsonb(u)->>'profile_visibility' AS profile_visibility,
       to_jsonb(u)->>'avatar_url' AS avatar_url,
       p.total_xp AS xp,
-      p.streak,
+      CASE WHEN p.last_checkin_on >= current_date - 1 THEN p.streak ELSE 0 END AS streak,
       p.best_streak,
       p.last_checkin_on::text AS last_checkin_on,
       (p.last_checkin_on = current_date) AS checked_in_today,

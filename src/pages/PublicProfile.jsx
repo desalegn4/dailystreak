@@ -18,7 +18,7 @@ function ProfilePeople({ title, people = [] }) {
   </section>
 }
 
-export default function PublicProfile({ handle }) {
+export default function PublicProfile({ handle, onBack, onAccount }) {
   const [record, setRecord] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -63,7 +63,7 @@ export default function PublicProfile({ handle }) {
   }
 
   if (loading) return <div className="public-profile-state" role="status">Loading profile…</div>
-  if (error && !record) return <section className="public-profile-state" role="alert"><p>{error}</p><a href="/">Return to DailyStreak</a></section>
+  if (error && !record) return <section className="public-profile-state" role="alert"><p>{error}</p><button type="button" onClick={onBack}>Go back</button></section>
   if (!record) return null
 
   const profile = record.profile
@@ -81,7 +81,7 @@ export default function PublicProfile({ handle }) {
   })
 
   return <main className="public-profile-page">
-    <a className="public-profile-back" href="/"><ArrowLeft size={16} /> Back to DailyStreak</a>
+    <button type="button" className="public-profile-back" onClick={onBack}><ArrowLeft size={16} /> Back</button>
     <header className="public-profile-header">
       <div className="public-profile-identity">
         <span className="public-profile-avatar">{profile.avatarUrl ? <img src={profile.avatarUrl} alt={`${profile.name}'s profile`} /> : initials(profile.name)}</span>
@@ -89,7 +89,7 @@ export default function PublicProfile({ handle }) {
       </div>
       <div className="public-profile-actions">
         {record.isSelf
-          ? <a className="button-outline" href="/">Your account</a>
+          ? <button type="button" className="button-outline" onClick={onAccount}>Your account</button>
           : <button className={`button-outline ${record.following ? 'is-following' : ''}`} onClick={toggleFollow} disabled={busy}>
               {busy ? 'Saving…' : record.following ? 'Following' : record.followRequestPending ? 'Requested' : profile.visibility === 'private' ? 'Request to follow' : 'Follow'}
             </button>}
@@ -125,7 +125,7 @@ export default function PublicProfile({ handle }) {
           <ProfilePeople title="Followers" people={record.followers} />
           <ProfilePeople title="Following" people={record.followingPeople} />
         </div>
-        <a className="public-profile-return" href="/"><span>Keep building your own study rhythm</span><ArrowRight size={16} /></a>
+        <button type="button" className="public-profile-return" onClick={onBack}><span>Back to previous page</span><ArrowRight size={16} /></button>
       </>}
   </main>
 }

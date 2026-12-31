@@ -1663,7 +1663,18 @@ export default function App() {
       <section className="public-login-wrap">
         <div className="auth-gate-card public-login-card">
           <div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div>
-          {backendStatus === 'checking' ? <p role="status">Restoring your session…</p> : <>
+          {backendStatus === 'checking' ? <div className="session-restore" role="status" aria-live="polite">
+            <style>{`
+              .session-restore { display:flex; flex-direction:column; align-items:center; gap:8px; padding:24px 0; text-align:center; }
+              .session-restore .session-ember { width:112px; height:112px; animation: session-ember-bob 1.5s ease-in-out infinite; }
+              .session-restore p { margin:0; }
+              @keyframes session-ember-bob { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-7px) rotate(3deg); } }
+              @media (prefers-reduced-motion: reduce) { .session-restore .session-ember { animation:none; } }
+            `}</style>
+            <Ember mood="celebrating" className="session-ember" />
+            <strong>Ember is getting things ready!</strong>
+            <p>Restoring your session…</p>
+          </div> : <>
             <h1 className="font-display">Couldn’t connect</h1>
             <p role="alert">We couldn’t restore your session. Check your connection and try again.</p>
             <button className="button-lime button-full" onClick={() => window.location.reload()}>Try again</button>

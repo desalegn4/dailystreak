@@ -98,3 +98,20 @@
 @media (max-width: 760px) {
   .mobile-nav button span { font-size: 9px; }
 }
+
+/* Community: compact composer, quiet feed navigation and useful sidebar only. */
+.app-shell .community-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.app-shell .community-heading h1 {margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:-.035em;line-height:1.15}
+.app-shell .community-search-link {display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit}
+.app-shell .community-composer {display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;margin:0 0 18px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:inherit;text-align:left;cursor:pointer}
+.app-shell .community-composer > span:not(.avatar) {flex:1}
+.app-shell .community-composer > svg {margin-left:auto;color:var(--color-primary,#58a83b);flex-shrink:0}
+.app-shell .community-composer:hover,.app-shell .community-search-link:hover {border-color:#58a83b}
+.app-shell .community-feed-tabs {margin-bottom:16px}
+.app-shell .people-search-card summary {cursor:pointer;font-weight:650;list-style-position:inside}
+.app-shell .people-search-card[open] summary {margin-bottom:12px}
+.app-shell .community-aside:empty {display:none}
+@media(max-width:700px) {
+ .app-shell .community-heading {margin-bottom:12px}
+ .app-shell .community-composer {padding:10px 12px;margin-bottom:12px}
+}

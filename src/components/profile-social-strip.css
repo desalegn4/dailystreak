@@ -1,0 +1,28 @@
+/* Profile connections only. */
+:root[data-theme] .profile-social-strip {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px; min-width:0; max-width:100%; padding:12px 4px; margin-top:24px;
+}
+.profile-social-strip .social-strip-counts { display:flex; flex-wrap:wrap; gap:8px 16px; min-width:0; }
+.profile-social-strip .social-strip-counts button {
+  border:0; background:transparent; color:var(--muted); padding:6px 0;
+  font:inherit; font-size:14px; cursor:pointer; white-space:nowrap;
+}
+.profile-social-strip .social-strip-counts strong { color:var(--ink); font-variant-numeric:tabular-nums; font-weight:750; }
+.profile-social-strip .social-avatar-stack { display:flex; align-items:center; padding-left:2px; isolation:isolate; }
+.profile-social-strip .social-avatar-stack button { border:0; padding:0; background:transparent; margin-left:-2px; cursor:pointer; }
+.profile-social-strip .social-avatar-stack button + button { margin-left:-8px; }
+.social-avatar { display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; border-radius:50%; border:2px solid var(--canvas, #171b19); background:#385744; color:#e1f1e2; font-size:10px; font-weight:700; overflow:hidden; }
+.social-avatar img { width:100%; height:100%; object-fit:cover; }
+:root[data-theme] .dialog-panel.social-connections-dialog { background:var(--surface, #252c28); color:var(--ink, #f0f4ee); border:1px solid var(--line, #3d4840); padding:20px; box-sizing:border-box; }
+.social-connections-dialog .dialog-header { border-color:var(--line); }
+.social-connections-list { display:grid; gap:0; padding-top:8px; min-width:0; }
+.social-connection-row { display:flex; align-items:center; gap:12px; min-width:0; padding:12px 0; color:inherit; text-decoration:none; border-bottom:1px solid var(--line); }
+.social-connection-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.social-connection-copy strong,.social-connection-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.social-connection-copy small,.social-connections-list p { color:var(--muted); }
+@media(max-width:767px) {
+  .dialog-scrim:has(.social-connections-dialog) { padding:0; display:flex !important; align-items:flex-end; }
+  .dialog-scrim:has(.social-connections-dialog)[style*="display: none"] { display:none !important; }
+  :root[data-theme] .dialog-panel.social-connections-dialog { width:100%; max-width:none; max-height:80dvh; border-radius:22px 22px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+}

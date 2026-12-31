@@ -6248,3 +6248,22 @@ body { background: var(--canvas); color: var(--ink); }
 .ember-shelf-empty > svg { color: #ff8a43; flex-shrink: 0; }
 .ember-shelf-empty span { display: grid; flex: 1; }
 @media (prefers-reduced-motion: reduce) { .ember-shelf-tile { transition: none; } .ember-shelf-tile:hover { transform: none; } }
+
+/* Public landing hero: restrained product preview */
+.public-home .public-hero::before { opacity: .25; }
+.public-home .public-hero .public-hero-copy h1 { margin-top: 0; line-height: 1.02; letter-spacing: -.055em; }
+.public-home .public-hero .public-hero-copy h1 em { font-style: normal; }
+.public-home .public-hero .public-hero-copy > p { max-width: 460px; line-height: 1.65; }
+.public-home .public-hero .public-secondary { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
+.public-home .public-hero .public-hero-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.public-home .public-hero .public-ember { position: relative; inset: auto; transform: none; width: 135px; height: 135px; z-index: 2; margin-bottom: -14px; }
+.public-home .public-hero .public-progress-card { position: relative; inset: auto; transform: none; width: min(100%, 390px); box-sizing: border-box; border-radius: 20px; }
+.public-home .public-hero .public-progress-top { text-transform: none; letter-spacing: .02em; }
+.public-home .public-hero .public-progress-number { margin-top: 18px; }
+.public-home .public-hero .public-week-grid span.day-complete { background: #65D58A; color: #17271B; border-color: #65D58A; }
+.public-home .public-hero .public-week-grid span.day-pending { background: #29372C; color: #B5C0B4; border-color: #526456; }
+@media (max-width: 760px) {
+  .public-home .public-hero .public-hero-art { min-height: 0; margin-top: 24px; }
+  .public-home .public-hero .public-ember { width: 100px; height: 100px; }
+  .public-home .public-hero .public-progress-card { width: min(100%, 350px); padding: 22px; }
+}

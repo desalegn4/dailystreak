@@ -1,0 +1,20 @@
+/* Neutral/green UI accents. Ember artwork retains its original colors. */
+:root[data-theme] .app-shell :is(.notification-empty-icon,.profile-summary-icon,.empty-icon,.group-summary-mark,.study-room-emblem,.study-member-initials) {
+  color:var(--color-primary); background:var(--surface); border-color:var(--border);
+}
+:root[data-theme] .app-shell :is(.notification-filter-row .is-active,.category-choice.is-selected,.duration-choice.is-selected,.leader-tabs .selected,.community-feed-tabs .active,.nav-item.nav-active,.mobile-nav button.mobile-active) {
+  background:var(--color-surface); color:var(--color-forest); border-color:var(--color-primary);
+}
+:root[data-theme="dark"] .app-shell :is(.notification-filter-row .is-active,.category-choice.is-selected,.duration-choice.is-selected,.leader-tabs .selected,.community-feed-tabs .active,.nav-item.nav-active,.mobile-nav button.mobile-active) {
+  background:#263d2e; color:#a8d58f; border-color:#58a83b;
+}
+:root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button,.game-path-banner,.game-step-current .game-node) {
+  background:#58a83b; color:#142514; border-color:#397c28;
+}
+:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span,.activity-level-1,.activity-level-2,.activity-level-3,.activity-level-4) {background:#58a83b !important}
+:root[data-theme] .app-shell .focus-ring-progress {stroke:#58a83b}
+:root[data-theme] .app-shell :is(.text-button,.public-profile-back,.public-profile-return,.study-back-button,.study-post-byline a,.feed-person a,.nav-active>svg,.mobile-active>svg,.game-stats button svg) {color:var(--color-primary)}
+:root[data-theme] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#58a83b}
+:root[data-theme] .app-shell :is(.game-node,.mobile-more summary.mobile-active) {background:var(--surface);color:var(--color-forest);border-color:var(--border)}
+:root[data-theme] .app-shell .game-step-current .game-node {background:#58a83b;color:#142514}
+:root[data-theme] .app-shell .game-mascot {background:transparent}

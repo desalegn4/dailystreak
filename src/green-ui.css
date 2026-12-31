@@ -115,3 +115,16 @@
  .app-shell .community-heading {margin-bottom:12px}
  .app-shell .community-composer {padding:10px 12px;margin-bottom:12px}
 }
+
+/* Community discovery and compose */
+.community-discovery { position: relative; margin: 0 0 18px; }
+.community-discovery .people-search-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.community-discovery summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 12px 16px; border: 1px solid var(--border, #dce3d8); border-radius: 999px; background: var(--surface, #f1f4ed); color: inherit; }
+.community-discovery summary::-webkit-details-marker { display: none; }
+.community-discovery details[open] summary { border-radius: 16px 16px 0 0; }
+.community-discovery details > form { padding: 10px; }
+.community-discovery .people-result-row { padding: 8px 12px; }
+.community-fab { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 20; display: grid; place-items: center; width: 58px; height: 58px; border: 0; border-radius: 50%; background: #58a83b; color: #fff; box-shadow: 0 5px 18px #214d3540; cursor: pointer; }
+.community-fab:hover { background: #478e30; }
+.community-fab:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@media (min-width: 900px) { .community-fab { bottom: 32px; right: 32px; } }

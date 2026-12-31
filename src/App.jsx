@@ -352,7 +352,21 @@ export default function App() {
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [publicProfileHandle, setPublicProfileHandle] = useState(profileHandleFromPath)
-  const [view, setView] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? 'dashboard' : 'not-found')
+  const [view, setViewState] = useState(() => profileHandleFromPath() ? 'public-profile' : window.location.pathname === '/' ? (window.history.state?.dailyStreakView || 'dashboard') : 'not-found')
+  const setView = (next) => {
+    if (next === viewRef.current) return
+    window.history.pushState({ dailyStreakView: next }, '', '/')
+    setViewState(next)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const goBack = () => {
+    if (window.history.state?.dailyStreakView || window.history.state?.dailyStreakProfile) window.history.back()
+    else {
+      window.history.replaceState({ dailyStreakView: 'dashboard' }, '', '/')
+      setPublicProfileHandle('')
+      setViewState('dashboard')
+    }
+  }
   const viewRef = useRef(view)
   viewRef.current = view
   const [profileSocial, setProfileSocial] = useState({ followers: [], followerCount: 0, followingCount: 0 })
@@ -401,13 +415,13 @@ export default function App() {
       const handle = profileHandleFromPath()
       setPublicProfileHandle(handle)
       if (handle) {
-        setView('public-profile')
+        setViewState('public-profile')
       } else if (window.location.pathname === '/') {
         // Restore the in-app screen that was open before visiting a profile.
         // This makes the browser back button behave like normal app navigation.
-        setView(window.history.state?.dailyStreakReturnView || 'dashboard')
+        setViewState(window.history.state?.dailyStreakView || 'dashboard')
       } else {
-        setView('not-found')
+        setViewState('not-found')
       }
     }
     const handleProfileNavigation = (event) => {
@@ -422,7 +436,7 @@ export default function App() {
       if (!handle) return
       event.preventDefault()
       if (destination.pathname !== window.location.pathname) {
-        window.history.pushState({ dailyStreakReturnView: viewRef.current }, '', destination.pathname)
+        window.history.pushState({ dailyStreakProfile: true }, '', destination.pathname)
       }
       setPublicProfileHandle(handle)
       setView('public-profile')
@@ -1402,11 +1416,9 @@ export default function App() {
       }
     }
     return <>
-      <div className="community-heading"><h1 className="font-display">Community</h1><a href="#community-people" className="community-search-link" aria-label="Find people" onClick={() => { const panel = document.getElementById('community-people'); if (panel) panel.open = true }}><Search size={20} /></a></div>
-      <button type="button" className="community-composer" onClick={() => setDialog('share-win')}>
-        <Avatar initials={profile.avatar} src={profile.avatarUrl} alt="Your profile photo" />
-        <span>Share an update with the community…</span><Plus size={19} />
-      </button>
+      <div className="community-heading"><h1 className="font-display">Community</h1></div>
+      <div className="community-discovery"><details id="community-people" className="aside-card people-search-card"><summary aria-label="Search community"><Search size={18}/> <span>Search</span></summary><form onSubmit={searchCommunityPeople}><input value={peopleSearch} onChange={event => setPeopleSearch(event.target.value)} placeholder="Search by name or username…" aria-label="Search community members"/><button type="submit" aria-label="Search people"><Search size={16}/></button></form>{peopleResults.map(person => <div className="people-result-row" key={person.id}><a className="community-profile-avatar-link" href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}><Avatar initials={(person.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={person.avatarUrl} alt={`${person.name} profile photo`} size="small"/></a><span><strong><a href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`}>{person.name}</a></strong><small>{person.handle} · {person.visibility}</small></span><button type="button" className="follow-button" onClick={() => toggleFollow(person.handle)}>{person.following ? 'Following' : person.requestPending ? 'Requested' : outgoingFollowRequests.some(r => r.handle === person.handle) ? 'Requested' : 'Follow'}</button></div>)}{peopleSearch.trim().length >= 2 && peopleResults.length === 0 && <small className="people-search-empty">No matching members found.</small>}</details></div>
+      <button type="button" className="community-fab" aria-label="Create a post" onClick={() => setDialog('share-win')}><Plus size={24} /></button>
       <div className="community-feed-tabs" role="tablist" aria-label="Community feed"><button type="button" role="tab" aria-selected={feedMode === 'for-you'} className={feedMode === 'for-you' ? 'active' : ''} onClick={() => setFeedMode('for-you')}>Explore</button><button type="button" role="tab" aria-selected={feedMode === 'following'} className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')}>Following</button></div>
       <div className="community-layout">
         <div className="feed-column">{posts.map((post) => <article className="feed-card feed-card-interactive" key={post.id} tabIndex={0} aria-label={`Open post by ${post.name} and view comments`} onClick={(event) => { if (event.target.closest('button, input, textarea, form, a, [role="menu"]')) return; openPost(post) }} onKeyDown={(event) => handlePostCardKeyDown(event, post)}>
@@ -1420,7 +1432,7 @@ export default function App() {
         </article>)}{posts.length === 0 && <div className="empty-state"><span className="empty-icon"><Users size={22} /></span><h2 className="font-display">{feedMode === 'following' ? 'Your Following feed is quiet' : 'Your community starts here'}</h2><p>{feedMode === 'following' ? 'Follow people or send a follow request to see their updates here.' : 'Share a win or celebrate a session highlight.'}</p></div>}</div>
         <aside className="community-aside">
           {incomingFollowRequests.length > 0 && <div className="aside-card follow-requests-card"><span className="eyebrow">FOLLOW REQUESTS · {incomingFollowRequests.length}</span>{incomingFollowRequests.map(request => <div className="follow-request-row" key={request.id}><a className="community-profile-avatar-link" href={`/profile/${encodeURIComponent(request.handle.replace(/^@/, ''))}`} aria-label={`Open ${request.name}'s study profile`}><Avatar initials={(request.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={request.avatarUrl} alt={`${request.name} profile photo`} size="small" /></a><span><strong><a href={`/profile/${encodeURIComponent(request.handle.replace(/^@/, ''))}`}>{request.name}</a></strong><small>{request.handle}</small></span><button type="button" aria-label={`Accept ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'accept')}><Check size={15}/></button><button type="button" aria-label={`Decline ${request.name}'s follow request`} onClick={() => respondToFollowRequest(request.id, 'decline')}><X size={15}/></button></div>)}</div>}
-          <details id="community-people" className="aside-card people-search-card"><summary>Find people</summary><form onSubmit={searchCommunityPeople}><input value={peopleSearch} onChange={event => setPeopleSearch(event.target.value)} placeholder="Search username…" aria-label="Search community members"/><button type="submit" aria-label="Search people"><Search size={16}/></button></form>{peopleResults.map(person => <div className="people-result-row" key={person.id}><a className="community-profile-avatar-link" href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}><Avatar initials={(person.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0,2).toUpperCase()} src={person.avatarUrl} alt={`${person.name} profile photo`} size="small"/></a><span><strong><a href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`}>{person.name}</a></strong><small>{person.handle} · {person.visibility}</small></span><button type="button" className="follow-button" onClick={() => toggleFollow(person.handle)}>{person.following ? 'Following' : person.requestPending ? 'Requested' : outgoingFollowRequests.some(r => r.handle === person.handle) ? 'Requested' : 'Follow'}</button></div>)}{peopleSearch.trim().length >= 2 && peopleResults.length === 0 && <small className="people-search-empty">No matching members found.</small>}</details>
+          
           {focusing.length > 0 && <div className="aside-card focus-now-card"><span className="eyebrow">FOCUSING NOW</span>{focusing.map((person) => <div className="focus-person" key={`${person.handle}-${person.endsAt}`}><a className="community-profile-avatar-link" href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`} aria-label={`Open ${person.name}'s study profile`}><Avatar initials={person.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()} src={person.avatarUrl} alt={`${person.name}'s profile photo`} size="small" /></a><span><strong><a href={`/profile/${encodeURIComponent(person.handle.replace(/^@/, ''))}`}>{person.name}</a></strong><small>{person.challenge}</small></span><b className="session-countdown">{formatCountdown(Math.max(0, person.endsAt - clockNow))}</b></div>)}</div>}
 
         </aside>
@@ -1738,11 +1750,10 @@ export default function App() {
               </motion.section>}
             </AnimatePresence>
           </div><details className="nav-more"><summary aria-label="More options" title="More options"><MoreHorizontal size={21}/></summary><div className="nav-more-panel"><button onClick={e => { toggleTheme(); e.currentTarget.closest('details').open = false }}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>} {theme === 'dark' ? 'Light mode' : 'Dark mode'}</button><button onClick={e => { setView('profile'); e.currentTarget.closest('details').open = false }}><Settings2 size={18}/> Profile settings</button><button className="nav-signout" onClick={e => { e.currentTarget.closest('details').open = false; handleSignOut() }}><LogIn size={18}/> Sign out</button></div></details></div></header>
-        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={() => setView('groups')} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
+        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={goBack} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} onBack={goBack} onAccount={() => setView('profile')} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id || (id === 'groups' && view === 'study-room') ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}
-        <button className={view === 'leaderboard' ? 'mobile-active' : ''} onClick={() => setView('leaderboard')}><Trophy size={21}/><span>Leaderboard</span></button>
         <button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={21}/><span>Profile</span></button>
       </nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />

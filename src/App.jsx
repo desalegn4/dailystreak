@@ -343,10 +343,10 @@ export default function App() {
   const [communityCursor, setCommunityCursor] = useState(null)
   const [communityLoadingMore, setCommunityLoadingMore] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
-  const [authScreen, setAuthScreen] = useState('welcome')
+  const [authScreen, setAuthScreen] = useState(() => new URLSearchParams(window.location.search).get('auth') === 'failed' ? 'login' : 'welcome')
   const [backendStatus, setBackendStatus] = useState('checking')
   const [backendError, setBackendError] = useState('')
-  const [authError, setAuthError] = useState('')
+  const [authError, setAuthError] = useState(() => new URLSearchParams(window.location.search).get('auth') === 'failed' ? 'Google sign-in was cancelled or could not be completed. Please try again.' : '')
   const [authSubmitting, setAuthSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [publicProfileHandle, setPublicProfileHandle] = useState(profileHandleFromPath)
@@ -1237,35 +1237,6 @@ export default function App() {
       notify(error.message)
     }
   }
-  const handleAuthSubmit = async (event) => {
-    event.preventDefault()
-    setAuthError('')
-    setAuthSubmitting(true)
-    const form = event.currentTarget
-    try {
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: {
-          email: form.elements.email.value,
-          password: form.elements.password.value,
-        },
-      })
-      await refreshAccount()
-      closeDialog()
-      notify('You’re signed in.')
-      refreshCommunity().catch((error) => {
-        notify(`You’re signed in, but Community could not be loaded: ${error.message}`)
-      })
-      refreshLeaderboard('Weekly').catch((error) => {
-        notify(`You’re signed in, but the leaderboard could not be loaded: ${error.message}`)
-      })
-    } catch (error) {
-      setAuthError(error.message)
-      if (/not configured|not available on this deployment|could not reach/i.test(error.message)) setBackendStatus('unavailable')
-    } finally {
-      setAuthSubmitting(false)
-    }
-  }
   const handleProfileSubmit = async (event) => {
     event.preventDefault()
     setFormError('')
@@ -1608,7 +1579,6 @@ export default function App() {
         <div className="profile-control-row">
           <div className="profile-header-actions">
             <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
-            <button className="button-outline profile-control-button" onClick={() => { setPasswordError(''); setDialog('change-password') }}><LockKeyhole size={15} /> Change password</button>
           </div>
           <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
             {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
@@ -1738,7 +1708,7 @@ export default function App() {
         <section className="public-toolkit"><div className="public-section-heading"><span className="eyebrow">YOUR PERSONAL PROGRESS SPACE</span><h2 className="font-display">Everything you need to keep showing up.</h2><p>A little structure for your goals. A clear view of the work you put in.</p></div><div className="public-toolkit-grid"><article><span className="public-toolkit-icon"><Flame size={19}/></span><h3 className="font-display">Build your streak</h3><p>See your consistency take shape with daily check-ins and a simple weekly rhythm.</p></article><article><span className="public-toolkit-icon"><Zap size={19}/></span><h3 className="font-display">Focus with intention</h3><p>Give your challenge dedicated time with focus sessions you can repeat.</p></article><article><span className="public-toolkit-icon"><BarChart3 size={19}/></span><h3 className="font-display">See your progress</h3><p>Track challenge progress, earn experience, and recognize the effort you put in.</p></article><article><span className="public-toolkit-icon"><Trophy size={19}/></span><h3 className="font-display">Celebrate milestones</h3><p>Use achievements and friendly rankings to make steady progress feel rewarding.</p></article></div></section>
         <section className="public-manifesto"><div><span className="public-kicker">NO PERFECT ROUTINES REQUIRED</span><h2 className="font-display">You don't need a perfect day.<br/><em>You just need to begin.</em></h2><p>Start with one challenge. Give it a little time. Come back tomorrow.</p></div><button className="button-lime public-primary" onClick={() => setAuthScreen('login')}>Enter DailyStreak <ArrowRight size={17}/></button></section>
         <footer className="public-footer"><span>daily<span>streak</span></span><span>Small steps. Real momentum.</span><button onClick={() => setAuthScreen('login')}>Log in <ArrowRight size={14} /></button></footer>
-      </> : <section className="public-login-wrap"><button className="public-back-link" onClick={() => { setAuthScreen('welcome'); setAuthError('') }}>← Back to home</button><div className="auth-gate-card public-login-card"><div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div><span className="eyebrow">GOOD TO HAVE YOU BACK</span><h1 className="font-display">Welcome back.</h1><p>Log in to pick up where you left off. DailyStreak accounts are currently invite-only.</p><form className="form-dialog auth-form" onSubmit={handleAuthSubmit}><label className="field-label">Email address<input name="email" required type="email" autoComplete="email" placeholder="you@example.com" /></label><label className="field-label">Password<input name="password" required type="password" autoComplete="current-password" placeholder="Your password" /></label>{backendStatus === 'checking' && <p className="mock-note">Connecting to your account…</p>}{backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. {backendError || 'Check your connection and try again.'}</p>}{authError && <p className="form-error" role="alert">{authError}</p>}<button className="button-lime button-full" type="submit" disabled={authSubmitting || backendStatus === 'checking'}>{authSubmitting ? 'Please wait…' : 'Log in'} <ArrowRight size={16} /></button></form></div></section>}
+      </> : <section className="public-login-wrap"><button className="public-back-link" onClick={() => { setAuthScreen('welcome'); setAuthError('') }}>← Back to home</button><div className="auth-gate-card public-login-card"><div className="auth-gate-brand"><span className="brand-mark"><span /></span><span className="font-display">daily<span>streak</span></span></div><span className="eyebrow">WELCOME TO DAILYSTREAK</span><h1 className="font-display">Build habits that stick.</h1><p>Stay focused, build discipline, and achieve your goals one day at a time.</p>{backendStatus === 'checking' && <p className="mock-note">Connecting to your account…</p>}{backendStatus === 'unavailable' && <p className="form-error" role="alert">Account service is unavailable. {backendError || 'Check your connection and try again.'}</p>}{authError && <p className="form-error" role="alert">{authError}</p>}<a className="button-lime button-full" href="/api/auth/google"><span aria-hidden="true">G</span> Continue with Google <ArrowRight size={16} /></a></div></section>}
     </main>
   }
 
@@ -1866,10 +1836,6 @@ export default function App() {
 
       <Dialog open={dialog === 'share-win'} onClose={closeDialog} title="Share a little win">
         <form className="form-dialog" onSubmit={shareWin}><p className="dialog-description">Big or small, your progress deserves a moment.</p><label className="field-label">What would you like to share?<textarea name="win" required rows="4" maxLength="220" placeholder="I’m proud that I..." /></label>{formError && <p className="form-error" role="alert">{formError}</p>}<p className="share-privacy"><ShieldCheck size={14} /> Shared with the DailyStreak community</p><button className="button-dark button-full" type="submit"><Send size={16} /> Share with the community</button></form>
-      </Dialog>
-
-      <Dialog open={dialog === 'change-password'} onClose={closeDialog} title="Change your password">
-        <form className="form-dialog" onSubmit={handlePasswordChange}><p className="dialog-description">Choose a new password for your account.</p><label className="field-label">New password<input name="password" type="password" required minLength="8" maxLength="128" autoComplete="new-password" /></label><label className="field-label">Confirm new password<input name="confirmPassword" type="password" required minLength="8" maxLength="128" autoComplete="new-password" /></label>{passwordError && <p className="form-error" role="alert">{passwordError}</p>}<button className="button-lime button-full" type="submit" disabled={passwordSubmitting}>{passwordSubmitting ? 'Saving…' : 'Save new password'}</button></form>
       </Dialog>
 
       <Dialog open={dialog === 'edit-profile'} onClose={closeDialog} title="Your profile">

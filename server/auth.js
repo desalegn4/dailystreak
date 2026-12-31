@@ -6,7 +6,7 @@ import { getSupabaseAuthConfig, supabaseAuth } from './supabase.js'
 const accessCookie = 'dailystreak_access'
 const refreshCookie = 'dailystreak_refresh'
 
-function getCookie(req, name) {
+export function getCookie(req, name) {
   const cookieHeader = req.headers.cookie || ''
   for (const part of cookieHeader.split(';')) {
     const [key, ...value] = part.trim().split('=')
@@ -76,8 +76,8 @@ export async function syncAuthUser(authUser) {
   } else {
     const id = randomUUID()
     await sql`
-      INSERT INTO app_users (id, name, username, email, auth_provider_id)
-      VALUES (${id}, ${safeName}, ${username}, ${email}, ${authUser.id}::uuid)
+      INSERT INTO app_users (id, name, username, email, auth_provider_id, avatar_url)
+      VALUES (${id}, ${safeName}, ${username}, ${email}, ${authUser.id}::uuid, ${typeof metadata.avatar_url === 'string' && /^https:\/\//.test(metadata.avatar_url) ? metadata.avatar_url : null})
     `
     localUser = { id }
   }

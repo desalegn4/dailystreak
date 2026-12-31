@@ -1569,8 +1569,8 @@ export default function App() {
       <section className="profile-social-summary" aria-label="Following and followers">
         <div><Users size={17} /><strong>{profileSocial.followerCount}</strong><span>followers</span></div>
         <div><strong>{profileSocial.followingCount}</strong><span>following</span></div>
-        <div className="profile-social-list"><span>Followers</span><div className="profile-social-people">{profileSocial.followers.map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
-        <div className="profile-social-list"><span>Following</span><div className="profile-social-people">{following.map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
+        <div className="profile-social-list"><span>Followers</span><div className="profile-social-people">{[...new Set(profileSocial.followers)].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
+        <div className="profile-social-list"><span>Following</span><div className="profile-social-people">{[...new Set(following)].map((handle) => <a key={handle} href={`/profile/${encodeURIComponent(handle.replace(/^@/, ''))}`}>{handle}</a>)}</div></div>
       </section>
 
       {profileLoading && !profileProgress && <div className="profile-loading"><span className="progress-spinner" /> Loading your progress…</div>}

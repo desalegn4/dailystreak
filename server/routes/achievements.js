@@ -32,7 +32,7 @@ export default async function handler(req, res) {
 
         UNION ALL
         SELECT 'week-warrior'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 7)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND best_streak >= 7)
 
         UNION ALL
         SELECT 'focus-keeper'
@@ -55,17 +55,19 @@ export default async function handler(req, res) {
 
         UNION ALL
         SELECT 'thirty-day-legend'
-        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND streak >= 30)
+        WHERE EXISTS (SELECT 1 FROM user_progress WHERE user_id = ${user.id}::uuid AND best_streak >= 30)
 
         UNION ALL
         SELECT 'perfect-month'
-        WHERE (
-          SELECT COUNT(*)
+        WHERE EXISTS (
+          SELECT 1
           FROM daily_checkins
           WHERE user_id = ${user.id}::uuid
-            AND checkin_date >= date_trunc('month', current_date - interval '1 month')::date
             AND checkin_date < date_trunc('month', current_date)::date
-        ) = EXTRACT(day FROM date_trunc('month', current_date) - interval '1 day')::integer
+          GROUP BY date_trunc('month', checkin_date)
+          HAVING COUNT(DISTINCT checkin_date) =
+            EXTRACT(day FROM (date_trunc('month', checkin_date) + interval '1 month - 1 day'))::integer
+        )
 
         UNION ALL
         SELECT 'trailblazer'

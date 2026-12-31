@@ -23,3 +23,5 @@ import './green-ui.css'
 import './dock-profile.css'
 
 import './community-feed.css'
+
+import './dashboard-charcoal.css'

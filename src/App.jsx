@@ -1354,6 +1354,7 @@ export default function App() {
           <span className="dashboard-kicker">{hasSession ? 'Current session' : featured && !featured.completed ? 'Next challenge' : 'Get started'}</span>
           <h2>{hasSession ? 'Resume your session' : featured && !featured.completed ? featured.title : 'Start a challenge'}</h2>
           <p>{hasSession ? 'Return to your focus session.' : featured && !featured.completed ? `${featured.progress || 0} of ${Number.parseInt(featured.duration, 10) || 7} days completed` : 'Choose a personal goal to begin.'}</p>
+          {!hasSession && featured && !featured.completed && <div className="dashboard-hero-progress" role="progressbar" aria-label="Challenge progress" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progressPercent}%` }}/></div>}
         </div>
         <div className="dashboard-action-ember" aria-hidden="true"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
         <button className="dashboard-primary" onClick={() => {

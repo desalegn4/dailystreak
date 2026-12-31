@@ -1756,7 +1756,6 @@ export default function App() {
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {navigation.map(({ id, label, icon: Icon }) => <button key={id} className={view === id || (id === 'groups' && view === 'study-room') ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}
-        <button className={view === 'leaderboard' ? 'mobile-active' : ''} onClick={() => setView('leaderboard')}><Trophy size={21}/><span>Leaderboard</span></button>
         <button className={view === 'profile' ? 'mobile-active' : ''} onClick={() => setView('profile')}><Settings2 size={21}/><span>Profile</span></button>
       </nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />

@@ -1384,7 +1384,7 @@ export default function App() {
       {joined.length > 0 && <section className="dashboard-challenges">
         <div className="dashboard-section-head"><h2>Your challenges</h2><button onClick={() => setView('challenges')}>View all <ArrowRight size={14}/></button></div>
         {joined.slice(0, 3).map(item => <button className="dashboard-challenge-row" key={item.id} onClick={() => openChallenge(item)}>
-          <Target size={20}/><span><strong>{item.title}</strong><small>{item.completed ? 'Completed' : `${item.progress || 0} days completed`}</small></span><ArrowRight size={16}/>
+          <Target size={20}/><span><strong>{item.title}</strong><small>{item.completed ? 'Completed' : `${item.progress || 0} days completed`}</small><span className="dashboard-row-progress" aria-hidden="true"><span style={{ width: `${item.completed ? 100 : Math.min(100, Math.max(0, Number(item.progress || 0) / Math.max(1, Number.parseInt(item.duration, 10) || 7) * 100))}%` }}/></span></span><ChevronRight size={16}/>
         </button>)}
       </section>}
     </div>

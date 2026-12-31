@@ -90,7 +90,11 @@
 .nav-more-panel .nav-signout {border-top:1px solid var(--border);border-radius:0 0 9px 9px;color:#d16b63;}
 .community-groups-link {display:inline-flex;align-items:center;gap:8px;padding:9px 14px;margin:0 0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;cursor:pointer;font-weight:600;}
 @media(max-width:700px) {
- .mobile-nav {grid-template-columns:repeat(5,minmax(0,1fr));}
+ .mobile-nav {grid-template-columns:repeat(6,minmax(0,1fr));}
  .mobile-nav button {min-width:0;}
  .mobile-nav button span {font-size:10px;}
+}
+
+@media (max-width: 760px) {
+  .mobile-nav button span { font-size: 9px; }
 }

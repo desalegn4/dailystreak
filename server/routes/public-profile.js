@@ -73,10 +73,10 @@ export default async function handler(req, res) {
     const [stats] = await sql`
       SELECT COUNT(*)::integer AS "completedSessions",
         COALESCE(SUM(GREATEST(0, EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds)), 0)::bigint AS "totalStudySeconds",
-        COUNT(DISTINCT (s.started_at AT TIME ZONE 'UTC')::date)::integer AS "activeDays"
+        COUNT(DISTINCT (s.completed_at AT TIME ZONE 'UTC')::date)::integer AS "activeDays"
       FROM focus_sessions s
       WHERE s.user_id = ${target.id}::uuid AND s.status = 'completed'
-        AND s.started_at >= now() - interval '366 days'
+        AND s.completed_at >= now() - interval '366 days'
     `
     const [followerCount] = await sql`
       SELECT COUNT(*)::integer AS count FROM user_follows WHERE followed_id = ${target.id}::uuid
@@ -106,11 +106,11 @@ export default async function handler(req, res) {
         ORDER BY f.created_at DESC
       `,
       sql`
-        SELECT (s.started_at AT TIME ZONE 'UTC')::date::text AS date,
+        SELECT (s.completed_at AT TIME ZONE 'UTC')::date::text AS date,
           COUNT(*)::integer AS "sessionCount"
         FROM focus_sessions s
         WHERE s.user_id = ${target.id}::uuid AND s.status = 'completed'
-          AND s.started_at >= now() - interval '366 days'
+          AND s.completed_at >= now() - interval '366 days'
         GROUP BY 1 ORDER BY 1
       `,
       sql`

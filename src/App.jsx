@@ -304,6 +304,13 @@ function SessionFireworks() {
 }
 
 export default function App() {
+  const [homeScrolled, setHomeScrolled] = useState(false)
+  useEffect(() => {
+    const update = () => setHomeScrolled(window.scrollY > 48)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
   const [profile, setProfile] = useState(emptyProfile)
   const [theme, setTheme] = usePersistedState('dailystreak-theme-v3', 'dark')
   const [challenges, setChallenges] = useState([])
@@ -1337,7 +1344,7 @@ export default function App() {
       : 0
 
     const hasSession = ['running', 'paused'].includes(activeSession?.status)
-    return <div className="dashboard-focus">
+    return <div className={`dashboard-focus${homeScrolled ? ' home-scrolled' : ''}`}>
       <header className="dashboard-welcome">
         <div><p>{greeting}</p><h1>{firstName}</h1></div>
       </header>
@@ -1737,7 +1744,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> New</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+        <header className={`topbar${view === 'dashboard' && homeScrolled ? ' home-scrolled' : ''}`}><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> New</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
               {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}

@@ -38,3 +38,13 @@
 .dashboard-focus .dashboard-challenge-row small {font-size:13px;color:var(--home-muted)}
 .dashboard-focus button:focus-visible {outline:2px solid var(--home-accent);outline-offset:3px}
 @media(max-width:480px) {.dashboard-focus .dashboard-action {padding:14px;gap:12px}}
+
+.dashboard-focus .dashboard-row-progress {display:block;width:min(100%,180px);height:3px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin-top:6px}
+.dashboard-focus .dashboard-row-progress>span {display:block;height:100%;background:var(--home-accent);border-radius:inherit}
+.main-shell:has(.dashboard-focus) .topbar .breadcrumbs strong {font-family:inherit;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#F3F4F6}
+.main-shell:has(.dashboard-focus) .page-content {padding-bottom:6rem}
+.main-shell:has(.dashboard-focus) {background:#0F1115}
+.dashboard-focus .dashboard-challenge-row>span {flex:1;min-width:0}
+@media(max-width:700px) {
+  .app-shell:has(.dashboard-focus) .mobile-nav button span {font-size:11px;font-weight:500}
+}

@@ -32,12 +32,12 @@ export async function getProfileData(req, user) {
 
     if (section === 'calendar') {
       const result = await runSection('calendar', () => sql`
-        SELECT (started_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
+        SELECT (completed_at AT TIME ZONE ${timeZone})::date::text AS activity_date,
                COUNT(*)::integer AS session_count
         FROM focus_sessions
         WHERE user_id = ${user.id}
           AND status = 'completed'
-          AND started_at >= now() - interval '366 days'
+          AND completed_at >= now() - interval '366 days'
         GROUP BY 1
         ORDER BY 1
       `)
@@ -53,7 +53,6 @@ export async function getProfileData(req, user) {
         activityDates: activity.map((row) => row.date),
         stats: { activeDays: activity.length },
       } }
-      return
     }
 
     if (section !== 'progress') {
@@ -69,7 +68,8 @@ export async function getProfileData(req, user) {
           (SELECT COUNT(*)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS session_count,
           (SELECT COALESCE(SUM((EXTRACT(EPOCH FROM (s.ends_at - s.started_at)) - s.paused_seconds)), 0)::bigint
              FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS total_seconds,
-          (SELECT COUNT(*)::integer FROM challenge_checkins cc WHERE cc.user_id = ${user.id}) AS completed_tasks
+          (SELECT COUNT(*)::integer FROM challenge_checkins cc WHERE cc.user_id = ${user.id}) AS completed_tasks,
+          (SELECT COUNT(DISTINCT (s.completed_at AT TIME ZONE ${timeZone})::date)::integer FROM focus_sessions s WHERE s.user_id = ${user.id} AND s.status = 'completed') AS active_days
         FROM user_progress p WHERE p.user_id = ${user.id}
       `),
       runSection('challenge progress', () => sql`
@@ -105,7 +105,7 @@ export async function getProfileData(req, user) {
         totalXp: Number(stats?.total_xp ?? user.xp ?? 0),
         currentStreak: Number(stats?.current_streak ?? user.streak ?? 0),
         longestStreak: Number(stats?.longest_streak ?? user.best_streak ?? 0),
-        activeDays: 0,
+        activeDays: Number(stats?.active_days || 0),
         sessionCount,
         totalSeconds,
         averageSeconds: sessionCount ? Math.round(totalSeconds / sessionCount) : 0,

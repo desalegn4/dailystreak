@@ -1,3 +1,4 @@
+import notifications from './routes/notifications.js'
 import authGoogle from './routes/auth/google.js'
 import authCallback from './routes/auth/callback.js'
 import authLogout from './routes/auth/logout.js'
@@ -36,6 +37,7 @@ const routeHandlers = new Map([
   ['community/likes', communityLikes],
   ['community/actions', communityActions],
   ['health', health],
+  ['notifications', notifications],
   ['groups', groups],
   ['groups/room', groupRoom],
   ['groups/camera', groupCamera],

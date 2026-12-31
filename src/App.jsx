@@ -334,6 +334,8 @@ export default function App() {
   const [following, setFollowing] = useState([])
   const [incomingFollowRequests, setIncomingFollowRequests] = useState([])
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [activityNotifications, setActivityNotifications] = useState([])
+  const [notificationError, setNotificationError] = useState('')
   const [notificationsLoading, setNotificationsLoading] = useState(false)
   const [notificationFilter, setNotificationFilter] = useState('all')
   const [outgoingFollowRequests, setOutgoingFollowRequests] = useState([])
@@ -535,7 +537,24 @@ export default function App() {
       notify(action === 'accept' ? 'Follow request accepted.' : 'Follow request declined.')
     } catch (error) { notify(error.message) }
   }
-  const openNotifications = () => setNotificationsOpen((open) => !open)
+  const refreshNotifications = async () => {
+    try {
+      const data = await apiRequest('/api/notifications')
+      setActivityNotifications(data.notifications || [])
+      setNotificationError('')
+    } catch (error) { setNotificationError(error.message) }
+  }
+  const markActivityRead = async (ids, all = false) => {
+    try {
+      const data = await apiRequest('/api/notifications', { method: 'POST', body: { action: 'read', ids, all } })
+      setActivityNotifications(data.notifications || [])
+      setNotificationError('')
+    } catch (error) { setNotificationError(error.message) }
+  }
+  const openNotifications = () => {
+    if (!notificationsOpen) { refreshNotifications(); refreshFollowing().catch(error => setNotificationError(error.message)) }
+    setNotificationsOpen((open) => !open)
+  }
   const markFollowRequestRead = async (requestId) => {
     const request = incomingFollowRequests.find((item) => item.id === requestId)
     if (!request || request.readAt) return
@@ -570,6 +589,7 @@ export default function App() {
   const refreshAchievements = async () => {
     const { achievements: rows } = await apiRequest('/api/achievements')
     setAchievements(rows)
+    refreshNotifications()
     return rows
   }
   const refreshProfileCalendar = async () => {
@@ -1727,7 +1747,7 @@ export default function App() {
         <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
-              {incomingFollowRequests.some((request) => !request.readAt) && <span className="notification-count">{incomingFollowRequests.filter((request) => !request.readAt).length > 9 ? '9+' : incomingFollowRequests.filter((request) => !request.readAt).length}</span>}
+              {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}
             </button>
             <AnimatePresence>
               {notificationsOpen && <motion.div className="notification-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" onClick={() => setNotificationsOpen(false)} />}
@@ -1753,10 +1773,15 @@ export default function App() {
                       {!request.readAt && <button className="notification-unread-dot" type="button" aria-label="Mark notification as read" onClick={() => markFollowRequestRead(request.id)}/>}
                     </article>)}
                   </>}
-                  {notificationFilter === 'achievements' && <div className="notification-empty-state"><span className="notification-empty-icon"><Trophy size={24}/></span><strong>Milestones belong here</strong><p>Achievement activity will appear here when the app records a newly unlocked milestone.</p></div>}
-                  {notificationFilter !== 'achievements' && incomingFollowRequests.length === 0 && <div className="notification-empty-state"><span className="notification-empty-icon"><Bell size={23}/></span><strong>You’re all caught up</strong><p>When someone follows you or sends a request, you’ll see it here.</p></div>}
+                  {notificationError && <p role="alert">{notificationError} <button type="button" onClick={refreshNotifications}>Retry</button></p>}
+                  {activityNotifications.filter(n => notificationFilter === 'all' || (notificationFilter === 'social' && n.kind === 'group') || (notificationFilter === 'achievements' && n.kind === 'achievement')).map(n => <article key={n.id} className={`notification-item${n.readAt ? '' : ' is-unread'}`}>
+                    <div className="notification-item-copy"><strong>{n.kind === 'group' ? 'Group activity' : 'Achievement'}</strong><span>{n.message}</span><small>{new Date(n.createdAt).toLocaleString()}</small></div>
+                    {!n.readAt && <button className="notification-unread-dot" type="button" aria-label="Mark notification as read" onClick={() => markActivityRead([n.id])}/>}
+                  </article>)}
+                  {notificationFilter === 'achievements' && !activityNotifications.some(n => n.kind === 'achievement') && <div className="notification-empty-state"><span className="notification-empty-icon"><Trophy size={24}/></span><strong>Milestones belong here</strong><p>Achievement activity will appear here when the app records a newly unlocked milestone.</p></div>}
+                  {notificationFilter !== 'achievements' && incomingFollowRequests.length === 0 && !activityNotifications.some(n => (notificationFilter === 'all' || n.kind === 'group')) && <div className="notification-empty-state"><span className="notification-empty-icon"><Bell size={23}/></span><strong>You’re all caught up</strong><p>When someone follows you or sends a request, you’ll see it here.</p></div>}
                 </div>
-                <div className="notification-panel-foot"><span>{notificationsLoading ? 'Updating activity…' : 'Your DailyStreak activity'}</span>{incomingFollowRequests.some((request) => !request.readAt) && <button type="button" onClick={async () => { const ids = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id); try { await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: ids } }); setIncomingFollowRequests((current) => current.map((request) => ids.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request)) } catch (error) { notify(error.message) } }}>Mark all as read</button>}</div>
+                <div className="notification-panel-foot"><span>{notificationsLoading ? 'Updating activity…' : 'Your DailyStreak activity'}</span>{(incomingFollowRequests.some((request) => !request.readAt) || activityNotifications.some(n => !n.readAt)) && <button type="button" onClick={async () => { await markActivityRead([], true); const ids = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id); try { await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: ids } }); setIncomingFollowRequests((current) => current.map((request) => ids.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request)) } catch (error) { notify(error.message) } }}>Mark all as read</button>}</div>
               </motion.section>}
             </AnimatePresence>
           </div><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-signin" onClick={handleSignOut}><LogIn size={15} /> Sign out</button></div></header>

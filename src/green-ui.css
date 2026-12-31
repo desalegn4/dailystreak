@@ -44,3 +44,37 @@
   .app-shell .profile-section .profile-section-note,
   .app-shell .profile-section .profile-section-note strong {font-size:13px}
 }
+
+/* Action-first dashboard */
+.app-shell .dashboard-focus {display:grid; gap:24px; max-width:900px; margin:0 auto; padding:8px 0 24px;}
+.dashboard-focus .dashboard-welcome p {margin:0 0 3px;color:var(--muted);font-size:15px;}
+.dashboard-focus .dashboard-welcome h1 {margin:0;font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.035em;}
+.dashboard-focus .dashboard-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.dashboard-focus .dashboard-metrics button {display:grid;justify-items:start;gap:4px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:inherit;text-align:left;min-width:0;}
+.dashboard-focus .dashboard-metrics svg {color:#78b85a;}
+.dashboard-focus .dashboard-metrics strong {font-size:24px;line-height:1.1;}
+.dashboard-focus .dashboard-metrics span {font-size:12px;color:var(--muted);}
+.dashboard-focus .dashboard-action {position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:#214d35;color:#f6f7f1;padding:22px;border-radius:20px;overflow:hidden;}
+.dashboard-focus .dashboard-kicker {font-size:13px;color:#c2dbbd;font-weight:600;}
+.dashboard-focus .dashboard-action h2 {font-size:clamp(23px,4vw,32px);line-height:1.15;margin:6px 0;letter-spacing:-.025em;}
+.dashboard-focus .dashboard-action p {margin:0;color:#d5e5d1;font-size:15px;}
+.dashboard-focus .dashboard-action-ember {width:80px;max-width:22vw;pointer-events:none;}
+.dashboard-focus .dashboard-primary {grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;background:#83c65e;color:#142514;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;cursor:pointer;}
+.dashboard-focus .dashboard-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.dashboard-focus .dashboard-section-head h2 {margin:0;font-size:23px;letter-spacing:-.025em;}
+.dashboard-focus .dashboard-section-head button {display:flex;align-items:center;gap:5px;background:none;border:0;color:#80ba61;font-size:14px;font-weight:600;cursor:pointer;}
+.dashboard-focus .dashboard-week,.dashboard-focus .dashboard-challenges {display:grid;gap:12px;}
+.dashboard-focus .dashboard-week {border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:18px;}
+.dashboard-focus .dashboard-week-count {font-size:24px;font-weight:700;line-height:1.2;}
+.dashboard-focus .dashboard-week-count span {font-size:14px;font-weight:400;color:var(--muted);}
+.dashboard-focus .dashboard-challenge-row {display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:inherit;}
+.dashboard-focus .dashboard-challenge-row > span {flex:1;display:grid;gap:3px;min-width:0;}
+.dashboard-focus .dashboard-challenge-row small {color:var(--muted);}
+.dashboard-focus .dashboard-challenge-row > svg:first-child {color:#78b85a;}
+@media(max-width:600px) {
+ .app-shell .dashboard-focus {gap:18px;padding-top:4px;}
+ .dashboard-focus .dashboard-metrics {gap:7px;}
+ .dashboard-focus .dashboard-metrics button {padding:10px;}
+ .dashboard-focus .dashboard-action {padding:16px;gap:12px;}
+ .dashboard-focus .dashboard-week {padding:14px;}
+}

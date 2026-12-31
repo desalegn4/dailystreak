@@ -204,7 +204,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
   const progress = Math.min(100, Math.round(challenge.progress / durationDays * 100))
   const isActiveSession = session && session.challengeId === challenge.id
-  const actionLabel = isActiveSession ? 'In session' : challenge.completed ? 'Complete' : challenge.checkedInOn === getDateKey() ? 'Start again' : 'Start'
+  const actionLabel = isActiveSession ? 'In session' : challenge.completed ? 'Complete' : challenge.checkedInOn === getDateKey() ? 'Start another session' : 'Start session'
   return (
     <article className="challenge-flat-row">
       <div className="challenge-flat-head">
@@ -215,6 +215,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
           {menuOpen && <div className="challenge-flat-popover" role="menu"><button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15}/> Delete challenge</button></div>}
         </div>}
       </div>
+      {challenge.detail && <p className="challenge-flat-description">{challenge.detail}</p>}
       <div className="challenge-flat-meta"><span>{challenge.category}</span><span>Private</span><span>+{challenge.reward} XP</span></div>
       <div className="challenge-flat-progress">
         <div className="challenge-flat-track" role="progressbar" aria-label={`${challenge.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{width: `${progress}%`}} /></div>
@@ -1737,7 +1738,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> New</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> Create challenge</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
               {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}

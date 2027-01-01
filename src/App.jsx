@@ -329,6 +329,8 @@ export default function App() {
   const [profileAvatarData, setProfileAvatarData] = useState('')
   const [activeSession, setActiveSession] = useState(null)
   const [sessionActionBusy, setSessionActionBusy] = useState(false)
+  const sessionMutationVersion = useRef(0)
+  const sessionMutationBusy = useRef(false)
   const [sharingSessionId, setSharingSessionId] = useState(null)
   const [sessionShareError, setSessionShareError] = useState('')
   const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
@@ -768,7 +770,9 @@ export default function App() {
     }
   }
   const pauseResumeSession = async (session) => {
-    if (!session || !['running', 'paused'].includes(session.status) || sessionActionBusy) return
+    if (!session || !['running', 'paused'].includes(session.status) || sessionMutationBusy.current) return
+    sessionMutationBusy.current = true
+    sessionMutationVersion.current += 1
     setSessionActionBusy(true)
     try {
       const action = session.status === 'paused' ? 'resume' : 'pause'
@@ -776,12 +780,14 @@ export default function App() {
         method: 'PATCH',
         body: { action },
       })
-      setActiveSession(toClientSession(updated))
+      setActiveSession((previous) => toClientSession({ ...previous, ...updated }))
       setClockNow(Date.now())
       notify(action === 'pause' ? 'Timer paused. Your focus time is safe.' : 'You’re back. Let’s focus.')
     } catch (error) {
       notify(error.message || 'The timer could not be updated. Please try again.')
     } finally {
+      sessionMutationVersion.current += 1
+      sessionMutationBusy.current = false
       setSessionActionBusy(false)
     }
   }
@@ -944,11 +950,12 @@ export default function App() {
     let polling = false
     let hasReportedError = false
     const pollSession = async () => {
-      if (polling) return
+      if (polling || sessionMutationBusy.current) return
       polling = true
+      const version = sessionMutationVersion.current
       try {
         const { session } = await apiRequest('/api/sessions')
-        if (!active || !session) return
+        if (!active || !session || sessionMutationBusy.current || version !== sessionMutationVersion.current) return
         if (session.status === 'completed') {
           if (completedSessionRef.current === session.id) return
           completedSessionRef.current = session.id

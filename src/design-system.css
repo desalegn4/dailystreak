@@ -1196,8 +1196,8 @@
 .app-shell .leaderboard-upgraded .ranking-person small {font-size:12px; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis}
 .app-shell .leaderboard-upgraded .ranking-streak {display:none}
 .app-shell .leaderboard-upgraded .ranking-xp {font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums}
-.app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:#E5F2DF; border-radius:10px; color:#18251D}
-:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:#214D35; color:#fff}
+.app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:color-mix(in srgb,var(--ds-brand) 12%,var(--surface)); border-radius:10px; color:var(--ink)}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:color-mix(in srgb,var(--ds-brand) 16%,var(--surface)); color:var(--ink)}
 .app-shell .leaderboard-your-position {display:flex; justify-content:space-between; gap:8px; padding:10px 8px; font-size:14px; border-top:1px solid var(--border); color:var(--ink)}
 .app-shell .leaderboard-upgraded .leaderboard-rules {font-size:13px; color:var(--text-secondary); margin:0; padding:8px 0}
 @media(max-width:600px) {

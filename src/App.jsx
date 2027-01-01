@@ -1427,7 +1427,11 @@ export default function App() {
   function renderChallenges() {
     const scopedChallenges = filteredChallenges
     return <section className="challenges-flat">
-      
+      <div className="challenges-flat-actions">
+        <button className="challenges-flat-new" onClick={() => { setEditingChallenge(null); setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '7 days' }); setFormError(''); setDialog('create-challenge') }}>
+          <Plus size={16} /> Create challenge
+        </button>
+      </div>
       <div className="challenge-library-toolbar">
         <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
@@ -1830,7 +1834,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setEditingChallenge(null); setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '7 days' }); setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> Create challenge</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
               {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}

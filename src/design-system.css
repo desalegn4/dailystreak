@@ -1122,3 +1122,40 @@
   border-color: var(--action-green) !important;
   filter: none !important;
 }
+
+/* Light-mode readability pass: neutral canvas, clear surfaces, one green action. */
+:root[data-theme="light"] {
+  --canvas:#F5F7F2;
+  --surface:#FFFFFF;
+  --elevated:#EDF2E9;
+  --raised:#EDF2E9;
+  --ink:#18251D;
+  --text-primary:#18251D;
+  --text-secondary:#526258;
+  --muted:#526258;
+  --border:#DCE5D8;
+  --line:#DCE5D8;
+  --lime:#1ED760;
+  --accent-primary:#1ED760;
+  --accent-strong:#167F5A;
+  --accent-ink:#102417;
+  --button-edge:#167F5A;
+  --card-shadow:0 2px 8px rgba(24,37,29,.05);
+  color-scheme:light;
+}
+:root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-primary,.button-lime,.button-dark,.game-start,.community-fab,.study-composer button,.study-gallery-controls button,.study-invite-form button),
+:root[data-theme="light"] .public-home .button-lime {
+  background:#1ED760; color:#102417; border-color:#1ED760;
+}
+:root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-primary,.button-lime,.button-dark,.game-start,.community-fab):not(:disabled):hover,
+:root[data-theme="light"] .public-home .button-lime:hover {
+  background:#19C958; border-color:#19C958;
+}
+:root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-action,.dashboard-focus .home-week-card,.dashboard-focus .dashboard-challenges) {
+  background:var(--surface); border-color:var(--border);
+}
+:root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-section-head button,.text-button,.home-inline-link,.nav-active>svg,.mobile-active>svg) {color:var(--accent-strong)}
+:root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-welcome p,.dashboard-focus .dashboard-action p,.dashboard-focus .dashboard-kicker,.dashboard-focus .dashboard-metrics span,.dashboard-focus .dashboard-challenge-row small) {color:var(--text-secondary)}
+:root[data-theme="light"] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active) {background:var(--elevated);color:var(--ink);border-color:var(--border)}
+:root[data-theme="light"] .app-shell :is(input,textarea,select)::placeholder {color:#647267;opacity:1}
+:root[data-theme="light"] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#167F5A}

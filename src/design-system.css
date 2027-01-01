@@ -6,6 +6,8 @@
   --ds-secondary-green: #58A83B;
   --ds-brand-ink: #102417;
   --ds-ember-amber: #FFB52E;
+  --ds-brand-hover: #19C958;
+  --ds-action-ink: #102417;
 }
 
 /* DailyStreak color and card system
@@ -1088,14 +1090,15 @@
 /* Use the home action's emerald for primary buttons in both themes. */
 :root[data-theme] {
   --action-green: var(--ds-brand);
-  --action-green-ink: #092218;
+  --action-green-ink: var(--ds-action-ink);
   --accent-primary: var(--action-green);
-  --accent-strong: var(--action-green);
+  --accent-strong: var(--ds-deep-green);
   --accent-ink: var(--action-green-ink);
   --brand-green: var(--action-green);
-  --brand-green-hover: var(--action-green);
+  --brand-green-hover: var(--ds-brand-hover);
+  --color-primary: var(--action-green);
   --btn-primary-bg: var(--action-green);
-  --btn-primary-hover: var(--action-green);
+  --btn-primary-hover: var(--ds-brand-hover);
   --btn-primary-text: var(--action-green-ink);
   --button-edge: var(--action-green);
   --lime: var(--action-green);
@@ -1159,7 +1162,7 @@
 }
 :root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-primary,.button-lime,.button-dark,.game-start,.community-fab):not(:disabled):hover,
 :root[data-theme="light"] .public-home .button-lime:hover {
-  background:#19C958; border-color:#19C958;
+  background:var(--ds-brand-hover); border-color:var(--ds-brand-hover);
 }
 :root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-action,.dashboard-focus .home-week-card,.dashboard-focus .dashboard-challenges) {
   background:var(--surface); border-color:var(--border);
@@ -1209,3 +1212,9 @@
  .app-shell .leaderboard-upgraded .podium-avatar-link .avatar {width:36px; height:36px}
  .app-shell .leaderboard-upgraded .ranking-row {gap:6px; padding:6px 3px}
 }
+
+/* Dark surfaces need a brighter text accent; action fills remain shared. */
+:root[data-theme="dark"] { --accent-strong: var(--ds-brand); }
+/* Text links and focus rings use a contrast-aware accent, not the fill color. */
+:root[data-theme] .app-shell :is(.text-button,.home-inline-link,.leaderboard-personal-top > strong) { color:var(--accent-strong); }
+:root[data-theme] :is(button,a,input,textarea,select):focus-visible { outline-color:var(--accent-strong); }

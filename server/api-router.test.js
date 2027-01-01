@@ -69,7 +69,7 @@ test('catch-all dispatch preserves query parameters and handler method errors', 
     end(body) { result.body = body },
   }
 
-  await dispatchApiRequest({ method: 'GET', url: '/api/auth/google?from=test', headers: {}, query: { from: 'test' } }, res)
+  await dispatchApiRequest({ method: 'POST', url: '/api/auth/google?from=test', headers: {}, query: { from: 'test' } }, res)
   assert.equal(result.statusCode, 405)
   assert.deepEqual(JSON.parse(result.body), { error: 'Method not allowed.' })
   assert.equal(result.headers.Allow, 'GET')

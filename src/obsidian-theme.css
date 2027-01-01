@@ -2,16 +2,16 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --canvas:#0A0D0A; --ink:#F8FAFC; --muted:#A5AEA2; --border:#30382e;
-  --lime:#73D100; --orange:#FF7A1A; --gold:#FFAD33;
+  --lime:var(--ds-brand); --orange:#FF7A1A; --gold:#FFAD33;
   --ember-surface:#141914; --ember-raised:#1b211a; --ember-line:#30382e;
-  --ember-accent:#73D100; --ember-accent-ink:#101800;
+  --ember-accent:var(--ds-brand); --ember-accent-ink:#101800;
   --surface:#141914; --raised:#1b211a; --line:rgba(255,255,255,.12);
   background:var(--canvas); color:var(--ink);
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --canvas:#fff; --ink:#182217; --muted:#52604e; --border:#e1e8dd;
-  --lime:#58CC02; --orange:#f97316; --gold:#d98a00;
+  --lime:var(--ds-brand); --orange:#f97316; --gold:#d98a00;
   --surface:#f9fbf8; --raised:#f1f6ee; --line:#e1e8dd;
 }
 :root[data-theme] .font-display,

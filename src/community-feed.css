@@ -41,7 +41,7 @@
 :root[data-theme] .app-shell .community-feed-tabs button.active { color: #F3F4F6; }
 :root[data-theme] .app-shell .community-feed-tabs button.active::after {
   content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px;
-  background: var(--accent-primary, #36D399); border-radius: 2px;
+  background: var(--accent-primary, var(--ds-brand)); border-radius: 2px;
 }
 :root[data-theme] .app-shell .community-layout { display: block; margin: 0; }
 :root[data-theme] .app-shell .feed-column { display: block; }

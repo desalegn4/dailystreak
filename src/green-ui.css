@@ -129,16 +129,7 @@
 .community-fab:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 @media (min-width: 900px) { .community-fab { bottom: 32px; right: 32px; } }
 
-/* Shared brand accent: Spotify green. Keep surfaces, error states and Ember artwork distinct. */
-:root[data-theme] {
-  --brand-green: var(--ds-brand);
-  --brand-green-hover: #19b650;
-  --accent-primary: var(--brand-green);
-  --accent-ink: #102417;
-  --color-primary: var(--brand-green);
-  --lime: var(--brand-green);
-  --ember-accent: var(--brand-green);
-}
+/* Shared color tokens are defined in design-system.css. */
 :root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button,.community-fab,.dashboard-primary) {
   background:var(--brand-green); color:#102417; border-color:var(--brand-green);
 }
@@ -148,5 +139,5 @@
 :root[data-theme] .app-shell :is(.dashboard-metrics svg,.dashboard-challenge-row > svg:first-child,.dashboard-section-head button,.focus-ring-progress) {color:var(--brand-green)}
 :root[data-theme] .app-shell .focus-ring-progress {stroke:var(--brand-green)}
 :root[data-theme] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active,.community-feed-tabs .active,.leader-tabs .selected) {
-  color:var(--brand-green); border-color:var(--brand-green);
+  color:var(--accent-strong); border-color:var(--brand-green);
 }

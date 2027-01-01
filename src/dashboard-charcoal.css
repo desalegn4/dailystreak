@@ -1,8 +1,8 @@
 
 /* Home only: neutral surfaces and a single action accent. */
 .dashboard-focus {
-  --home-bg:#0F1115; --home-surface:#171A21; --home-text:#F3F4F6;
-  --home-muted:#9CA3AF; --home-accent:#22C55E; --home-line:rgba(255,255,255,.10);
+  --home-bg:var(--canvas); --home-surface:var(--surface); --home-text:var(--text-primary);
+  --home-muted:var(--muted); --home-accent:var(--accent-primary); --home-line:var(--border);
   color:var(--home-text); background:var(--home-bg);
   font-family:inherit; padding-bottom:6rem; gap:24px;
 }
@@ -19,10 +19,12 @@
 .dashboard-focus .dashboard-kicker {font-size:12px;font-weight:500;color:var(--home-muted);background:none;border:0;padding:0}
 .dashboard-focus .dashboard-action h2 {font-family:inherit;font-size:18px;font-weight:600;letter-spacing:-.02em;color:var(--home-text);margin:6px 0}
 .dashboard-focus .dashboard-action p {font-size:14px;color:var(--home-muted);margin:0}
-.dashboard-hero-progress {height:4px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px;max-width:240px}
+.dashboard-hero-progress {height:4px;border-radius:8px;background:var(--home-line);overflow:hidden;margin-top:10px;max-width:240px}
 .dashboard-hero-progress span {display:block;height:100%;background:var(--home-accent);border-radius:inherit}
-.dashboard-focus .dashboard-action-ember {position:static;align-self:center;justify-self:center;background:none;box-shadow:none}
-.dashboard-focus .dashboard-primary {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;min-height:48px;border:0;border-radius:12px;background:var(--home-accent);color:#0F1115;font-size:15px;font-weight:600;box-shadow:none}
+.dashboard-level-mark {position:static;align-self:center;justify-self:center;width:58px;height:58px;border:1px solid var(--home-line);border-radius:16px;background:var(--elevated);display:grid;place-content:center;text-align:center}
+.dashboard-level-mark span {font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--ember-accent)}
+.dashboard-level-mark strong {font-size:21px;line-height:1.05;color:var(--home-text);font-variant-numeric:tabular-nums}
+.dashboard-focus .dashboard-primary {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;min-height:48px;border:0;border-radius:12px;background:var(--home-accent);color:var(--accent-ink);font-size:15px;font-weight:700;box-shadow:none}
 .dashboard-focus .dashboard-section-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
 .dashboard-focus .dashboard-section-head h2 {font-family:inherit;font-size:16px;font-weight:600;color:var(--home-text);margin:0;letter-spacing:-.01em}
 .dashboard-focus .dashboard-section-head button {font-size:13px;font-weight:500;color:var(--home-accent);background:transparent;border:0;box-shadow:none;padding:6px 0}
@@ -39,11 +41,11 @@
 .dashboard-focus button:focus-visible {outline:2px solid var(--home-accent);outline-offset:3px}
 @media(max-width:480px) {.dashboard-focus .dashboard-action {padding:14px;gap:12px}}
 
-.dashboard-focus .dashboard-row-progress {display:block;width:min(100%,180px);height:3px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden;margin-top:6px}
+.dashboard-focus .dashboard-row-progress {display:block;width:min(100%,180px);height:3px;background:var(--home-line);border-radius:6px;overflow:hidden;margin-top:6px}
 .dashboard-focus .dashboard-row-progress>span {display:block;height:100%;background:var(--home-accent);border-radius:inherit}
-.main-shell:has(.dashboard-focus) .topbar .breadcrumbs strong {font-family:inherit;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#F3F4F6}
+.main-shell:has(.dashboard-focus) .topbar .breadcrumbs strong {font-family:inherit;font-size:22px;font-weight:650;letter-spacing:-.02em;color:var(--text-primary)}
 .main-shell:has(.dashboard-focus) .page-content {padding-bottom:6rem}
-.main-shell:has(.dashboard-focus) {background:#0F1115}
+.main-shell:has(.dashboard-focus) {background:var(--canvas)}
 .dashboard-focus .dashboard-challenge-row>span {flex:1;min-width:0}
 @media(max-width:700px) {
   .app-shell:has(.dashboard-focus) .mobile-nav button span {font-size:11px;font-weight:500}

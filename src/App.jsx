@@ -1390,7 +1390,7 @@ export default function App() {
           <p>{hasSession ? 'Return to your focus session.' : featured && !featured.completed ? `${featured.progress || 0} of ${Number.parseInt(featured.duration, 10) || 7} days completed` : 'Choose a personal goal to begin.'}</p>
           {!hasSession && featured && !featured.completed && <div className="dashboard-hero-progress" role="progressbar" aria-label="Challenge progress" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progressPercent}%` }}/></div>}
         </div>
-        <div className="dashboard-action-ember" aria-hidden="true"><Ember mood={profile.checkedInToday ? 'celebrating' : 'focused'}/></div>
+        <div className="dashboard-level-mark" aria-label={`Level ${profile.level || 1}`}><span>LV</span><strong>{profile.level || 1}</strong></div>
         <button className="dashboard-primary" onClick={() => {
           if (hasSession) { setTimerOpen(true); return }
           if (featured && !featured.completed) { startSession(featured); return }
@@ -1536,6 +1536,24 @@ export default function App() {
 
   function renderProfile() {
     const stats = profileProgress?.stats
+    const achievementProgress = (badge) => {
+      const sessionCount = Number(stats?.sessionCount || 0)
+      const bestStreak = Number(profile.bestStreak || 0)
+      const xp = Number(profile.xp || 0)
+      const totalHours = Math.floor(Number(stats?.totalSeconds || 0) / 3600)
+      const progressByKey = {
+        'first-spark': [sessionCount, 1, 'session'],
+        'week-warrior': [bestStreak, 7, 'day streak'],
+        'focus-keeper': [sessionCount, 5, 'sessions'],
+        'thirty-day-legend': [bestStreak, 30, 'day streak'],
+        'century': [totalHours, 100, 'hours'],
+        'xp-hunter': [xp, 1000, 'XP'],
+      }
+      const [current = 0, target = 1, unit = ''] = progressByKey[badge.key] || [badge.unlocked ? 1 : 0, 1, '']
+      const percent = badge.unlocked ? 100 : Math.min(100, Math.round((current / target) * 100))
+      const remaining = badge.unlocked ? 0 : Math.max(0, target - current)
+      return { current, target, unit, percent, remaining }
+    }
     const activityByDate = new Map((profileCalendar?.activity || []).map((item) => [
       String(item.date || '').slice(0, 10),
       Math.max(1, Number(item.sessionCount) || 0),
@@ -1696,11 +1714,24 @@ export default function App() {
           <div><h2 className="font-display">Achievements</h2></div>
           <span className="profile-section-note">{achievements.filter((badge) => badge.unlocked).length} of {achievements.length} earned</span>
         </div>
-        <div className="achievement-grid">{achievements.map((badge) => <div key={badge.key || badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}>
-          <span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span>
-          <div className="achievement-copy"><strong>{badge.title}</strong><span title={badge.note}>{badge.note}</span></div>
-          {badge.unlocked ? <i className="achievement-status"><Check size={11} /> Earned</i> : <span className="achievement-status achievement-status-locked" aria-label="Locked"><LockKeyhole size={14} /></span>}
-        </div>)}</div>
+        <div className="achievement-grid">{achievements.map((badge) => {
+          const progress = achievementProgress(badge)
+          return <div key={badge.key || badge.title} className={`achievement-card ${badge.unlocked ? '' : 'achievement-locked'}`}>
+            <span className={`achievement-icon achievement-${badge.tone}`}>{badge.unlocked ? badge.icon : <LockKeyhole size={16} />}</span>
+            <div className="achievement-copy">
+              <strong>{badge.title}</strong>
+              <span title={badge.note}>{badge.unlocked ? 'Achievement earned' : badge.note}</span>
+              {!badge.unlocked && progress.unit && <div className="achievement-progress" role="progressbar" aria-label={`${badge.title} progress`} aria-valuenow={progress.percent} aria-valuemin={0} aria-valuemax={100}>
+                <span style={{ width: `${progress.percent}%` }} />
+              </div>}
+            </div>
+            {badge.unlocked
+              ? <i className="achievement-status"><Check size={11} /> Earned</i>
+              : <span className="achievement-status achievement-status-locked" aria-label={`${progress.remaining} ${progress.unit} remaining`}>
+                  {progress.unit ? `${progress.remaining} ${progress.unit} left` : <LockKeyhole size={14} />}
+                </span>}
+          </div>
+        })}</div>
       </section>
     </>
   }

@@ -1159,3 +1159,43 @@
 :root[data-theme="light"] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active) {background:var(--elevated);color:var(--ink);border-color:var(--border)}
 :root[data-theme="light"] .app-shell :is(input,textarea,select)::placeholder {color:#647267;opacity:1}
 :root[data-theme="light"] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#167F5A}
+
+/* Compact leaderboard: ranking-first, responsive, theme-aware. */
+.app-shell .leaderboard-intro {margin:0 0 12px; padding:0}
+.app-shell .leaderboard-intro h1 {font-size:clamp(22px,3vw,30px); line-height:1.2; margin:0; letter-spacing:-.035em}
+.app-shell .leaderboard-upgraded {display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:18px}
+.app-shell .leaderboard-upgraded .leaderboard-head {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0}
+.app-shell .leader-period {display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; color:var(--text-secondary)}
+.app-shell .leaderboard-upgraded .leader-tabs {display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--elevated); margin:0}
+.app-shell .leaderboard-upgraded .leader-tabs button {font-size:13px; font-weight:600; padding:7px 12px; border:0; border-radius:9px; background:transparent; color:var(--text-secondary); white-space:nowrap}
+.app-shell .leaderboard-upgraded .leader-tabs button.selected {background:var(--surface); color:var(--ink); box-shadow:0 1px 3px #0002}
+.app-shell .leaderboard-upgraded .leaderboard-podium {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:8px; padding:10px 0 0; margin:0; background:transparent; border:0}
+.app-shell .leaderboard-upgraded .podium-slot {display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; min-width:0; padding:8px 4px; border:0; border-radius:12px; background:var(--elevated); text-align:center}
+.app-shell .leaderboard-upgraded .podium-empty {visibility:hidden}
+.app-shell .leaderboard-upgraded .podium-medal {font-size:18px; line-height:1.1}
+.app-shell .leaderboard-upgraded .podium-avatar-link .avatar {width:42px; height:42px}
+.app-shell .leaderboard-upgraded .podium-name {font-size:14px; font-weight:600; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.app-shell .leaderboard-upgraded .podium-xp {font-size:13px}
+.app-shell .leaderboard-upgraded .podium-base {font-size:12px; background:transparent; border:0; padding:0; min-height:0; color:var(--text-secondary)}
+.app-shell .leaderboard-upgraded .ranking-list {display:flex; flex-direction:column; gap:0; border:0; padding:0; margin:0; background:transparent}
+.app-shell .leaderboard-upgraded .ranking-list-heading {display:flex; justify-content:space-between; padding:8px 4px; font-size:13px; color:var(--text-secondary)}
+.app-shell .leaderboard-upgraded .ranking-row {display:grid; grid-template-columns:26px 36px minmax(0,1fr) auto; align-items:center; gap:9px; min-height:56px; padding:6px 8px; border:0; border-bottom:1px solid var(--border); border-radius:0; background:transparent}
+.app-shell .leaderboard-upgraded .rank-number {font-size:14px; font-weight:600; text-align:center}
+.app-shell .leaderboard-upgraded .ranking-person {min-width:0; display:flex; flex-direction:column; gap:2px}
+.app-shell .leaderboard-upgraded .ranking-person strong {font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.app-shell .leaderboard-upgraded .ranking-person small {font-size:12px; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis}
+.app-shell .leaderboard-upgraded .ranking-streak {display:none}
+.app-shell .leaderboard-upgraded .ranking-xp {font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:#E5F2DF; border-radius:10px; color:#18251D}
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .ranking-row.ranking-you {background:#214D35; color:#fff}
+.app-shell .leaderboard-your-position {display:flex; justify-content:space-between; gap:8px; padding:10px 8px; font-size:14px; border-top:1px solid var(--border); color:var(--ink)}
+.app-shell .leaderboard-upgraded .leaderboard-rules {font-size:13px; color:var(--text-secondary); margin:0; padding:8px 0}
+@media(max-width:600px) {
+ .app-shell .leaderboard-upgraded {padding:12px; gap:8px}
+ .app-shell .leaderboard-upgraded .leaderboard-head {flex-direction:column; align-items:stretch}
+ .app-shell .leaderboard-upgraded .leader-tabs {justify-content:space-between}
+ .app-shell .leaderboard-upgraded .leader-tabs button {flex:1; padding:8px 5px}
+ .app-shell .leaderboard-upgraded .leaderboard-podium {gap:5px}
+ .app-shell .leaderboard-upgraded .podium-avatar-link .avatar {width:36px; height:36px}
+ .app-shell .leaderboard-upgraded .ranking-row {gap:6px; padding:6px 3px}
+}

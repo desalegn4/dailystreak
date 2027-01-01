@@ -1,378 +1,177 @@
-/* DailyStreak semantic design system */
+/* Final semantic layer: shared by every screen and both color schemes. */
 :root[data-theme] {
-  --color-bg: #F7F8F5;
-  --color-surface: #FFFFFF;
-  --color-elevated: #F0F3ED;
-  --color-border: #DCE3D8;
-  --color-text: #202820;
-  --color-text-secondary: #596459;
-  --color-green: #347C22;
-  --color-green-strong: #347C22;
-  --color-green-bright: #58A83B;
-  --color-error: #A51C36;
-  --color-warning: #805000;
-  --canvas: var(--color-bg);
-  --surface: var(--color-surface);
-  --raised: var(--color-elevated);
-  --elevated: var(--color-elevated);
-  --ink: var(--color-text);
-  --text-primary: var(--color-text);
-  --text-secondary: var(--color-text-secondary);
-  --muted: var(--color-text-secondary);
-  --border: var(--color-border);
-  --line: var(--color-border);
-  --lime: var(--color-green-bright);
-  --color-primary: var(--color-green-bright);
-  --accent-primary: var(--color-green);
-  --accent-ink: #FFFFFF;
-  --orange: #D98A00;
-  --gold: #D98A00;
-  --purple: #347C22;
-  --ember-accent: #FFB52E;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --ease-standard: cubic-bezier(.2,.7,.2,1);
-  --shadow-card: 0 8px 24px rgba(32,40,32,.06);
-  font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--ink);
-  background: var(--canvas);
+  --bg-canvas:#101016; --bg-elevated:#191922; --bg-interactive:#242430;
+  --text-primary:#f5f3fa; --text-secondary:#d1d6d2; --text-muted:#abb4ad;
+  --accent-primary:#c3ddc9; --accent-glow:rgba(88,204,2,.16);
+  --accent-ink:#211039; --border-subtle:#393746;
+  --status-success:#83d9ae; --status-warning:#f3c56b; --status-error:#ff9caa;
+  --canvas:var(--bg-canvas); --surface:var(--bg-elevated); --raised:var(--bg-interactive);
+  --ink:var(--text-primary); --muted:var(--text-muted); --line:var(--border-subtle);
+  --border:var(--border-subtle); --lime:var(--accent-primary);
+  --ember-surface:var(--bg-elevated); --ember-raised:var(--bg-interactive);
+  --ember-line:var(--border-subtle); --ember-accent:var(--accent-primary);
+  --ember-accent-ink:var(--accent-ink);
+  --type-caption:clamp(.75rem,.70rem + .18vw,.875rem);
+  --type-body:clamp(1rem,.94rem + .25vw,1.125rem);
+  --type-h3:clamp(1.125rem,1rem + .5vw,1.5rem);
+  --type-h2:clamp(1.375rem,1.1rem + 1vw,2rem);
+  --type-h1:clamp(1.875rem,1.35rem + 2vw,3.5rem);
+  --type-metric:clamp(1.75rem,1.2rem + 2vw,3rem);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--ink); background:var(--canvas);
 }
-
-:root[data-theme="dark"] {
-  --color-bg: #121212;
-  --color-surface: #242424;
-  --color-elevated: #2A2A2A;
-  --color-border: #383838;
-  --color-text: #FFFFFF;
-  --color-text-secondary: #B3B3B3;
-  --color-green: #1ED760;
-  --color-green-strong: #1ED760;
-  --color-green-bright: #1ED760;
-  --color-error: #FF9CAA;
-  --color-warning: #F3C56B;
-  --accent-primary: #1ED760;
-  --accent-ink: #102417;
-  --lime: #1ED760;
-  --color-primary: #1ED760;
-  --orange: #FFB52E;
-  --gold: #FFB52E;
-  --purple: #1ED760;
-  --shadow-card: 0 8px 24px rgba(0,0,0,.18);
-  color-scheme: dark;
-}
-
 :root[data-theme="light"] {
-  color-scheme: light;
+  color-scheme:light; --bg-canvas:#faf9fd; --bg-elevated:#fff; --bg-interactive:#f0edf6;
+  --text-primary:#211c30; --text-secondary:#494357; --text-muted:#5f6c62;
+  --accent-primary:#46a25b; --accent-ink:#fff; --accent-glow:rgba(101,48,184,.12);
+  --border-subtle:#d8d3e2; --status-success:#17673e; --status-warning:#805000; --status-error:#a51c36;
+}
+:root[data-theme="dark"] {color-scheme:dark}
+:root[data-theme] :is(body,#root,.app-shell,.main-shell,.page-content,.public-home,.auth-gate) {
+  background:var(--bg-canvas); color:var(--text-primary);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.sidebar,.topbar,.mobile-nav,.public-nav) {
+  background:var(--bg-elevated); color:var(--text-primary); border-color:var(--border-subtle); backdrop-filter:none;
+}
+:root[data-theme] .app-shell :is(.challenge-card,.group-card,.feed-card,.profile-section,.profile-summary-card,.study-panel,.study-member-card,.public-profile-section,.leaderboard-card,.dialog-panel,.notification-panel,.streak-card,.xp-card,.path-card,.stat-card,.aside-card,.profile-hero,.achievement-card,.session-status-card,.league-hero,.group-summary,.group-note,.create-banner,.auth-gate-card,.toast,.game-path,.ember-week-card,.home-featured-challenge,.home-empty-challenge,.home-community-strip,.ember-shelf-tile,.ember-shelf-empty) {
+  background:var(--bg-elevated); color:var(--text-primary); border-color:var(--border-subtle); box-shadow:none;
+}
+:root[data-theme] .app-shell :is(.game-path,.challenge-card,.group-card,.feed-card,.profile-section,.study-panel,.leaderboard-card,.home-week-card,.home-featured-challenge,.ember-shelf-tile) {
+  border-radius:12px;
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.nav-item.nav-active,.mobile-nav button.mobile-active,.mobile-more summary.mobile-active) {
+  background:var(--bg-interactive); color:var(--accent-primary);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.nav-active>svg,.mobile-active>svg,.brand-lockup>.font-display span,.public-brand .font-display span,.public-kicker,.public-progress-number,.text-button,.home-inline-link,.ember-section-head button,.ember-tile-arrow) {
+  color:var(--accent-primary);
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button) {
+  background:var(--accent-primary); color:var(--accent-ink); border:1px solid var(--accent-primary); box-shadow:none;
+}
+:root[data-theme] .app-shell :is(.game-path-banner,.game-step-current .game-node) {
+  background:var(--bg-interactive); color:var(--accent-primary); border-color:var(--border-subtle);
+}
+:root[data-theme] .app-shell .game-path-banner :is(strong,p,span) {color:var(--text-primary)}
+:root[data-theme] .app-shell :is(.game-node,.game-stats button,.category-choice.is-selected,.duration-choice.is-selected) {
+  background:var(--bg-interactive); color:var(--accent-primary); border-color:var(--border-subtle);
+}
+:root[data-theme] .app-shell :is(.game-stats button svg,.game-stats button:first-child svg,.game-stats button:last-child svg,.game-node,.focus-ring-progress) {color:var(--accent-primary)}
+:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span) {background:var(--accent-primary)}
+:root[data-theme] .app-shell .focus-ring-progress {stroke:var(--accent-primary)}
+:root[data-theme] :is(.app-shell,.public-home) :is(button,a,input,textarea,select):focus-visible {
+  outline:2px solid var(--accent-primary); outline-offset:3px;
+}
+:root[data-theme] :is(.app-shell,.public-home) :is(button,a):not(:disabled):hover {border-color:var(--accent-primary)}
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start):not(:disabled):hover {filter:brightness(.93)}
+:root[data-theme] :is(.app-shell,.public-home) :is(.font-display,h1,h2,h3) {font-family:inherit; overflow-wrap:anywhere; letter-spacing:-.025em}
+:root[data-theme] :is(.app-shell,.public-home) h1 {font-size:var(--type-h1); line-height:1.12}
+:root[data-theme] :is(.app-shell,.public-home) h2 {font-size:var(--type-h2); line-height:1.2}
+:root[data-theme] :is(.app-shell,.public-home) h3 {font-size:var(--type-h3); line-height:1.25}
+:root[data-theme] :is(.app-shell,.public-home) :is(p,li,label) {line-height:1.55}
+:root[data-theme] :is(.app-shell,.public-home) p {font-size:var(--type-body); max-width:72ch}
+:root[data-theme] :is(.app-shell,.public-home) :is(.eyebrow,.caption,.game-step-copy small,.session-status-label) {font-size:var(--type-caption); line-height:1.4}
+:root[data-theme] :is(.session-countdown,.focus-timer-readout,.game-stats,.public-progress-number,.game-step-copy) {font-variant-numeric:tabular-nums}
+:root[data-theme] .app-shell :is(.session-countdown,.public-progress-number) {font-size:var(--type-metric)}
+:root[data-theme] :is(.app-shell,.public-home) :is(input,textarea,select) {font-size:max(16px,1rem); color:var(--text-primary); background-color:var(--bg-elevated); border-color:var(--border-subtle)}
+:root[data-theme] :is(.app-shell,.public-home) :is(input,textarea)::placeholder {color:var(--text-muted); opacity:1}
+:root[data-theme] .app-shell :is(.page-content,.game-home,.game-step-copy,.community-layout,.study-room-layout,.profile-section,.dialog-panel) {min-width:0}
+:root[data-theme] .app-shell :is(.challenge-card,.group-card,.feed-card,.dialog-panel,.game-path) {max-width:100%; overflow-wrap:anywhere}
+:root[data-theme] .app-shell :is(.nav-item,.mobile-nav button,.icon-btn,.theme-toggle,.challenge-menu-trigger) {min-height:44px}
+:root[data-theme] :is(.app-shell,.public-home) button svg {flex-shrink:0; overflow:visible}
+:root[data-theme] .app-shell .game-step-current {background:var(--bg-interactive); border-color:var(--border-subtle)}
+:root[data-theme] .app-shell :is(.ember-tile-0,.ember-tile-1,.ember-tile-2) {background:var(--bg-interactive); border-color:var(--border-subtle)}
+:root[data-theme] .app-shell :is(.game-mascot,.ember-character,.ember-celebration-mark) {color:initial}
+@media (max-width:767px) {
+  :root[data-theme] .app-shell .page-content {padding-inline:16px; padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  :root[data-theme] .app-shell .mobile-nav {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; padding:4px 2px max(6px,env(safe-area-inset-bottom,0px)); overflow:visible}
+  :root[data-theme] .app-shell .mobile-nav button {min-width:0; min-height:48px; padding:4px 1px; gap:3px}
+  :root[data-theme] .app-shell .mobile-nav button span {font-size:clamp(9px,2.6vw,11px); white-space:normal; overflow-wrap:anywhere; line-height:1.15}
+  :root[data-theme] .app-shell .game-heading {align-items:flex-start; gap:12px}
+  :root[data-theme] .app-shell .game-step-current {flex-wrap:wrap; gap:12px; padding:12px}
+  :root[data-theme] .app-shell .game-step-copy {flex:1 1 110px}
+  :root[data-theme] .app-shell .game-mascot {width:clamp(64px,20vw,100px)}
+  :root[data-theme] .app-shell :is(.game-stats,.focus-timer-actions,.section-title) {flex-wrap:wrap}
+}
+@media (min-width:768px) and (max-width:1023px) {
+  :root[data-theme] .app-shell .page-content {padding-inline:24px}
+}
+@media (min-width:1024px) {
+  :root[data-theme] .app-shell .page-content {max-width:1440px; margin-inline:auto; padding-inline:clamp(24px,3vw,48px)}
+  :root[data-theme] .app-shell .game-home {max-width:1100px; margin-inline:auto}
+  :root[data-theme] .app-shell .game-path {max-width:760px}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme] :is(.app-shell,.public-home) :is(button,a) {transition:none}
 }
 
-:root[data-theme],
-:root[data-theme] body,
-:root[data-theme] #root {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+/* Match the mobile navigation switch to the 768px layout breakpoint. */
+@media (min-width:701px) and (max-width:767px) {
+  :root[data-theme] .app-shell .sidebar {display:none}
+  :root[data-theme] .app-shell .main-shell {margin-left:0}
+  :root[data-theme] .app-shell .mobile-nav {height:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:767px) {
+  :root[data-theme] .app-shell .mobile-nav {height:calc(68px + env(safe-area-inset-bottom,0px))}
+  :root[data-theme] .app-shell .mobile-nav button {font-size:11px}
 }
 
-:root[data-theme] body {
-  min-width: 320px;
-  background: var(--canvas);
+/* Phase 1: canonical global tokens. Legacy aliases remain for existing screens. */
+:root[data-theme] {
+  --color-primary:#58A83B; --color-forest:#214D35; --color-ember:#FFB52E;
+  --color-bg:#F6F7F1; --color-surface:#FFFFFF; --color-raised:#EDF2E9;
+  --color-text:#202820; --color-text-muted:#526052; --color-border:#D5DED1;
+  --color-action-ink:#142512; --color-action-edge:#397C26;
+  --color-error:#A51C36; --color-success:#286C32;
+  --font-ui:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:20px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --shadow-sm:0 2px 6px rgba(20,37,18,.08);
+  --duration-fast:120ms; --duration-normal:200ms; --ease-standard:cubic-bezier(.2,.7,.2,1);
+  --z-dropdown:30; --z-modal:50; --z-toast:60;
+  --bg-canvas:var(--color-bg); --bg-elevated:var(--color-surface); --bg-interactive:var(--color-raised);
+  --text-primary:var(--color-text); --text-secondary:var(--color-text-muted); --text-muted:var(--color-text-muted);
+  --border-subtle:var(--color-border); --accent-primary:var(--color-primary); --accent-ink:var(--color-action-ink);
+  --accent-glow:transparent; --status-success:var(--color-success); --status-warning:var(--color-text-muted); --status-error:var(--color-error);
+  --canvas:var(--bg-canvas); --surface:var(--bg-elevated); --raised:var(--bg-interactive);
+  --ink:var(--text-primary); --muted:var(--text-muted); --border:var(--border-subtle); --line:var(--border-subtle);
+  --lime:var(--color-primary); --orange:var(--color-forest); --gold:var(--color-primary); --purple:var(--color-forest);
+  --ember-surface:var(--bg-elevated); --ember-raised:var(--bg-interactive); --ember-line:var(--border-subtle);
+  --ember-accent:var(--color-ember); --ember-accent-ink:#24180A;
+  font-family:var(--font-ui); color:var(--ink); background:var(--canvas);
 }
-
-:root[data-theme] :is(.font-display, h1, h2, h3) {
-  font-family: "Nunito Sans", system-ui, sans-serif;
-  letter-spacing: -.025em;
-  overflow-wrap: anywhere;
+:root[data-theme="dark"] {
+  --color-bg:#171B19; --color-surface:#252C28; --color-raised:#303A33;
+  --color-text:#F2F5EF; --color-text-muted:#B4C0B6; --color-border:#405047;
+  --color-success:#8CCB79; --color-error:#FF9CAA;
 }
-
-:root[data-theme] :is(.font-display, h1) { font-weight: 800; }
-:root[data-theme] h1 { font-size: clamp(22px, 3vw, 30px); line-height: 1.12; }
-:root[data-theme] h2 { font-size: clamp(18px, 2vw, 22px); line-height: 1.2; }
-:root[data-theme] h3 { font-size: clamp(16px, 1.5vw, 18px); line-height: 1.25; }
-:root[data-theme] :is(p, li, label) { line-height: 1.55; }
-:root[data-theme] p { font-size: 15px; color: var(--muted); }
-:root[data-theme] small { font-size: 13px; }
-:root[data-theme] .eyebrow { color: var(--muted); font-size: 12px; }
-:root[data-theme] :is(.session-countdown, .focus-timer-readout, .ranking-xp, .podium-xp, .profile-summary-card strong, .dashboard-week-count) {
-  font-variant-numeric: tabular-nums;
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button) {
+  background:var(--color-primary); color:var(--color-action-ink);
+  border:1px solid var(--color-action-edge); box-shadow:0 3px 0 var(--color-action-edge);
+  border-radius:var(--radius-md); font-weight:700;
+  transition:transform var(--duration-fast) var(--ease-standard),box-shadow var(--duration-fast) var(--ease-standard);
 }
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.sidebar, .topbar, .mobile-nav, .public-nav) {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--border);
-  backdrop-filter: none;
-  box-shadow: none;
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-lime,.button-dark,.game-start,.study-composer button,.study-gallery-controls button,.study-invite-form button):not(:disabled):active {
+  transform:translateY(2px); box-shadow:0 1px 0 var(--color-action-edge);
 }
-
-:root[data-theme] .app-shell :is(
-  .challenge-card,.group-card,.feed-card,.profile-section,.profile-summary-card,
-  .study-panel,.leaderboard-card,.dialog-panel,.notification-panel,.streak-card,
-  .xp-card,.stat-card,.aside-card,.profile-hero,.achievement-card,.session-status-card,
-  .league-hero,.group-summary,.group-note,.create-banner,.toast,.game-path,
-  .ember-week-card,.home-featured-challenge,.home-empty-challenge,.home-community-strip,
-  .ember-shelf-tile,.ember-shelf-empty,.empty-state,.home-week-card,.challenge-flat-row
-) {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+:root[data-theme] :is(.app-shell,.public-home) :is(.button-outline,.button-ghost) {
+  color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
 }
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.challenge-card,.group-card,.feed-card,.dialog-panel,.game-path) {
-  max-width: 100%;
-  overflow-wrap: anywhere;
+:root[data-theme] :is(.app-shell,.public-home) :is(button,input,textarea,select,a):focus-visible {
+  outline:2px solid var(--color-primary); outline-offset:3px;
 }
-
-:root[data-theme] :is(.app-shell, .public-home) :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 3px;
+:root[data-theme] :is(.app-shell,.public-home) :is(button:disabled,[aria-disabled="true"]) {opacity:.55; cursor:not-allowed}
+:root[data-theme] :is(.app-shell,.public-home) :is(input,textarea,select) {
+  color:var(--ink); background-color:var(--surface); border-color:var(--border); border-radius:var(--radius-sm);
 }
-
-:root[data-theme] :is(.app-shell, .public-home) :is(button:disabled, [aria-disabled="true"]) {
-  opacity: .55;
-  cursor: not-allowed;
+:root[data-theme] .app-shell :is(.progress-track>span,.study-progress-track>span) {
+  background:var(--color-primary); transition:width var(--duration-normal) var(--ease-standard);
 }
-
-:root[data-theme] :is(.app-shell, .public-home) :is(input, textarea, select) {
-  min-height: 44px;
-  font-size: 16px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-:root[data-theme] :is(.app-shell, .public-home) :is(input, textarea)::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.button-lime, .button-dark, .game-start, .dashboard-primary) {
-  min-height: 44px;
-  background: var(--accent-primary);
-  color: var(--accent-ink);
-  border: 1px solid var(--accent-primary);
-  border-radius: var(--radius-md);
-  box-shadow: none;
-  font-weight: 800;
-  transition: transform var(--duration-fast) var(--ease-standard), background var(--duration-normal) var(--ease-standard);
-}
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.button-lime, .button-dark, .game-start, .dashboard-primary):hover {
-  background: var(--color-green-strong);
-  filter: brightness(1.04);
-}
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.button-lime, .button-dark, .game-start, .dashboard-primary):active {
-  transform: translateY(1px);
-}
-
-:root[data-theme] :is(.app-shell, .public-home) :is(.button-outline, .button-ghost, .icon-btn, .theme-toggle, .topbar-signin) {
-  min-height: 44px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: none;
-}
-
-:root[data-theme] .app-shell :is(.nav-item, .mobile-nav button, .icon-btn, .theme-toggle) {
-  min-height: 44px;
-}
-
-:root[data-theme] .app-shell :is(.nav-item.nav-active, .mobile-nav button.mobile-active) {
-  background: var(--elevated);
-  color: var(--accent-primary);
-  border-color: transparent;
-}
-
-:root[data-theme] .app-shell :is(.nav-active > svg, .mobile-active > svg, .brand-lockup > .font-display span) {
-  color: var(--accent-primary);
-}
-
-:root[data-theme] .app-shell :is(.progress-track > span, .study-progress-track > span, .focus-ring-progress) {
-  background: var(--accent-primary);
-}
-:root[data-theme] .app-shell .focus-ring-progress { stroke: var(--accent-primary); }
-:root[data-theme] .app-shell :is(.text-button, .dashboard-section-head button, .home-inline-link) {
-  color: var(--accent-primary);
-}
-
-:root[data-theme] .app-shell .dashboard-focus {
-  max-width: 980px;
-  margin-inline: auto;
-  gap: 24px;
-}
-:root[data-theme] .app-shell .dashboard-action {
-  background: var(--elevated);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  border-radius: var(--radius-lg);
-}
-:root[data-theme] .app-shell .dashboard-action :is(h2, p, .dashboard-kicker) { color: var(--ink); }
-:root[data-theme] .app-shell .dashboard-metrics button {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-:root[data-theme] .app-shell .dashboard-metrics svg,
-:root[data-theme] .app-shell .dashboard-challenge-row > svg:first-child {
-  color: var(--accent-primary);
-}
-
-:root[data-theme] .app-shell :is(.category-choice.is-selected, .duration-choice.is-selected, .leader-tabs .selected, .community-feed-tabs .active) {
-  background: var(--elevated);
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-}
-
-:root[data-theme] .app-shell :is(.dialog-panel, .notification-panel, .post-detail-panel) {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  box-shadow: 0 24px 64px rgba(0,0,0,.28);
-  border-radius: var(--radius-lg);
-}
-
-:root[data-theme] .app-shell .community-fab {
-  background: var(--accent-primary);
-  color: var(--accent-ink);
-  border: 0;
-  border-radius: 50%;
-  box-shadow: var(--shadow-card);
-  min-width: 56px;
-  min-height: 56px;
-}
-
-:root[data-theme] .app-shell :is(.profile-calendar-grid-mobile, .profile-calendar-grid-desktop) .activity-level-1,
-:root[data-theme] .app-shell :is(.profile-calendar-grid-mobile, .profile-calendar-grid-desktop) .activity-level-2,
-:root[data-theme] .app-shell :is(.profile-calendar-grid-mobile, .profile-calendar-grid-desktop) .activity-level-3,
-:root[data-theme] .app-shell :is(.profile-calendar-grid-mobile, .profile-calendar-grid-desktop) .activity-level-4 {
-  background: var(--accent-primary) !important;
-}
-
-:root[data-theme] .app-shell .game-mascot,
-:root[data-theme] .app-shell .ember-celebration-mark,
-:root[data-theme] .public-home .public-ember {
-  background: transparent;
-  box-shadow: none;
-}
-
-:root[data-theme] .public-home :is(.public-progress-card, .public-floating-note, .public-feature-grid article, .auth-gate-card) {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-:root[data-theme] .public-home :is(.public-kicker, .public-progress-number, .public-brand .font-display span) {
-  color: var(--accent-primary);
-}
-
-@media (max-width: 767px) {
-  :root[data-theme] .app-shell .sidebar { display: none; }
-  :root[data-theme] .app-shell .main-shell { margin-left: 0; }
-  :root[data-theme] .app-shell .topbar { height: 58px; padding-inline: 16px; }
-  :root[data-theme] .app-shell .page-content {
-    min-width: 0;
-    padding: 20px 16px calc(88px + env(safe-area-inset-bottom, 0px));
-  }
-  :root[data-theme] .app-shell .mobile-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    height: calc(68px + env(safe-area-inset-bottom, 0px));
-    padding: 4px 2px env(safe-area-inset-bottom, 0px);
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-  :root[data-theme] .app-shell .mobile-nav button {
-    min-width: 0;
-    min-height: 52px;
-    padding: 4px 1px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    border: 0;
-    border-radius: var(--radius-md);
-  }
-  :root[data-theme] .app-shell .mobile-nav button span {
-    max-width: 100%;
-    font-size: 10px;
-    line-height: 1.15;
-    white-space: normal;
-  }
-  :root[data-theme] .app-shell :is(.dashboard-metrics, .challenge-grid, .challenge-grid-large, .groups-grid, .achievement-grid) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  :root[data-theme] .app-shell .dashboard-metrics { gap: 8px; }
-  :root[data-theme] .app-shell .dashboard-action { grid-template-columns: minmax(0,1fr) auto; }
-  :root[data-theme] .app-shell .dashboard-action-ember { width: 72px; }
-  :root[data-theme] .app-shell .community-layout,
-  :root[data-theme] .app-shell .profile-summary-grid,
-  :root[data-theme] .app-shell .challenge-metric-grid {
-    grid-template-columns: 1fr;
-  }
-  :root[data-theme] .app-shell .community-aside { display: none; }
-  :root[data-theme] .app-shell .community-fab {
-    position: fixed;
-    right: 16px;
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  }
-  :root[data-theme] .app-shell :is(.dialog-panel, .post-detail-panel) {
-    max-width: 100%;
-  }
-  :root[data-theme] .app-shell .post-detail-panel {
-    position: fixed;
-    inset: auto 0 0;
-    max-height: calc(88vh - env(safe-area-inset-bottom, 0px));
-    border-radius: 16px 16px 0 0;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  :root[data-theme] .app-shell .sidebar { width: 208px; }
-  :root[data-theme] .app-shell .main-shell { margin-left: 208px; }
-  :root[data-theme] .app-shell .page-content { padding-inline: 24px; }
-}
-
-@media (min-width: 1024px) {
-  :root[data-theme] .app-shell .page-content {
-    max-width: 1440px;
-    margin-inline: auto;
-    padding-inline: clamp(24px, 3vw, 48px);
-  }
-  :root[data-theme] .app-shell .dashboard-focus,
-  :root[data-theme] .app-shell .game-home {
-    max-width: 1100px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-theme] *,
-  :root[data-theme] *::before,
-  :root[data-theme] *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-    scroll-behavior: auto !important;
+@keyframes ds-celebrate { 0%,100%{transform:scale(1)} 45%{transform:scale(1.08)} }
+@keyframes ds-appear { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.ds-celebrate {animation:ds-celebrate 360ms var(--ease-standard)}
+.ds-appear {animation:ds-appear var(--duration-normal) var(--ease-standard)}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme] *, :root[data-theme] *::before, :root[data-theme] *::after {
+    animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;
   }
 }

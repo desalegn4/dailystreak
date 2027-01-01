@@ -960,3 +960,117 @@
     background: var(--surface);
   }
 }
+
+/* Keep social pages on the same emerald and type scale as the home screen. */
+:root[data-theme] .app-shell .community-heading h1 {
+  font-size: var(--type-page);
+  line-height: 1.12;
+}
+
+:root[data-theme] .app-shell .community-feed-tabs button.active {
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .app-shell .community-feed-tabs button.active {
+  color: var(--accent-primary);
+}
+
+:root[data-theme] .app-shell .group-summary {
+  border-color: color-mix(in srgb, var(--accent-primary) 28%, var(--border));
+  background: color-mix(in srgb, var(--accent-primary) 9%, var(--surface));
+}
+
+:root[data-theme] .app-shell .group-summary-mark,
+:root[data-theme] .app-shell .group-tone-0 .group-emoji,
+:root[data-theme] .app-shell .group-tone-1 .group-emoji,
+:root[data-theme] .app-shell .group-tone-2 .group-emoji,
+:root[data-theme] .app-shell .group-tone-3 .group-emoji {
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface));
+}
+
+:root[data-theme="dark"] .app-shell :is(.group-summary-mark, .group-tone-0 .group-emoji,
+  .group-tone-1 .group-emoji, .group-tone-2 .group-emoji, .group-tone-3 .group-emoji) {
+  color: var(--accent-primary);
+}
+
+:root[data-theme] .app-shell .group-summary strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+:root[data-theme] .app-shell .group-summary > div > span,
+:root[data-theme] .app-shell .group-summary-count small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+:root[data-theme] .app-shell .group-note {
+  border-color: color-mix(in srgb, var(--accent-primary) 24%, var(--border));
+  background: color-mix(in srgb, var(--accent-primary) 7%, var(--surface));
+}
+
+:root[data-theme] .app-shell .group-note > svg {
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .app-shell .group-note > svg {
+  color: var(--accent-primary);
+}
+
+:root[data-theme] .app-shell .group-join {
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  background: var(--accent-primary);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+:root[data-theme] .app-shell .group-join:not(:disabled):hover {
+  background: var(--accent-strong);
+}
+
+:root[data-theme] .app-shell .leaderboard-upgraded .leader-tabs button.selected {
+  color: var(--accent-ink);
+  border-color: var(--accent-primary);
+  background: var(--accent-primary);
+  box-shadow: none;
+}
+
+:root[data-theme] .app-shell .leaderboard-upgraded .leaderboard-personal {
+  border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border));
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface));
+}
+
+:root[data-theme] .app-shell .leaderboard-upgraded .leaderboard-personal-top > strong {
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .app-shell .leaderboard-upgraded .leaderboard-personal-top > strong {
+  color: var(--accent-primary);
+}
+
+:root[data-theme] .app-shell .community-fab {
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-primary);
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent-primary) 28%, transparent);
+}
+
+:root[data-theme] .app-shell .community-fab:hover {
+  background: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+:root[data-theme] .app-shell .community-fab:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--accent-primary) 24%, transparent);
+}

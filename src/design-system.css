@@ -293,3 +293,406 @@
   background: #F7F8F4;
   color: #263226;
 }
+
+/* Modernization pass: one surface hierarchy and one interaction language. */
+:root[data-theme] {
+  --type-page: 30px;
+  --type-section: 22px;
+  --type-card: 18px;
+  --type-body: 15px;
+  --type-secondary: 13px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) {
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) :is(h1, h2, h3, p, label, button, input, textarea, select) {
+  text-wrap: pretty;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) h1 {
+  font-size: var(--type-page);
+  line-height: 1.12;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) h2,
+:root[data-theme] :is(.app-shell, .public-home) .section-title h2 {
+  font-size: var(--type-section);
+  line-height: 1.2;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) h3 {
+  font-size: var(--type-card);
+  line-height: 1.25;
+}
+
+:root[data-theme] :is(.app-shell, .public-home) :is(p, li) {
+  font-size: var(--type-body);
+}
+
+:root[data-theme] :is(.app-shell, .public-home) :is(.eyebrow, small) {
+  font-size: var(--type-secondary);
+}
+
+:root[data-theme] .app-shell :is(.sidebar, .topbar) {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
+}
+
+:root[data-theme] .app-shell .topbar {
+  height: 64px;
+  border-right: 0;
+}
+
+:root[data-theme] .app-shell .page-content {
+  max-width: 1320px;
+  padding-top: 32px;
+}
+
+:root[data-theme] .app-shell :is(.nav-item, .mobile-nav button) {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+:root[data-theme] .app-shell .nav-item.nav-active {
+  background: var(--elevated);
+  color: var(--accent-strong);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+:root[data-theme="dark"] .app-shell .nav-item.nav-active {
+  color: var(--accent-primary);
+}
+
+:root[data-theme] .app-shell :is(.streak-card, .xp-card, .path-card, .challenge-card,
+  .feed-card, .leaderboard-card, .group-card, .profile-section,
+  .profile-summary-card, .achievement-card, .session-status-card,
+  .group-summary, .group-note, .aside-card, .empty-state, .challenge-flat-row) {
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background: var(--surface);
+  background-image: none;
+}
+
+:root[data-theme] .app-shell :is(.button-lime, .button-dark, .dashboard-primary,
+  .game-start, .community-fab) {
+  border: 1px solid var(--accent-primary);
+  border-bottom: 3px solid var(--button-edge);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: var(--accent-ink);
+  font-weight: 850;
+}
+
+:root[data-theme] .app-shell :is(.button-lime, .button-dark, .dashboard-primary,
+  .game-start, .community-fab):active {
+  border-bottom-width: 1px;
+  transform: translateY(2px);
+}
+
+:root[data-theme] .app-shell :is(.button-outline, .icon-btn, .theme-toggle,
+  .topbar-signin) {
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  background: var(--surface);
+}
+
+:root[data-theme] .app-shell :is(.eyebrow, .sidebar-section-label, .date-line) {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme] .app-shell :is(.dashboard-metrics button, .dashboard-challenge-row,
+  .game-stats button) {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:root[data-theme] .app-shell .dashboard-focus {
+  max-width: 1080px;
+  gap: var(--space-6);
+}
+
+:root[data-theme] .app-shell .dashboard-action {
+  min-height: 190px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .app-shell .dashboard-action {
+  background: var(--surface);
+}
+
+:root[data-theme] .app-shell .dashboard-primary {
+  width: 100%;
+  min-height: 48px;
+}
+
+:root[data-theme] .app-shell .dashboard-metrics {
+  gap: var(--space-3);
+}
+
+:root[data-theme] .app-shell .dashboard-metrics button {
+  padding: 14px;
+}
+
+:root[data-theme] .app-shell .dashboard-metrics strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme] .app-shell .dashboard-week,
+:root[data-theme] .app-shell .dashboard-challenges {
+  background: transparent;
+}
+
+:root[data-theme] .app-shell :is(.challenge-library-toolbar, .search-field) {
+  max-width: 520px;
+}
+
+:root[data-theme] .app-shell .challenge-flat-row {
+  padding: 16px;
+}
+
+:root[data-theme] .app-shell .challenge-flat-description,
+:root[data-theme] .app-shell .challenge-card p,
+:root[data-theme] .app-shell .group-card p,
+:root[data-theme] .app-shell .feed-copy {
+  color: var(--muted);
+}
+
+:root[data-theme] .app-shell .challenges-flat-list {
+  gap: 12px;
+}
+
+:root[data-theme] .app-shell .community-layout {
+  grid-template-columns: minmax(0, 720px) 280px;
+  gap: 24px;
+}
+
+:root[data-theme] .app-shell .feed-card {
+  padding: 18px;
+}
+
+:root[data-theme] .app-shell .feed-actions {
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+:root[data-theme] .app-shell .feed-actions button {
+  min-height: 44px;
+}
+
+:root[data-theme] .app-shell .community-discovery summary,
+:root[data-theme] .app-shell .people-search-card summary {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+:root[data-theme] .app-shell .ranking-row {
+  min-height: 56px;
+  border-radius: var(--radius-sm);
+}
+
+:root[data-theme] .app-shell .ranking-row.ranking-you {
+  background: var(--elevated);
+  border: 1px solid var(--accent-primary);
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+
+:root[data-theme] .app-shell .ranking-xp,
+:root[data-theme] .app-shell .podium-xp,
+:root[data-theme] .app-shell .xp-numbers,
+:root[data-theme] .app-shell .session-countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme] .app-shell .groups-grid,
+:root[data-theme] .app-shell .challenge-grid,
+:root[data-theme] .app-shell .challenge-grid-large {
+  gap: 16px;
+}
+
+:root[data-theme] .app-shell .profile-overview,
+:root[data-theme] .app-shell .profile-section {
+  border-radius: var(--radius-md);
+}
+
+:root[data-theme] .app-shell .profile-summary-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:root[data-theme] .app-shell :is(.dialog-panel, .notification-panel, .post-detail-panel) {
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme] .app-shell :is(input, textarea, select) {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+:root[data-theme] :is(.app-shell, .public-home) :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+:root[data-theme] .public-home {
+  background: var(--canvas);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+:root[data-theme] .public-home :is(.public-nav, .public-how, .public-toolkit, .public-footer) {
+  background: var(--canvas);
+  border-color: var(--border);
+}
+
+:root[data-theme] .public-home .public-feature-grid article,
+:root[data-theme] .public-home .public-toolkit-grid article,
+:root[data-theme] .public-home .public-progress-card,
+:root[data-theme] .public-home .auth-gate-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+:root[data-theme] .public-home :is(.public-hero h1, .public-section-heading h2,
+  .public-feature-grid h3, .public-toolkit-grid h3, .public-login-card h1) {
+  color: var(--ink);
+}
+
+:root[data-theme] .public-home :is(.public-hero-copy p, .public-section-heading p,
+  .public-feature-grid article p, .public-toolkit-grid article p) {
+  color: var(--muted);
+}
+
+:root[data-theme] .public-home .public-kicker,
+:root[data-theme] .public-home .public-brand span span,
+:root[data-theme] .public-home .public-progress-number,
+:root[data-theme] .public-home .public-hero h1 em {
+  color: var(--accent-strong);
+}
+
+:root[data-theme="dark"] .public-home .public-kicker,
+:root[data-theme="dark"] .public-home .public-brand span span,
+:root[data-theme="dark"] .public-home .public-progress-number,
+:root[data-theme="dark"] .public-home .public-hero h1 em {
+  color: var(--accent-primary);
+}
+
+@media (max-width: 767px) {
+  :root[data-theme] .app-shell .sidebar {
+    display: none;
+  }
+
+  :root[data-theme] .app-shell .main-shell {
+    margin-left: 0;
+  }
+
+  :root[data-theme] .app-shell .topbar {
+    height: 58px;
+    padding-inline: 12px;
+  }
+
+  :root[data-theme] .app-shell .page-content {
+    padding: 20px 16px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :root[data-theme] .app-shell :is(h1, .welcome-row h1, .page-intro-row h1) {
+    font-size: 22px;
+  }
+
+  :root[data-theme] .app-shell h2,
+  :root[data-theme] .app-shell .section-title h2 {
+    font-size: 18px;
+  }
+
+  :root[data-theme] .app-shell h3,
+  :root[data-theme] .app-shell .challenge-card h3,
+  :root[data-theme] .app-shell .group-card h3 {
+    font-size: 16px;
+  }
+
+  :root[data-theme] .app-shell .dashboard-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root[data-theme] .app-shell .dashboard-action {
+    min-height: 180px;
+  }
+
+  :root[data-theme] .app-shell .community-layout,
+  :root[data-theme] .app-shell .profile-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-theme] .app-shell .community-aside {
+    display: none;
+  }
+
+  :root[data-theme] .app-shell .community-fab {
+    right: 16px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :root[data-theme] .app-shell .groups-grid,
+  :root[data-theme] .app-shell .challenge-grid,
+  :root[data-theme] .app-shell .challenge-grid-large,
+  :root[data-theme] .app-shell .achievement-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-theme] .app-shell .mobile-nav {
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px env(safe-area-inset-bottom, 0px);
+  }
+
+  :root[data-theme] .app-shell .mobile-nav button {
+    min-width: 0;
+    min-height: 52px;
+  }
+
+  :root[data-theme] .app-shell .post-detail-panel {
+    inset: auto 0 0;
+    max-height: 88vh;
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] * {
+    scroll-behavior: auto !important;
+  }
+}

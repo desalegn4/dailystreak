@@ -68,8 +68,8 @@ export default async function handler(req, res) {
     const challengeId = typeof body.challengeId === 'string' ? body.challengeId : ''
     const durationMinutes = Number(body.durationMinutes ?? 60)
     if (!challengeId || challengeId.length > 64) throw new ApiError(400, 'Challenge id is invalid.')
-    if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 240) {
-      throw new ApiError(400, 'Choose a session length between 5 minutes and 4 hours.')
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 720) {
+      throw new ApiError(400, 'Choose a session length between 5 minutes and 12 hours.')
     }
 
     const [session] = await sql`

@@ -1,9 +1,10 @@
 import { requireUser } from '../../auth.js'
 import { getDb } from '../../db.js'
-import { allowMethod, assertSameOrigin, handleApiError, sendJson, ApiError } from '../../http.js'
+import { allowMethod, assertSameOrigin, handleApiError, readJson, sendJson, ApiError } from '../../http.js'
+import { validateChallenge } from '../../validation.js'
 
 export default async function handler(req, res) {
-  if (!allowMethod(req, res, ['GET', 'DELETE'])) return
+  if (!allowMethod(req, res, ['GET', 'PATCH', 'DELETE'])) return
 
   try {
     const user = await requireUser(req, res)
@@ -70,6 +71,54 @@ export default async function handler(req, res) {
     }
 
     assertSameOrigin(req)
+    if (req.method === 'PATCH') {
+      const { title, detail, category, durationDays } = validateChallenge(await readJson(req))
+      const [current] = await sql`
+        SELECT COALESCE(uc.progress, 0)::integer AS progress,
+          EXISTS (
+            SELECT 1 FROM focus_sessions fs
+            WHERE fs.challenge_id = c.id AND fs.user_id = ${user.id}
+              AND fs.status IN ('active', 'paused')
+          ) AS "hasActiveSession"
+        FROM challenges c
+        LEFT JOIN user_challenges uc
+          ON uc.challenge_id = c.id AND uc.user_id = ${user.id}
+        WHERE c.id = ${challengeId} AND c.created_by = ${user.id}
+        LIMIT 1
+      `
+      if (!current) throw new ApiError(404, 'Challenge not found or you do not have permission to edit it.')
+      if (current.hasActiveSession) {
+        throw new ApiError(409, 'Pause or finish the active focus session before editing this challenge.')
+      }
+      if (durationDays < Number(current.progress)) {
+        throw new ApiError(400, `Challenge length cannot be shorter than your ${current.progress} completed days.`)
+      }
+
+      const [updated] = await sql`
+        UPDATE challenges
+        SET title = ${title},
+          detail = ${detail},
+          category = ${category},
+          duration_days = ${durationDays},
+          reward_xp = ${durationDays * 20}
+        WHERE id = ${challengeId} AND created_by = ${user.id}
+        RETURNING id, title, category, detail, duration_days, reward_xp, color, icon
+      `
+      sendJson(res, 200, {
+        challenge: {
+          ...updated,
+          duration: `${updated.duration_days} days`,
+          reward: Number(updated.reward_xp),
+          progress: Number(current.progress),
+          joined: true,
+          completed: Number(current.progress) >= durationDays,
+          createdByMe: true,
+          visibility: 'private',
+        },
+      })
+      return
+    }
+
     const [activeSession] = await sql`
       SELECT id FROM focus_sessions
       WHERE challenge_id = ${challengeId}

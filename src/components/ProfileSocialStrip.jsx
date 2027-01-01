@@ -11,6 +11,7 @@ const href = handle => '/profile/' + encodeURIComponent(String(handle).trim().re
 
 export default function ProfileSocialStrip({ followers = [], following = [], followerCount = 0, followingCount = 0 }) {
   const [list, setList] = useState('')
+  const [query, setQuery] = useState('')
   const [people, setPeople] = useState({})
   const followersList = useMemo(() => unique(followers), [followers])
   const followingList = useMemo(() => unique(following), [following])
@@ -32,6 +33,11 @@ export default function ProfileSocialStrip({ followers = [], following = [], fol
   }, [stackKey])
 
   const selected = list === 'Followers' ? followersList : followingList
+  const visible = selected.filter(handle => {
+    const person = people[keyOf(handle)]
+    const search = query.trim().toLowerCase()
+    return !search || keyOf(handle).includes(search) || String(person?.name || '').toLowerCase().includes(search)
+  })
   const avatar = handle => {
     const person = people[keyOf(handle)]
     const initials = (person?.name || keyOf(handle)).split(/[\s_.-]+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase()
@@ -39,15 +45,16 @@ export default function ProfileSocialStrip({ followers = [], following = [], fol
   }
   return <section className="profile-social-strip" aria-label="Social connections">
     <div className="social-strip-counts">
-      <button type="button" onClick={() => setList('Followers')} aria-haspopup="dialog"><strong>{followerCount}</strong> {followerCount === 1 ? 'Follower' : 'Followers'}</button>
-      <button type="button" onClick={() => setList('Following')} aria-haspopup="dialog"><strong>{followingCount}</strong> Following</button>
+      <button type="button" onClick={() => { setList('Followers'); setQuery('') }} aria-haspopup="dialog"><strong>{followerCount}</strong> {followerCount === 1 ? 'Follower' : 'Followers'}</button>
+      <button type="button" onClick={() => { setList('Following'); setQuery('') }} aria-haspopup="dialog"><strong>{followingCount}</strong> Following</button>
     </div>
-    {stack.length > 0 && <div className="social-avatar-stack" aria-label="Connected accounts">{stack.map(handle => <button type="button" key={keyOf(handle)} aria-label={'View connections for ' + display(handle)} onClick={() => setList(followersList.some(h => keyOf(h) === keyOf(handle)) ? 'Followers' : 'Following')}>{avatar(handle)}</button>)}</div>}
-    {createPortal(<Dialog open={Boolean(list)} onClose={() => setList('')} title={list || 'Connections'} className="social-connections-dialog">
+    {stack.length > 0 && <div className="social-avatar-stack" aria-label="Connected accounts">{stack.map(handle => <button type="button" key={keyOf(handle)} aria-label={'View connections for ' + display(handle)} onClick={() => { setList(followersList.some(h => keyOf(h) === keyOf(handle)) ? 'Followers' : 'Following'); setQuery('') }}>{avatar(handle)}</button>)}</div>}
+    {createPortal(<Dialog open={Boolean(list)} onClose={() => { setList(''); setQuery('') }} title={list || 'Connections'} className="social-connections-dialog">
       <div className="social-connections-list">
-        {selected.length ? selected.map(handle => <a key={keyOf(handle)} href={href(handle)} className="social-connection-row">
+        {selected.length > 0 && <label className="social-connections-search">Search {list.toLowerCase()}<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Name or username" /></label>}
+        {visible.length ? visible.map(handle => <a key={keyOf(handle)} href={href(handle)} className="social-connection-row">
           {avatar(handle)}<span className="social-connection-copy"><strong>{people[keyOf(handle)]?.name || display(handle)}</strong><small>{display(handle)}</small></span>
-        </a>) : <p>No {list.toLowerCase() || 'connections'} yet.</p>}
+        </a>) : <p>{selected.length ? `No ${list.toLowerCase()} match that search.` : `No ${list.toLowerCase() || 'connections'} yet.`}</p>}
       </div>
     </Dialog>, document.body)}
   </section>

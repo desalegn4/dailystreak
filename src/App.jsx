@@ -199,7 +199,7 @@ function getChallengeStreaks(dateKeys = []) {
   return { current, longest }
 }
 
-function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete, session, remainingMs }) {
+function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onEdit, onDelete, session, remainingMs }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const durationDays = Math.max(1, Number.parseInt(challenge.duration, 10) || 7)
   const progress = Math.min(100, Math.round(challenge.progress / durationDays * 100))
@@ -212,7 +212,10 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
         <button type="button" className="challenge-flat-start" onClick={() => onStart(challenge)} disabled={challenge.completed || Boolean(session)}>{actionLabel}</button>
         {challenge.createdByMe && <div className="challenge-flat-menu">
           <button type="button" className="challenge-flat-more" aria-label={`More options for ${challenge.title}`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><MoreHorizontal size={18}/></button>
-          {menuOpen && <div className="challenge-flat-popover" role="menu"><button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15}/> Delete challenge</button></div>}
+          {menuOpen && <div className="challenge-flat-popover" role="menu">
+            <button type="button" role="menuitem" disabled={Boolean(isActiveSession)} onClick={() => { setMenuOpen(false); onEdit(challenge) }}><Settings2 size={15}/> Edit challenge</button>
+            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onDelete(challenge) }}><Trash2 size={15}/> Delete challenge</button>
+          </div>}
         </div>}
       </div>
       <p className="challenge-flat-description">{challenge.description || `A little progress on ${challenge.title} every day.`}</p>
@@ -221,7 +224,7 @@ function ChallengeCard({ challenge, onOpen, onJoin, onStart, onGiveUp, onDelete,
         <div className="challenge-flat-track" role="progressbar" aria-label={`${challenge.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{width: `${progress}%`}} /></div>
         <span>{challenge.progress}/{durationDays}</span>
       </div>
-      {isActiveSession && <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
+      {isActiveSession &&       <SessionCountdown session={session} remainingMs={remainingMs} onGiveUp={() => onGiveUp(session)} compact />}
     </article>
   )
 }
@@ -329,6 +332,7 @@ export default function App() {
   const [sessionShareError, setSessionShareError] = useState('')
   const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
   const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
+  const [customSessionLength, setCustomSessionLength] = useState(false)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = useState([])
   const [incomingFollowRequests, setIncomingFollowRequests] = useState([])
@@ -371,6 +375,7 @@ export default function App() {
   const [profileSocial, setProfileSocial] = useState({ followers: [], followerCount: 0, followingCount: 0 })
   const [toast, setToast] = useState('')
   const [dialog, setDialog] = useState('')
+  const [editingChallenge, setEditingChallenge] = useState(null)
   const [activeChallenge, setActiveChallenge] = useState(null)
   const [challengeProgress, setChallengeProgress] = useState(null)
   const [challengeProgressLoading, setChallengeProgressLoading] = useState(false)
@@ -395,6 +400,7 @@ export default function App() {
   const [timerOpen, setTimerOpen] = useState(true)
   const [passwordError, setPasswordError] = useState('')
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
+  const [pendingSessionToEnd, setPendingSessionToEnd] = useState(null)
   const [clockNow, setClockNow] = useState(Date.now())
   const completedSessionRef = useRef(null)
   const sharingSessionRef = useRef(null)
@@ -733,6 +739,7 @@ export default function App() {
     // Challenge-day progress and daily XP are still awarded only once per calendar day.
     setPendingSessionChallenge(challenge)
     setSelectedSessionMinutes(60)
+    setCustomSessionLength(false)
     setDialog('session-duration')
   }
   const beginSession = async () => {
@@ -780,10 +787,16 @@ export default function App() {
       setSessionActionBusy(false)
     }
   }
-  const giveUpSession = async (session) => {
+  const requestEndSession = (session) => {
+    if (session?.id !== activeSession?.id || !['running', 'paused'].includes(session.status)) return
+    setPendingSessionToEnd(session)
+  }
+  const giveUpSession = requestEndSession
+  const confirmEndSession = async (session) => {
     if (session?.id !== activeSession?.id || !['running', 'paused'].includes(session.status)) return
     try {
       await apiRequest(`/api/sessions/${session.id}`, { method: 'DELETE' })
+      setPendingSessionToEnd(null)
       setActiveSession(null)
       setTimerOpen(false)
       notify('Session ended early. No XP or challenge progress was added.')
@@ -1059,8 +1072,14 @@ export default function App() {
     setFormError('')
     setChallengeSubmitting(true)
     try {
-      const { challenge } = await apiRequest('/api/challenges', {
-        method: 'POST',
+      if (editingChallenge && activeSession?.challengeId === editingChallenge.id) {
+        setFormError('End your active focus session before editing this challenge.')
+        return
+      }
+      const { challenge } = await apiRequest(
+        editingChallenge ? `/api/challenges/${encodeURIComponent(editingChallenge.id)}` : '/api/challenges',
+        {
+        method: editingChallenge ? 'PATCH' : 'POST',
         body: {
           title,
           category: newChallenge.category,
@@ -1068,19 +1087,36 @@ export default function App() {
           durationDays: Number(newChallenge.duration.split(' ')[0]),
         },
       })
-      // Show the newly-created challenge immediately. A secondary refresh must
-      // never make a successful create look like a failed submission.
-      setChallenges((current) => [challenge, ...current.filter((item) => item.id !== challenge.id)])
+      setChallenges((current) => editingChallenge
+        ? current.map((item) => item.id === challenge.id ? challenge : item)
+        : [challenge, ...current.filter((item) => item.id !== challenge.id)])
+      const wasEditing = Boolean(editingChallenge)
       setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '7 days' })
+      setEditingChallenge(null)
       closeDialog()
-      setView('challenges')
-      notify('Your challenge is ready. Let’s make it stick!')
-      refreshAccount().catch((error) => notify(`Challenge created, but your account view could not refresh: ${error.message}`))
+      if (!wasEditing) setView('challenges')
+      notify(wasEditing ? 'Challenge updated. Your progress is unchanged.' : 'Your challenge is ready. Let’s make it stick!')
+      refreshAccount().catch((error) => notify(`Challenge ${wasEditing ? 'updated' : 'created'}, but your account view could not refresh: ${error.message}`))
     } catch (error) {
       setFormError(error.message)
     } finally {
       setChallengeSubmitting(false)
     }
+  }
+  const editChallenge = (challenge) => {
+    if (activeSession?.challengeId === challenge.id) {
+      notify('End your active focus session before editing this challenge.')
+      return
+    }
+    setEditingChallenge(challenge)
+    setNewChallenge({
+      title: challenge.title,
+      category: challenge.category,
+      detail: challenge.description || challenge.detail || '',
+      duration: `${Number.parseInt(challenge.duration, 10) || 7} days`,
+    })
+    setFormError('')
+    setDialog('create-challenge')
   }
   const deleteChallenge = async () => {
     const challenge = pendingDeleteChallenge
@@ -1302,7 +1338,7 @@ export default function App() {
     closeDialog()
     notify('Profile updated.')
   }
-  const pageTitle = view === 'study-room' ? (selectedStudyGroup?.name || 'Study room') : view === 'public-profile' ? 'Study profile' : navigation.find((item) => item.id === view)?.label || (view === 'profile' ? 'Your profile' : 'Not found')
+  const pageTitle = view === 'study-room' ? (selectedStudyGroup?.name || 'Study room') : view === 'public-profile' ? 'Study profile' : view === 'settings' ? 'Account settings' : navigation.find((item) => item.id === view)?.label || (view === 'profile' ? 'Your profile' : 'Not found')
   const sessionRemainingMs = activeSession ? (activeSession.status === 'paused' ? Math.max(0, Number(activeSession.remainingSeconds) || 0) * 1000 : getRemainingMs(activeSession, clockNow)) : 0
   const openedChallenge = activeChallenge ? challenges.find((item) => item.id === activeChallenge.id) || activeChallenge : null
 
@@ -1362,7 +1398,7 @@ export default function App() {
         }}>{hasSession ? 'Resume session' : featured && !featured.completed ? 'Start focus session' : 'Explore challenges'} <ArrowRight size={17}/></button>
       </section>
       {activeSession && ['running', 'completing'].includes(activeSession.status) && (
-        <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />
+        <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={requestEndSession} />
       )}
       <section className="dashboard-week">
         <div className="dashboard-section-head"><h2>This week</h2><button onClick={() => setView('profile')}>History <ArrowRight size={14}/></button></div>
@@ -1395,7 +1431,7 @@ export default function App() {
       <div className="challenge-library-toolbar">
         <label className="search-field"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your challenges" aria-label="Search your challenges" /></label>
       </div>
-      {scopedChallenges.length ? <div className="challenges-flat-list">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={giveUpSession} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
+      {scopedChallenges.length ? <div className="challenges-flat-list">{scopedChallenges.map((item) => <ChallengeCard challenge={item} key={item.id} onOpen={openChallenge} onJoin={joinChallenge} onStart={startSession} onGiveUp={requestEndSession} onEdit={editChallenge} onDelete={setPendingDeleteChallenge} session={activeSession} remainingMs={sessionRemainingMs} />)}</div>
         : <div className="empty-state"><span className="empty-icon ember-empty-mark">{search.trim() ? <Compass size={23} /> : <Ember mood="focused" />}</span><h2 className="font-display">{search.trim() ? 'No challenges match that search' : 'No challenges yet'}</h2><p>{search.trim() ? 'Try another name or clear your search.' : 'Create your first personal challenge to get started.'}</p>{search.trim() && <button className="button-outline" onClick={() => setSearch('')}>Clear search</button>}</div>}
     </section>
   }
@@ -1572,6 +1608,7 @@ export default function App() {
         <div className="profile-control-row">
           <div className="profile-header-actions">
             <button className="button-outline profile-control-button" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={15} /> Edit profile</button>
+            <button className="button-outline profile-control-button" onClick={() => setView('settings')}><Settings2 size={15} /> Account settings</button>
           </div>
           <span className={`profile-visibility-pill ${profile.visibility === 'public' ? 'is-public' : ''}`}>
             {profile.visibility === 'public' ? <Users size={13} /> : <LockKeyhole size={13} />}
@@ -1667,6 +1704,30 @@ export default function App() {
       </section>
     </>
   }
+  function renderSettings() {
+    return <section className="account-settings-page">
+      <div className="page-intro-row account-settings-heading">
+        <div><span className="eyebrow">YOUR ACCOUNT</span><h1 className="font-display">Account settings</h1><p>Manage your profile, privacy, and sign-in preferences.</p></div>
+        <button type="button" className="button-outline" onClick={() => setView('profile')}><ArrowRight size={15} /> Back to profile</button>
+      </div>
+      <section className="account-settings-section">
+        <div className="account-settings-copy"><span className="eyebrow">PROFILE</span><h2 className="font-display">{profile.name || 'Your profile'}</h2><p>{profile.username || 'Add a username'} · {profile.visibility === 'public' ? 'Public profile' : 'Private profile'}</p></div>
+        <button type="button" className="button-outline" onClick={() => { setProfileAvatarData(''); setFormError(''); setDialog('edit-profile') }}><Settings2 size={16} /> Edit profile</button>
+      </section>
+      <section className="account-settings-section">
+        <div className="account-settings-copy"><span className="eyebrow">SIGN-IN</span><h2 className="font-display">Email and password</h2><p>{profile.email || 'Email connected to your account'} · managed by your sign-in provider</p></div>
+        <button type="button" className="button-outline" onClick={() => { setPasswordError(''); setDialog('change-password') }}>Change password</button>
+      </section>
+      <section className="account-settings-section">
+        <div className="account-settings-copy"><span className="eyebrow">APPEARANCE</span><h2 className="font-display">Color theme</h2><p>Choose a theme that feels comfortable for your study sessions.</p></div>
+        <button type="button" className="button-outline" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}{theme === 'dark' ? 'Switch to light' : 'Switch to dark'}</button>
+      </section>
+      <section className="account-settings-section account-settings-signout">
+        <div className="account-settings-copy"><span className="eyebrow">SESSION</span><h2 className="font-display">Sign out</h2><p>Your account and progress will remain saved.</p></div>
+        <button type="button" className="button-outline" onClick={handleSignOut}><LogIn size={16} /> Sign out</button>
+      </section>
+    </section>
+  }
   if (backendStatus === 'checking' || backendStatus === 'unavailable') {
     return <main className="public-home" aria-busy={backendStatus === 'checking'}>
       <section className="public-login-wrap">
@@ -1738,7 +1799,7 @@ export default function App() {
         </div>
       </aside>
       <main className="main-shell">
-        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> Create challenge</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
+        <header className="topbar"><div className="breadcrumbs"><strong>{pageTitle}</strong></div><div className="topbar-right">{view === 'challenges' && <button className="challenges-flat-new" onClick={() => { setEditingChallenge(null); setNewChallenge({ title: '', category: 'Wellness', detail: '', duration: '7 days' }); setFormError(''); setDialog('create-challenge') }}><Plus size={16}/> Create challenge</button>}{['running', 'paused'].includes(activeSession?.status) && <button className="session-return-button" type="button" onClick={() => setTimerOpen(true)}><Clock3 size={15} /> {activeSession.status === 'paused' ? 'Paused' : formatCountdown(sessionRemainingMs)} <span>Return to timer</span></button>}<div className="notification-wrap">
             <button className={`notification-trigger${notificationsOpen ? ' is-open' : ''}`} type="button" onClick={openNotifications} aria-label="Notifications" aria-expanded={notificationsOpen} aria-haspopup="dialog">
               <Bell size={18}/>
               {(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 0 && <span className="notification-count">{(incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length) > 9 ? '9+' : incomingFollowRequests.filter(r => !r.readAt).length + activityNotifications.filter(r => !r.readAt).length}</span>}
@@ -1778,8 +1839,8 @@ export default function App() {
                 <div className="notification-panel-foot"><span>{notificationsLoading ? 'Updating activity…' : 'Your DailyStreak activity'}</span>{(incomingFollowRequests.some((request) => !request.readAt) || activityNotifications.some(n => !n.readAt)) && <button type="button" onClick={async () => { await markActivityRead([], true); const ids = incomingFollowRequests.filter((request) => !request.readAt).map((request) => request.id); try { await apiRequest('/api/follows', { method: 'POST', body: { action: 'mark-read', requestIds: ids } }); setIncomingFollowRequests((current) => current.map((request) => ids.includes(request.id) ? { ...request, readAt: new Date().toISOString() } : request)) } catch (error) { notify(error.message) } }}>Mark all as read</button>}</div>
               </motion.section>}
             </AnimatePresence>
-          </div><details className="nav-more"><summary aria-label="More options" title="More options"><MoreHorizontal size={21}/></summary><div className="nav-more-panel"><button onClick={e => { toggleTheme(); e.currentTarget.closest('details').open = false }}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>} {theme === 'dark' ? 'Light mode' : 'Dark mode'}</button><button onClick={e => { setView('profile'); e.currentTarget.closest('details').open = false }}><Settings2 size={18}/> Profile settings</button><button className="nav-signout" onClick={e => { e.currentTarget.closest('details').open = false; handleSignOut() }}><LogIn size={18}/> Sign out</button></div></details></div></header>
-        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={goBack} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} onBack={goBack} onAccount={() => setView('profile')} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
+          </div><details className="nav-more"><summary aria-label="More options" title="More options"><MoreHorizontal size={21}/></summary><div className="nav-more-panel"><button onClick={e => { toggleTheme(); e.currentTarget.closest('details').open = false }}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>} {theme === 'dark' ? 'Light mode' : 'Dark mode'}</button><button onClick={e => { setView('settings'); e.currentTarget.closest('details').open = false }}><Settings2 size={18}/> Account settings</button><button className="nav-signout" onClick={e => { e.currentTarget.closest('details').open = false; handleSignOut() }}><LogIn size={18}/> Sign out</button></div></details></div></header>
+        <div className="page-content"><AnimatePresence mode="wait"><motion.div key={view} className="page-view" initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -5 }} transition={reducedMotion ? { duration: 0 } : { duration: motionDuration.screen }}>{view === 'dashboard' ? renderDashboard() : view === 'challenges' ? renderChallenges() : view === 'community' ? renderCommunity() : view === 'leaderboard' ? renderLeaderboard() : view === 'groups' ? renderGroups() : view === 'study-room' && selectedStudyGroup ? <StudyRoom group={selectedStudyGroup} profile={profile} onBack={goBack} onLeave={() => leaveGroup(selectedStudyGroup)} notify={notify} /> : view === 'profile' ? renderProfile() : view === 'settings' ? renderSettings() : view === 'public-profile' ? <PublicProfile handle={publicProfileHandle} onBack={goBack} onAccount={() => setView('profile')} /> : <NotFound onHome={() => setView('dashboard')} />}</motion.div></AnimatePresence></div>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {navigation.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-current={view === id || (id === 'groups' && view === 'study-room') ? 'page' : undefined} className={view === id || (id === 'groups' && view === 'study-room') ? 'mobile-active' : ''} onClick={() => setView(id)}><Icon size={21}/><span>{label}</span></button>)}
@@ -1787,9 +1848,46 @@ export default function App() {
       </nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
-      <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time"><div className="form-dialog focus-duration-dialog"><p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p><label className="field-label">Session length<select value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Number(event.target.value))}>{[5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240].map((minutes) => <option key={minutes} value={minutes}>{minutes < 60 ? `${minutes} minutes` : `${minutes / 60} hour${minutes === 60 ? '' : 's'}`}</option>)}</select></label><button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button></div></Dialog>
+      <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); setCustomSessionLength(false); closeDialog() }} title="Choose your focus time">
+        <div className="form-dialog focus-duration-dialog">
+          <p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p>
+          <fieldset className="session-duration-options">
+            <legend className="field-label">Quick picks</legend>
+            <div className="session-duration-grid" role="group" aria-label="Focus session length">
+              {[15, 25, 45, 60].map((minutes) => <button key={minutes} type="button" className={`session-duration-choice${!customSessionLength && selectedSessionMinutes === minutes ? ' is-selected' : ''}`} aria-pressed={!customSessionLength && selectedSessionMinutes === minutes} onClick={() => { setSelectedSessionMinutes(minutes); setCustomSessionLength(false) }}>
+                <strong>{minutes}</strong><span>min</span>{minutes === 25 && <small>Pomodoro</small>}
+              </button>)}
+              <button type="button" className={`session-duration-choice session-duration-custom${customSessionLength ? ' is-selected' : ''}`} aria-pressed={customSessionLength} onClick={() => { setCustomSessionLength(true); if ([15, 25, 45, 60].includes(selectedSessionMinutes)) setSelectedSessionMinutes(30) }}>
+                <strong>Custom</strong><span>5–240 min</span>
+              </button>
+            </div>
+          </fieldset>
+          {customSessionLength && <label className="field-label session-custom-length">Custom length in minutes<input type="number" min="5" max="240" step="5" value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Math.min(240, Math.max(5, Number(event.target.value) || 5)))} /></label>}
+          <button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button>
+        </div>
+      </Dialog>
 
-      <Dialog open={['running', 'paused'].includes(activeSession?.status) && timerOpen} keepMounted onClose={() => setTimerOpen(false)} title="You're in focus mode" fullscreen className="focus-session-dialog">{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} onPauseResume={pauseResumeSession} busy={sessionActionBusy} />}</Dialog>
+      <Dialog open={dialog === 'change-password'} onClose={() => { if (!passwordSubmitting) { setPasswordError(''); closeDialog() } }} title="Change password">
+        <form className="form-dialog" onSubmit={handlePasswordChange}>
+          <p className="dialog-description">Choose a new password for your DailyStreak account.</p>
+          <label className="field-label">New password<input name="password" type="password" autoComplete="new-password" minLength="8" maxLength="128" required /></label>
+          <label className="field-label">Confirm new password<input name="confirmPassword" type="password" autoComplete="new-password" minLength="8" maxLength="128" required /></label>
+          {passwordError && <p className="form-error" role="alert">{passwordError}</p>}
+          <button className="button-lime button-full" type="submit" disabled={passwordSubmitting}>{passwordSubmitting ? 'Saving password…' : 'Update password'}</button>
+        </form>
+      </Dialog>
+
+      <Dialog open={['running', 'paused'].includes(activeSession?.status) && timerOpen} keepMounted onClose={() => setTimerOpen(false)} title="You're in focus mode" fullscreen className="focus-session-dialog">{activeSession && <FocusTimer session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={requestEndSession} onPauseResume={pauseResumeSession} busy={sessionActionBusy} />}</Dialog>
+
+      <Dialog open={Boolean(pendingSessionToEnd)} onClose={() => setPendingSessionToEnd(null)} title="End this focus session?">
+        <div className="form-dialog">
+          <p className="dialog-description">Ending early will discard this session. No XP or challenge progress will be added.</p>
+          <div className="confirmation-actions">
+            <button type="button" className="button-outline" onClick={() => setPendingSessionToEnd(null)}>Keep focusing</button>
+            <button type="button" className="button-danger" onClick={() => confirmEndSession(pendingSessionToEnd)}>End session</button>
+          </div>
+        </div>
+      </Dialog>
 
       <Dialog open={dialog === 'challenge'} onClose={closeDialog} title={openedChallenge?.title || 'Challenge details'}>
         {openedChallenge && <div className="challenge-dialog-body"><div className={`challenge-detail-art detail-${openedChallenge.color}`}><span>{openedChallenge.icon}</span><div className="challenge-detail-stars">✦ · ✧</div></div><span className="category-chip">{openedChallenge.category}</span><p className="detail-description">{openedChallenge.detail} Build a routine that feels good, one day at a time.</p><div className="detail-stats"><div><Clock3 size={16} /><strong>{openedChallenge.duration}</strong><span>duration</span></div><div><Sparkles size={16} /><strong>{openedChallenge.reward} XP</strong><span>reward</span></div><div><Target size={16} /><strong>{openedChallenge.progress} days</strong><span>your progress</span></div></div><div className="detail-progress"><div className="progress-track"><span style={{ width: `${Math.min(100, openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100)}%` }} /></div><span>{Math.min(100, Math.round(openedChallenge.progress / Number(openedChallenge.duration.split(' ')[0]) * 100))}% complete</span></div>{challengeProgressLoading && <div className="challenge-progress-loading"><span className="progress-spinner" /> Loading your saved progress…</div>}{challengeProgressError && <p className="form-error" role="alert">{challengeProgressError}</p>}{challengeProgress && <section className="challenge-history" aria-label="Your challenge progress"><div className="challenge-history-heading"><div><span className="eyebrow">YOUR REAL ACTIVITY</span><h3 className="font-display">Progress overview</h3></div><span className="challenge-history-count">{challengeProgress.stats.sessionCount} sessions</span></div><div className="challenge-metric-grid"><div className="challenge-metric"><Clock3 size={17}/><strong>{formatStudyTime(challengeProgress.stats.totalSeconds)}</strong><span>Time studied</span></div><div className="challenge-metric"><Sparkles size={17}/><strong>{challengeProgress.stats.totalXp.toLocaleString()} XP</strong><span>XP earned</span></div><div className="challenge-metric"><CalendarDays size={17}/><strong>{challengeProgress.stats.activeDays}</strong><span>Days completed</span></div><div className="challenge-metric"><Flame size={17}/><strong>{getChallengeStreaks(challengeProgress.checkinDates).current} days</strong><span>Challenge streak</span></div><div className="challenge-metric"><Award size={17}/><strong>{getChallengeStreaks(challengeProgress.checkinDates).longest} days</strong><span>Best challenge streak</span></div><div className="challenge-metric"><Target size={17}/><strong>{challengeProgress.stats.sessionCount ? (challengeProgress.stats.totalSeconds / challengeProgress.stats.sessionCount / 60).toFixed(0) + 'm' : '—'}</strong><span>Avg. session</span></div></div><div className="challenge-activity-block"><div className="challenge-history-subhead"><strong>Completed days</strong><span>{challengeProgress.stats.activeDays} recorded</span></div><div className="challenge-activity-calendar">{Array.from({ length: 28 }, (_, index) => { const date = new Date(); date.setHours(0,0,0,0); date.setDate(date.getDate() - (27 - index)); const key = getDateKey(date); const done = challengeProgress.checkinDates.includes(key); return <span key={key} className={done ? 'is-complete' : ''} title={key} aria-label={key + ': ' + (done ? 'completed' : 'no check-in')}>{done ? <Check size={11}/> : ''}</span> })}</div></div><div className="challenge-session-history"><div className="challenge-history-subhead"><strong>Recent focus sessions</strong><span>Latest {Math.min(10, challengeProgress.sessions.length)}</span></div>{challengeProgress.sessions.length ? challengeProgress.sessions.slice(0,10).map((session) => <div className="challenge-session-row" key={session.id}><span className="challenge-session-icon"><Clock3 size={15}/></span><span className="challenge-session-date"><strong>{new Date(session.startedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</strong><small>{new Date(session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</small></span><strong className="challenge-session-duration">{formatStudyTime((new Date(session.endsAt).getTime() - new Date(session.startedAt).getTime()) / 1000)}</strong><span className="challenge-session-xp">+{session.xpAwarded} XP</span></div>) : <p className="challenge-history-empty">No completed focus sessions yet. Your finished sessions will appear here.</p>}</div></section>}{proofNotes.filter((item) => item.challengeId === openedChallenge.id && item.note).slice(-1).map((item) => <p className="saved-proof" key={item.id}><strong>Your note</strong> “{item.note}”</p>)}{activeSession?.challengeId === openedChallenge.id && <SessionCountdown session={activeSession} remainingMs={sessionRemainingMs} onGiveUp={giveUpSession} />}{openedChallenge.completed ? <div className="completed-banner"><Award size={18} /> Challenge complete — you did it!</div> : <button className="button-lime button-full" onClick={() => startSession(openedChallenge)} disabled={Boolean(activeSession) || openedChallenge.checkedInOn === todayKey}><Clock3 size={17} /> {activeSession?.challengeId === openedChallenge.id ? 'Session in progress' : openedChallenge.checkedInOn === todayKey ? 'Done for today' : 'Choose focus time'}</button>}{!openedChallenge.joined && <button className="button-outline button-full" onClick={() => joinChallenge(openedChallenge)}><Plus size={17} /> Join challenge</button>}<p className="mock-note">Choose a focus duration that works for you. Your session is saved to your account.</p></div>}
@@ -1822,15 +1920,31 @@ export default function App() {
         </div>
       </Dialog>
 
-      <Dialog open={dialog === 'create-challenge'} onClose={closeDialog} title="Make a little promise">
-        <form className="form-dialog" onSubmit={addChallenge}><p className="dialog-description">A good challenge starts with something you care about.</p><label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label><fieldset className="challenge-choice-field"><legend className="field-label">Choose a category</legend><div className="category-choice-grid">{[{ name: 'Coding', icon: '⌘', note: 'Build a little every day' }, { name: 'Reading', icon: '▤', note: 'Make room for stories' }, { name: 'Fitness', icon: '↗', note: 'Move your body' }, { name: 'Meditation', icon: '☼', note: 'Find a quieter moment' }, { name: 'Wellness', icon: '✿', note: 'Care for yourself' }].map((item) => <button key={item.name} type="button" className={`category-choice ${newChallenge.category === item.name ? 'is-selected' : ''}`} aria-pressed={newChallenge.category === item.name} onClick={() => setNewChallenge((current) => ({ ...current, category: item.name }))}><span className="category-choice-icon">{item.icon}</span><span className="category-choice-copy"><strong>{item.name}</strong><small>{item.note}</small></span><span className="category-choice-check">{newChallenge.category === item.name ? '✓' : ''}</span></button>)}</div></fieldset><label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label><fieldset className="challenge-choice-field duration-choice-field"><legend className="field-label">How long will you commit?</legend><div className="duration-choice-grid">{[{ days: 7, amount: '1', unit: 'week', label: 'A week' }, { days: 30, amount: '1', unit: 'month', label: 'One month' }, { days: 90, amount: '3', unit: 'months', label: 'Three months' }, { days: 180, amount: '6', unit: 'months', label: 'Six months' }, { days: 365, amount: '1', unit: 'year', label: 'One year' }].map(({ days, amount, unit, label }) => { const duration = `${days} days`; return <button key={days} type="button" className={`duration-choice ${newChallenge.duration === duration ? 'is-selected' : ''}`} aria-label={`${label}, ${days} days`} aria-pressed={newChallenge.duration === duration} onClick={() => setNewChallenge((current) => ({ ...current, duration }))}><strong>{amount}</strong><span>{unit}</span>{newChallenge.duration === duration && <small>Selected</small>}</button> })}</div></fieldset>{formError && <p className="form-error" role="alert">{formError}</p>}<button className="button-dark button-full" type="submit" disabled={challengeSubmitting}><Sparkles size={17} /> {challengeSubmitting ? 'Creating challenge…' : 'Create my challenge'}</button><p className="mock-note">Your challenge is saved to your account.</p></form>
+      <Dialog open={dialog === 'create-challenge'} onClose={() => { if (!challengeSubmitting) { setEditingChallenge(null); closeDialog() } }} title={editingChallenge ? 'Edit your challenge' : 'Make a little promise'} size="wide">
+        <form className="form-dialog" onSubmit={addChallenge}>
+          <p className="dialog-description">{editingChallenge ? 'Update the details. Your completed days and session history will stay.' : 'A good challenge starts with something you care about.'}</p>
+          <label className="field-label">Challenge name<input required maxLength="48" value={newChallenge.title} onChange={(event) => setNewChallenge((current) => ({ ...current, title: event.target.value }))} placeholder="e.g. Ten pages a day" /></label>
+          <fieldset className="challenge-choice-field">
+            <legend className="field-label">Choose a category</legend>
+            <div className="category-choice-grid">{[{ name: 'Coding', icon: '⌘', note: 'Build a little every day' }, { name: 'Reading', icon: '▤', note: 'Make room for stories' }, { name: 'Fitness', icon: '↗', note: 'Move your body' }, { name: 'Meditation', icon: '☼', note: 'Find a quieter moment' }, { name: 'Wellness', icon: '✿', note: 'Care for yourself' }].map((item) => <button key={item.name} type="button" className={`category-choice ${newChallenge.category === item.name ? 'is-selected' : ''}`} aria-pressed={newChallenge.category === item.name} onClick={() => setNewChallenge((current) => ({ ...current, category: item.name }))}><span className="category-choice-icon">{item.icon}</span><span className="category-choice-copy"><strong>{item.name}</strong><small>{item.note}</small></span><span className="category-choice-check">{newChallenge.category === item.name ? '✓' : ''}</span></button>)}</div>
+          </fieldset>
+          <label className="field-label">What’s the daily habit?<textarea rows="2" maxLength="100" value={newChallenge.detail} onChange={(event) => setNewChallenge((current) => ({ ...current, detail: event.target.value }))} placeholder="Make it clear and kind to yourself." /></label>
+          <fieldset className="challenge-choice-field duration-choice-field">
+            <legend className="field-label">How long will you commit?</legend>
+            {editingChallenge && Number.parseInt(editingChallenge.duration, 10) > 7 && Number.parseInt(editingChallenge.duration, 10) > Number(editingChallenge.progress || 0) && <p className="mock-note">Choose a duration of at least {editingChallenge.progress} completed days to keep your progress valid.</p>}
+            <div className="duration-choice-grid">{[{ days: 7, amount: '1', unit: 'week', label: 'A week' }, { days: 30, amount: '1', unit: 'month', label: 'One month' }, { days: 90, amount: '3', unit: 'months', label: 'Three months' }, { days: 180, amount: '6', unit: 'months', label: 'Six months' }, { days: 365, amount: '1', unit: 'year', label: 'One year' }].filter(({ days }) => !editingChallenge || days >= Number(editingChallenge.progress || 0)).map(({ days, amount, unit, label }) => { const duration = `${days} days`; return <button key={days} type="button" className={`duration-choice ${newChallenge.duration === duration ? 'is-selected' : ''}`} aria-label={`${label}, ${days} days`} aria-pressed={newChallenge.duration === duration} onClick={() => setNewChallenge((current) => ({ ...current, duration }))}><strong>{amount}</strong><span>{unit}</span>{newChallenge.duration === duration && <small>Selected</small>}</button> })}</div>
+          </fieldset>
+          {formError && <p className="form-error" role="alert">{formError}</p>}
+          <button className="button-dark button-full" type="submit" disabled={challengeSubmitting}><Sparkles size={17} /> {challengeSubmitting ? (editingChallenge ? 'Saving changes…' : 'Creating challenge…') : (editingChallenge ? 'Save challenge' : 'Create my challenge')}</button>
+          {!editingChallenge && <p className="mock-note">Your challenge is saved to your account.</p>}
+        </form>
       </Dialog>
 
       <Dialog open={Boolean(pendingDeleteChallenge)} onClose={() => { if (!challengeDeleting) setPendingDeleteChallenge(null) }} title="Delete this challenge?">
         <div className="form-dialog">
           <p className="dialog-description">You’re about to delete <strong>{pendingDeleteChallenge?.title || 'this challenge'}</strong>. Its progress, check-ins and challenge history will also be permanently deleted. This cannot be undone.</p>
           <div className="confirmation-actions">
-            <button className="button-outline" type="button" onClick={() => setPendingDeleteChallenge(null)} disabled={challengeDeleting}>Keep challenge</button>
+            <button className="button-outline" type="button" onClick={() => setPendingDeleteChallenge(null)} disabled={challengeDeleting}>Cancel</button>
             <button className="button-danger" type="button" onClick={deleteChallenge} disabled={challengeDeleting}><Trash2 size={16} /> {challengeDeleting ? 'Deleting…' : 'Delete challenge'}</button>
           </div>
         </div>
@@ -1841,7 +1955,7 @@ export default function App() {
       </Dialog>
 
       <Dialog open={dialog === 'leave-group'} onClose={closeDialog} title="Take a little break?">
-        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? If you created the group, ownership will pass to its longest-standing member.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Stay in group</button><button className="button-dark" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
+        <div className="form-dialog"><p className="dialog-description">Leave {pendingGroup?.name || 'this group'} for now? If you created the group, ownership will pass to its longest-standing member.</p><div className="confirmation-actions"><button className="button-outline" onClick={closeDialog}>Cancel</button><button className="button-danger" onClick={() => leaveGroup(pendingGroup)}>Leave group</button></div></div>
       </Dialog>
 
       <Dialog open={Boolean(pendingDeletePost)} onClose={() => { if (!postDeleting) setPendingDeletePost(null) }} title="Delete this post?">
@@ -1873,7 +1987,6 @@ export default function App() {
             reader.readAsDataURL(file)
           }} /></label>
           {profileAvatarData && <div className="profile-avatar-preview"><img src={profileAvatarData} alt="Selected profile preview" /><span>New profile picture selected</span></div>}
-          <label className="field-label">Email<input name="email" type="email" defaultValue={profile.email} disabled={signedIn} /></label>
           {formError && <p className="form-error" role="alert">{formError}</p>}
           <button className="button-dark button-full" type="submit"><Check size={16} /> Save changes</button>
           <p className="mock-note">Profile details and visibility are saved to your account. Email cannot be changed here.</p>

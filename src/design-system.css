@@ -1074,3 +1074,51 @@
   transform: translateY(1px);
   box-shadow: 0 3px 9px color-mix(in srgb, var(--accent-primary) 24%, transparent);
 }
+
+/* Use the home action's emerald for primary buttons in both themes. */
+:root[data-theme] {
+  --action-green: #36D399;
+  --action-green-ink: #092218;
+  --accent-primary: var(--action-green);
+  --accent-strong: var(--action-green);
+  --accent-ink: var(--action-green-ink);
+  --brand-green: var(--action-green);
+  --brand-green-hover: var(--action-green);
+  --btn-primary-bg: var(--action-green);
+  --btn-primary-hover: var(--action-green);
+  --btn-primary-text: var(--action-green-ink);
+  --button-edge: var(--action-green);
+  --lime: var(--action-green);
+}
+
+:root[data-theme] .app-shell :is(
+  .button-lime, .button-dark, .session-start-button, .dashboard-start-button,
+  .starter-quest-action, .group-join, .button-full[type="submit"],
+  .challenges-flat-new, .challenge-flat-start, .community-fab, .dashboard-primary,
+  .game-start, .study-composer button, .study-gallery-controls button,
+  .study-invite-form button, .game-step-current .game-node
+):not(:disabled),
+:root[data-theme] .public-home :is(
+  .button-lime, .button-dark, .button-full[type="submit"], .public-primary
+):not(:disabled) {
+  color: var(--action-green-ink) !important;
+  background: var(--action-green) !important;
+  border-color: var(--action-green) !important;
+  border-bottom-color: var(--action-green) !important;
+}
+
+:root[data-theme] .app-shell :is(
+  .button-lime, .button-dark, .session-start-button, .dashboard-start-button,
+  .starter-quest-action, .group-join, .button-full[type="submit"],
+  .challenges-flat-new, .challenge-flat-start, .community-fab, .dashboard-primary,
+  .game-start, .study-composer button, .study-gallery-controls button,
+  .study-invite-form button, .game-step-current .game-node
+):not(:disabled):hover,
+:root[data-theme] .public-home :is(
+  .button-lime, .button-dark, .button-full[type="submit"], .public-primary
+):not(:disabled):hover {
+  color: var(--action-green-ink) !important;
+  background: var(--action-green) !important;
+  border-color: var(--action-green) !important;
+  filter: none !important;
+}

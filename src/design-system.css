@@ -1,3 +1,13 @@
+/* Authoritative brand tokens. Change these values to update the shared UI.
+   Ember artwork is intentionally excluded from the application palette. */
+:root {
+  --ds-brand: #1ED760;
+  --ds-deep-green: #167F5A;
+  --ds-secondary-green: #58A83B;
+  --ds-brand-ink: #102417;
+  --ds-ember-amber: #FFB52E;
+}
+
 /* DailyStreak color and card system
    Duolingo-inspired bright surfaces and green actions in light mode;
    charcoal surfaces and high-contrast green actions in dark mode. */
@@ -12,12 +22,12 @@
   --muted: #6D7568;
   --border: #DDE1D7;
   --line: #DDE1D7;
-  --lime: #167F5A;
-  --accent-primary: #167F5A;
+  --lime: var(--ds-deep-green);
+  --accent-primary: var(--ds-deep-green);
   --accent-strong: #11684A;
   --accent-ink: #FFFFFF;
   --ember-accent: #B56B18;
-  --status-success: #167F5A;
+  --status-success: var(--ds-deep-green);
   --status-warning: #9A5A12;
   --status-error: #C84A54;
   --card-shadow: 0 8px 24px rgba(32, 37, 31, 0.06);
@@ -44,12 +54,12 @@
   --muted: #9DA4B2;
   --border: #292D38;
   --line: #292D38;
-  --lime: #36D399;
-  --accent-primary: #36D399;
+  --lime: var(--ds-brand);
+  --accent-primary: var(--ds-brand);
   --accent-strong: #72E8B8;
   --accent-ink: #092218;
   --ember-accent: #F4B860;
-  --status-success: #36D399;
+  --status-success: var(--ds-brand);
   --status-warning: #F4B860;
   --status-error: #FF9CAA;
   --card-shadow: none;
@@ -1077,7 +1087,7 @@
 
 /* Use the home action's emerald for primary buttons in both themes. */
 :root[data-theme] {
-  --action-green: #36D399;
+  --action-green: var(--ds-brand);
   --action-green-ink: #092218;
   --accent-primary: var(--action-green);
   --accent-strong: var(--action-green);
@@ -1135,17 +1145,17 @@
   --muted:#526258;
   --border:#DCE5D8;
   --line:#DCE5D8;
-  --lime:#1ED760;
-  --accent-primary:#1ED760;
-  --accent-strong:#167F5A;
+  --lime:var(--ds-brand);
+  --accent-primary:var(--ds-brand);
+  --accent-strong:var(--ds-deep-green);
   --accent-ink:#102417;
-  --button-edge:#167F5A;
+  --button-edge:var(--ds-deep-green);
   --card-shadow:0 2px 8px rgba(24,37,29,.05);
   color-scheme:light;
 }
 :root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-primary,.button-lime,.button-dark,.game-start,.community-fab,.study-composer button,.study-gallery-controls button,.study-invite-form button),
 :root[data-theme="light"] .public-home .button-lime {
-  background:#1ED760; color:#102417; border-color:#1ED760;
+  background:var(--ds-brand); color:#102417; border-color:var(--ds-brand);
 }
 :root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-primary,.button-lime,.button-dark,.game-start,.community-fab):not(:disabled):hover,
 :root[data-theme="light"] .public-home .button-lime:hover {
@@ -1158,7 +1168,7 @@
 :root[data-theme="light"] .app-shell :is(.dashboard-focus .dashboard-welcome p,.dashboard-focus .dashboard-action p,.dashboard-focus .dashboard-kicker,.dashboard-focus .dashboard-metrics span,.dashboard-focus .dashboard-challenge-row small) {color:var(--text-secondary)}
 :root[data-theme="light"] .app-shell :is(.nav-item.nav-active,.mobile-nav button.mobile-active) {background:var(--elevated);color:var(--ink);border-color:var(--border)}
 :root[data-theme="light"] .app-shell :is(input,textarea,select)::placeholder {color:#647267;opacity:1}
-:root[data-theme="light"] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:#167F5A}
+:root[data-theme="light"] .app-shell :is(button,a,input,textarea,select):focus-visible {outline-color:var(--ds-deep-green)}
 
 /* Compact leaderboard: ranking-first, responsive, theme-aware. */
 .app-shell .leaderboard-intro {margin:0 0 12px; padding:0}

@@ -14,6 +14,7 @@ import {
   formatCountdown, getDateKey, getRemainingMs,
 } from './lib/session'
 import Dialog from './components/Dialog'
+import FocusDurationPicker from './components/FocusDurationPicker'
 import ProfileSocialStrip from './components/ProfileSocialStrip'
 import StudyRoom from './components/StudyRoom'
 import Ember from './components/Ember'
@@ -331,8 +332,7 @@ export default function App() {
   const [sharingSessionId, setSharingSessionId] = useState(null)
   const [sessionShareError, setSessionShareError] = useState('')
   const [pendingSessionChallenge, setPendingSessionChallenge] = useState(null)
-  const [selectedSessionMinutes, setSelectedSessionMinutes] = useState(60)
-  const [customSessionLength, setCustomSessionLength] = useState(false)
+  const [selectedSessionMinutes, setSelectedSessionMinutes] = usePersistedState('dailystreak-focus-duration', 25)
   const [proofNotes, setProofNotes] = usePersistedState('dailystreak-proof-notes', [])
   const [following, setFollowing] = useState([])
   const [incomingFollowRequests, setIncomingFollowRequests] = useState([])
@@ -738,8 +738,6 @@ export default function App() {
     // Multiple focus sessions are allowed for the same challenge each day.
     // Challenge-day progress and daily XP are still awarded only once per calendar day.
     setPendingSessionChallenge(challenge)
-    setSelectedSessionMinutes(60)
-    setCustomSessionLength(false)
     setDialog('session-duration')
   }
   const beginSession = async () => {
@@ -1883,22 +1881,11 @@ export default function App() {
       </nav>
       <Toast toast={toast} onDismiss={() => setToast('')} />
 
-      <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); setCustomSessionLength(false); closeDialog() }} title="Choose your focus time">
+      <Dialog open={dialog === 'session-duration'} onClose={() => { setPendingSessionChallenge(null); closeDialog() }} title="Choose your focus time">
         <div className="form-dialog focus-duration-dialog">
           <p className="dialog-description">How long would you like to focus on {pendingSessionChallenge?.title || 'this challenge'}?</p>
-          <fieldset className="session-duration-options">
-            <legend className="field-label">Quick picks</legend>
-            <div className="session-duration-grid" role="group" aria-label="Focus session length">
-              {[15, 25, 45, 60].map((minutes) => <button key={minutes} type="button" className={`session-duration-choice${!customSessionLength && selectedSessionMinutes === minutes ? ' is-selected' : ''}`} aria-pressed={!customSessionLength && selectedSessionMinutes === minutes} onClick={() => { setSelectedSessionMinutes(minutes); setCustomSessionLength(false) }}>
-                <strong>{minutes}</strong><span>min</span>{minutes === 25 && <small>Pomodoro</small>}
-              </button>)}
-              <button type="button" className={`session-duration-choice session-duration-custom${customSessionLength ? ' is-selected' : ''}`} aria-pressed={customSessionLength} onClick={() => { setCustomSessionLength(true); if ([15, 25, 45, 60].includes(selectedSessionMinutes)) setSelectedSessionMinutes(30) }}>
-                <strong>Custom</strong><span>5–240 min</span>
-              </button>
-            </div>
-          </fieldset>
-          {customSessionLength && <label className="field-label session-custom-length">Custom length in minutes<input type="number" min="5" max="240" step="5" value={selectedSessionMinutes} onChange={(event) => setSelectedSessionMinutes(Math.min(240, Math.max(5, Number(event.target.value) || 5)))} /></label>}
-          <button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current}><Clock3 size={17} /> Start {selectedSessionMinutes}-minute session</button>
+          <FocusDurationPicker value={selectedSessionMinutes} onChange={setSelectedSessionMinutes} />
+          <button className="button-lime button-full" onClick={beginSession} disabled={!pendingSessionChallenge || startingSessionRef.current || selectedSessionMinutes < 5}><Clock3 size={17} /> Start focus session</button>
         </div>
       </Dialog>
 

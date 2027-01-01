@@ -1,18 +1,13 @@
 /* Obsidian / Ember visual layer. Loaded after the legacy theme sheets. */
+/* Theme surfaces and text are owned by design-system.css. Legacy Ember
+   variables remain available for the mascot and its illustrations. */
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas:#0A0D0A; --ink:#F8FAFC; --muted:#A5AEA2; --border:#30382e;
-  --lime:var(--ds-brand); --orange:#FF7A1A; --gold:#FFAD33;
+  --orange:#FF7A1A; --gold:#FFAD33;
   --ember-surface:#141914; --ember-raised:#1b211a; --ember-line:#30382e;
-  --ember-accent:var(--ds-brand); --ember-accent-ink:#101800;
-  --surface:#141914; --raised:#1b211a; --line:rgba(255,255,255,.12);
-  background:var(--canvas); color:var(--ink);
+  --ember-accent-ink:#101800;
 }
 :root[data-theme="light"] {
-  color-scheme: light;
-  --canvas:#fff; --ink:#182217; --muted:#52604e; --border:#e1e8dd;
-  --lime:var(--ds-brand); --orange:#f97316; --gold:#d98a00;
-  --surface:#f9fbf8; --raised:#f1f6ee; --line:#e1e8dd;
+  --orange:#f97316; --gold:#d98a00;
 }
 :root[data-theme] .font-display,
 :root[data-theme] .game-heading h1,
@@ -43,7 +38,7 @@
   font-weight:800; transition:background .16s,transform .16s;
 }
 :root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start):not(:disabled):hover,
-:root[data-theme] .public-home .button-lime:hover {background:#84e800}
+:root[data-theme] .public-home .button-lime:hover {background:var(--ds-brand)}
 :root[data-theme] .app-shell :is(.button-lime,.button-dark,.game-start):active {transform:scale(.97)}
 :root[data-theme] .app-shell :is(.button-outline,.icon-btn,.theme-toggle,.topbar-signin,.challenge-menu-trigger),
 :root[data-theme] .public-home :is(.theme-toggle,.public-login-link,.public-secondary) {

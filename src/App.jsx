@@ -407,7 +407,7 @@ export default function App() {
     delete root.dataset.palette
     delete root.dataset.font
     ;['--custom-canvas','--custom-surface','--custom-ink','--custom-accent'].forEach((property) => root.style.removeProperty(property))
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A0D0A' : '#ffffff')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121212' : '#F7F8F5')
   }, [theme])
   useEffect(() => {
     const syncLocation = () => {
